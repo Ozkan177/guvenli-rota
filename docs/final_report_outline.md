@@ -9,6 +9,8 @@ Rules for every section:
   result exists, and note which file each number comes from.
 - Where a result is weak, say so.
 - Files marked *(planned, Task N)* do not exist on `main` yet; *(in review)* means the code is on an open branch.
+- Naming: the `w_vis = 0` route is called the **fastest route** in text, tables and figures, not the shortest
+  route (Task 13). It is the least slope-weighted cost route, not the one with the fewest metres.
 
 ---
 
@@ -73,10 +75,22 @@ Rules for every section:
 ### 5.3 Routing
 **Owner:** Muhammed İkbal Ceyhan
 - Weighted A* on an 8-connected grid. Cost model: slope multiplier and impassable cells. Admissible heuristic.
-- Visibility term with weight `w_vis`: `w_vis = 0` gives the shortest route, `w_vis > 0` the unseen route.
+- Visibility term with weight `w_vis`: `w_vis = 0` gives the fastest route, `w_vis > 0` the unseen route.
 - How synthetic and real scenes go through the same code path.
 
 **Sources:** `src/guvenli_rota/routing/astar.py`, `tests/test_astar.py`, visibility cost in A* *(planned, Task 6)*.
+
+### 5.4 Optional observer removal (supervisor suggestion)
+**Owner:** Furkan Şenol, Feyiz Ali Bozkurt
+- Suggested at meeting 5 (24.11.2026): an optional planning mode in which an observer on the route can be removed
+  once the route reaches its cell or a neighbouring cell; from then on its view is no longer counted. While the
+  route approaches the observer, that observer's view still counts.
+- Layered search on (row, column, removed observer), at most one removal, optional time cost of the removal,
+  admissible heuristic.
+- Comparison with the unseen route planned without removal: length and visible fraction. Scope stays visibility
+  and route planning.
+
+**Sources:** `src/guvenli_rota/routing/observer_removal.py` and `reports/checks/demo_observer_removal.csv` *(planned, Task 12)*.
 
 ## 6. Data
 **Owner:** Feyiz Ali Bozkurt
@@ -104,10 +118,10 @@ Rules for every section:
 **Owner:** Özkan Damdelen, Furkan Şenol
 - H1 pre-test (Phase 0, Antalya): Spearman correlation between site density and Ookla speed, as reported in the
   feasibility report.
-- End-to-end demo: shortest route vs unseen route on a synthetic hills scene and on Antalya. Table of length,
+- End-to-end demo: fastest route vs unseen route on a synthetic hills scene and on Antalya. Table of length,
   length increase and visible fraction: **TBD**.
 - First experiment: hills scenes, seeds 0-4, 5/10/30 m.
-  - H5: Wilcoxon test of the visible fraction, shortest vs unseen route. **TBD**.
+  - H5: Wilcoxon test of the visible fraction, fastest vs unseen route. **TBD**.
   - H4: the planner's estimate vs the 5 m reference, as a Spearman correlation and an error per resolution. **TBD**.
 
 **Sources:** `reports/checks/h1.csv`, `reports/figures/h1_antalya.png`, `src/guvenli_rota/evaluation/metrics.py`,
@@ -130,6 +144,8 @@ Rules for every section:
 - Turkish justification with a language model, checked against planner evidence (evidence schema, verifier,
   contrastive "why not" questions).
 - Map interface; ray-traced ground truth if not finished; real-data scenes for the other two regions.
+- Realism additions: trees blocking the view (from WorldCover), a detection probability that falls with distance,
+  time spent in view (seconds), different observer types (tower, patrol, drone), night and thermal vision.
 
 **Sources:** CSE 491 proposal (sections 3 and 7), prompt P14-H output from each member.
 
