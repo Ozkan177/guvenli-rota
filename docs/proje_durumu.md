@@ -1,6 +1,6 @@
 # Güvenli Rota: proje durumu ve devam notu
 
-**Tarih:** 30.11.2026 · **main:** `fc1784d` (PR #17 sonrası) · **CI:** main'de yeşil
+**Tarih:** 30.11.2026 · **main:** `5506f7d` (PR #18 sonrası) · **CI:** main'de yeşil
 
 Bu dosya projeye yeni bir bilgisayarda ya da yeni bir Claude Code oturumunda kaldığı yerden devam etmek için
 yazıldı. Genel proje rehberi `CLAUDE.md`, görev sırası ve ekip promptları `docs/gorev_sirasi_ve_promptlar.md`.
@@ -137,9 +137,9 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
 - **İş 8, ilk deney** (`reports/checks/exp_visibility.csv` ve `exp_visibility_summary.csv`, README'de
   Experiments bölümü): hills, seed 0-4, 5/10/30 m, `make_scene` varsayılanları (%10 bina, 3 gözlemci,
   10 görev), w_vis = 5. 300 rotanın hiçbiri atlanmadı. Görünürlük değerleri 5 m referans ızgarasından.
-  - Sonuç zayıf, çünkü rotalar zaten pek görünmüyor: en kısa rotanın görünür kalınan yol oranı medyan
+  - Sonuç zayıf, çünkü rotalar zaten pek görünmüyor: en hızlı rotanın görünür kalınan yol oranı medyan
     %0,19 (5 m), en yüksek %13. 50 görevin 23-24'ünde iki rota da tamamen görünmez.
-  - H5: en kısa rotası görünen görevlerde görünmeyen rota 5 m'de 26 görevin 26'sında, 10 m'de 27'nin
+  - H5: en hızlı rotası görünen görevlerde görünmeyen rota 5 m'de 26 görevin 26'sında, 10 m'de 27'nin
     22'sinde, 30 m'de 26'nın 19'unda daha az görünür. Wilcoxon p: 3e-08 (5 m), 0,00014 (10 m), 0,014 (30 m).
   - H4: tahmin ile 5 m referans arasında ortalama mutlak fark 10 m'de 0,78, 30 m'de 4,33 yüzde puan;
     Spearman rho 0,84 ve 0,73. Referans zemin gerçeği değil, 5 m ızgara (zemin gerçeği İş 10).
@@ -237,7 +237,7 @@ scripts/exp_visibility.py:
 - A* rota bulamazsa ya da başlangıç/hedef bloklu olduğu için ValueError verirse o satırı status=skipped ve nedeniyle yaz, deneyi durdurma.
 - reports/checks/exp_visibility.csv: her satır bir (seed, resolution_m, task, route) olsun. Sütunlar: status, length_m, length_increase_pct, visible_est_pct, visible_ref_pct, error_pp (tahmin - referans, yüzde puan), astar_s, visibility_s.
 - reports/checks/exp_visibility_summary.csv: çözünürlük başına
-  - H5: en kısa ve görünmeyen rotanın referans görünürlüğü için paired_summary(shortest, unseen): medyanlar, çeyrekler, Wilcoxon p ve rank-biserial.
+  - H5: en hızlı ve görünmeyen rotanın referans görünürlüğü için paired_summary(fastest, unseen): medyanlar, çeyrekler, Wilcoxon p ve rank-biserial.
   - H4: agreement(tahmin, referans): Spearman rho, p ve ortalama mutlak fark. Ayrıca error_pp'nin medyanı ve çeyrekleri. 5 m satırında H4 tanım gereği mükemmel çıkar, bunu not et. Referansın zemin gerçeği değil 5 m ızgara olduğunu da yaz (zemin gerçeği İş 10'da).
   Sonuç zayıf çıksa da olduğu gibi yaz.
 - w_vis = 0 rotasını tablo, şekil ve sütun adlarında 'fastest' diye adlandır; 'shortest' kullanma.
