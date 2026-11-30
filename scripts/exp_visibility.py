@@ -2,9 +2,13 @@
 resolution changes the planner's own estimate of it.
 
 Usage: python scripts/exp_visibility.py [--seeds 0 1 2 3 4] [--resolutions 5 10 30] [--w-vis 5]
-                                        [--building-density 0.1] [--n-observers 3] [--n-tasks 10]
-Outputs: reports/checks/exp_visibility.csv          one row per (seed, resolution_m, task, route)
-         reports/checks/exp_visibility_summary.csv  one row per resolution
+                                        [--building-density 0.1 ...] [--n-observers 3] [--n-tasks 10]
+Outputs: reports/checks/exp_visibility.csv          one row per (building_density, seed, resolution_m, task,
+                                                    route)
+         reports/checks/exp_visibility_summary.csv  one row per (building_density, resolution_m)
+
+Several building densities can be run in one call (e.g. --building-density 0.02 0.1); every row carries its
+building_density, so the two settings stay apart in both tables.
 
 Scenes: make_scene("hills", seed, resolution) for every seed and resolution, with make_scene's own defaults
 for building density, observers and tasks unless given. Obstacles, observers and tasks are generated on the
@@ -23,7 +27,7 @@ error_pp = visible_est_pct - visible_ref_pct, in percentage points. At 5 m both 
 error_pp is 0 by definition. The reference is the 5 m grid, not ground truth; ray-traced ground truth is
 Task 10.
 
-Summary per resolution:
+Summary per building density and resolution:
 - H5 (does the unseen route stay out of sight more?): paired_summary of the reference visibility of the
   fastest (a) and the unseen route (b) over tasks where both were planned: medians, quartiles, sign counts,
   Wilcoxon signed-rank p and rank-biserial correlation (negative = unseen route less visible), plus the
@@ -59,10 +63,10 @@ SCENE_DEFAULTS = {name: p.default for name, p in inspect.signature(make_scene).p
 OUT = REPORTS / "checks" / "exp_visibility.csv"
 OUT_SUMMARY = REPORTS / "checks" / "exp_visibility_summary.csv"
 
-ROW_FIELDS = ["seed", "resolution_m", "task", "route", "w_vis", "status", "reason", "length_m",
+ROW_FIELDS = ["building_density", "seed", "resolution_m", "task", "route", "w_vis", "status", "reason", "length_m",
               "length_increase_pct", "visible_est_pct", "visible_ref_pct", "error_pp", "astar_s", "visibility_s"]
 SUMMARY_FIELDS = [
-    "resolution_m", "n_routes", "n_skipped", "n_pairs",
+    "building_density", "resolution_m", "n_routes", "n_skipped", "n_pairs",
     "h5_median_fastest_pct", "h5_q1_fastest_pct", "h5_q3_fastest_pct",
     "h5_median_unseen_pct", "h5_q1_unseen_pct", "h5_q3_unseen_pct",
     "h5_median_diff_pp", "h5_q1_diff_pp", "h5_q3_diff_pp",
@@ -136,7 +140,10 @@ def task_rows(seed, scene, task, visibility, visibility_s, ref_scene, ref_visibi
 
 
 def run_seed(seed, resolutions=RESOLUTIONS, w_vis=W_VIS, **scene_kw):
-    """All rows of one seed: every resolution, every task, fastest and unseen route."""
+    """All rows of one seed: every resolution, every task, fastest and unseen route.
+
+    Each row records the scene's building density, so runs with different densities can share one table.
+    """
     if REFERENCE_RES not in resolutions:
         raise ValueError(f"resolutions must include the {REFERENCE_RES} m reference")
     scenes = make_scenes(seed, resolutions, **scene_kw)
@@ -150,6 +157,9 @@ def run_seed(seed, resolutions=RESOLUTIONS, w_vis=W_VIS, **scene_kw):
         vis, vis_s = layers[res]
         for task in scene.tasks:
             rows += task_rows(seed, scene, task, vis, vis_s, ref_scene, ref_vis, w_vis)
+    density = scene_kw.get("building_density", SCENE_DEFAULTS["building_density"])
+    for r in rows:
+        r["building_density"] = density
     return rows
 
 
@@ -166,16 +176,17 @@ def _note(res):
 
 
 def summarize(rows):
-    """One summary dict per resolution (see the module docstring)."""
+    """One summary dict per (building_density, resolution_m) (see the module docstring)."""
     out = []
-    for res in sorted({r["resolution_m"] for r in rows}):
-        at = [r for r in rows if r["resolution_m"] == res]
+    groups = {(r["building_density"], r["resolution_m"]) for r in rows}
+    for density, res in sorted(groups, key=lambda g: (-1 if g[0] is None else g[0], g[1])):
+        at = [r for r in rows if (r["building_density"], r["resolution_m"]) == (density, res)]
         ok = [r for r in at if r["status"] == "ok"]
         by_route = {route: {(r["seed"], r["task"]): r for r in ok if r["route"] == route}
                     for route in ("fastest", "unseen")}
         pairs = sorted(by_route["fastest"].keys() & by_route["unseen"].keys())
         s = dict.fromkeys(SUMMARY_FIELDS)
-        s.update(resolution_m=res, n_routes=len(at), n_skipped=len(at) - len(ok), n_pairs=len(pairs),
+        s.update(building_density=density, resolution_m=res, n_routes=len(at), n_skipped=len(at) - len(ok), n_pairs=len(pairs),
                  note=_note(res))
         if pairs:
             h5 = paired_summary([by_route["fastest"][k]["visible_ref_pct"] for k in pairs],
@@ -223,20 +234,22 @@ def main(argv=None):
     parser.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS))
     parser.add_argument("--resolutions", type=int, nargs="+", default=list(RESOLUTIONS))
     parser.add_argument("--w-vis", type=float, default=W_VIS)
-    parser.add_argument("--building-density", type=float, default=SCENE_DEFAULTS["building_density"])
+    parser.add_argument("--building-density", type=float, nargs="+", default=[SCENE_DEFAULTS["building_density"]],
+                        help="one or more densities; each is run over all seeds and resolutions")
     parser.add_argument("--n-observers", type=int, default=SCENE_DEFAULTS["n_observers"])
     parser.add_argument("--n-tasks", type=int, default=SCENE_DEFAULTS["n_tasks"])
     args = parser.parse_args(argv)
     print(f"{KIND}, seeds {args.seeds}, resolutions {args.resolutions} m, w_vis {args.w_vis:g}, "
-          f"building density {args.building_density:g}, {args.n_observers} observers, {args.n_tasks} tasks")
+          f"building density {args.building_density}, {args.n_observers} observers, {args.n_tasks} tasks")
 
     t0 = time.perf_counter()
     rows = []
-    for seed in args.seeds:
-        t_seed = time.perf_counter()
-        rows += run_seed(seed, args.resolutions, args.w_vis, building_density=args.building_density,
-                         n_observers=args.n_observers, n_tasks=args.n_tasks)
-        print(f"seed {seed}: {time.perf_counter() - t_seed:.0f} s", flush=True)
+    for density in args.building_density:
+        for seed in args.seeds:
+            t_seed = time.perf_counter()
+            rows += run_seed(seed, args.resolutions, args.w_vis, building_density=density,
+                             n_observers=args.n_observers, n_tasks=args.n_tasks)
+            print(f"building density {density:g}, seed {seed}: {time.perf_counter() - t_seed:.0f} s", flush=True)
     summary = summarize(rows)
     write_csv(OUT, rows, ROW_FIELDS)
     write_csv(OUT_SUMMARY, summary, SUMMARY_FIELDS)
@@ -244,8 +257,8 @@ def main(argv=None):
     skipped = [r for r in rows if r["status"] == "skipped"]
     print(f"{len(rows)} routes, {len(skipped)} skipped")
     for r in skipped:
-        print(f"  skipped: seed {r['seed']}, {r['resolution_m']} m, {r['task']}, {r['route']}: {r['reason']}")
-    cols = ["resolution_m", "n_pairs", "h5_median_fastest_pct", "h5_median_unseen_pct", "h5_wilcoxon_p",
+        print(f"  skipped: density {r['building_density']:g}, seed {r['seed']}, {r['resolution_m']} m, {r['task']}, {r['route']}: {r['reason']}")
+    cols = ["building_density", "resolution_m", "n_pairs", "h5_median_fastest_pct", "h5_median_unseen_pct", "h5_wilcoxon_p",
             "h5_rank_biserial", "median_length_increase_pct", "h4_spearman_rho", "h4_mean_abs_diff_pp",
             "h4_median_error_pp"]
     print("  ".join(cols))

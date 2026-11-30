@@ -125,3 +125,22 @@ def test_summary_notes_that_h4_is_trivial_at_5m(rows):
     assert "perfect by definition" in by_res[5]["note"]
     assert by_res[5]["h4_mean_abs_diff_pp"] == 0.0
     assert "perfect by definition" not in by_res[30]["note"]
+
+
+def test_rows_record_the_building_density(rows):
+    assert {r["building_density"] for r in rows} == {SMALL["building_density"]}
+
+
+def test_summary_keeps_building_densities_apart():
+    rows = []
+    for density, offset in ((0.02, 0.0), (0.10, 1.0)):
+        for i in range(3):
+            for route, ref in (("fastest", 10.0 * (i + 1) + offset), ("unseen", float(i) + offset)):
+                row = _row(f"T{i + 1}", route, ref, ref, 0.0 if route == "fastest" else 5.0)
+                row["building_density"] = density
+                rows.append(row)
+
+    summary = exp.summarize(rows)
+    assert [(s["building_density"], s["resolution_m"]) for s in summary] == [(0.02, 30), (0.10, 30)]
+    assert [s["n_pairs"] for s in summary] == [3, 3]
+    assert [s["h5_median_fastest_pct"] for s in summary] == [20.0, 21.0]
