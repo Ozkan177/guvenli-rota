@@ -46,8 +46,8 @@ def test_row_values(rows):
         assert 0 <= r["visible_est_pct"] <= 100 and 0 <= r["visible_ref_pct"] <= 100
         assert r["error_pp"] == pytest.approx(r["visible_est_pct"] - r["visible_ref_pct"], abs=0.011)
         assert r["length_m"] > 0
-        assert r["w_vis"] == (0.0 if r["route"] == "shortest" else 5.0)
-        if r["route"] == "shortest":
+        assert r["w_vis"] == (0.0 if r["route"] == "fastest" else 5.0)
+        if r["route"] == "fastest":
             assert r["length_increase_pct"] == 0.0
 
 
@@ -94,18 +94,18 @@ def _row(task, route, ref, est, increase, status="ok"):
 
 
 def test_summary_on_a_hand_computed_table():
-    shortest = [10.0, 20.0, 30.0, 40.0, 50.0]
+    fastest = [10.0, 20.0, 30.0, 40.0, 50.0]
     unseen = [9.0, 18.0, 27.0, 36.0, 45.0]      # differences -1..-5: all lower, no ties
     increase = [10.0, 20.0, 30.0, 40.0, 50.0]
     rows = []
     for i in range(5):
-        rows.append(_row(f"T{i + 1}", "shortest", shortest[i], shortest[i] + 2, 0.0))
+        rows.append(_row(f"T{i + 1}", "fastest", fastest[i], fastest[i] + 2, 0.0))
         rows.append(_row(f"T{i + 1}", "unseen", unseen[i], unseen[i] + 2, increase[i]))
-    rows += [_row("T6", "shortest", None, None, None, "skipped"), _row("T6", "unseen", None, None, None, "skipped")]
+    rows += [_row("T6", "fastest", None, None, None, "skipped"), _row("T6", "unseen", None, None, None, "skipped")]
 
     (s,) = exp.summarize(rows)
     assert (s["resolution_m"], s["n_routes"], s["n_skipped"], s["n_pairs"]) == (30, 12, 2, 5)
-    assert (s["h5_q1_shortest_pct"], s["h5_median_shortest_pct"], s["h5_q3_shortest_pct"]) == (20, 30, 40)
+    assert (s["h5_q1_fastest_pct"], s["h5_median_fastest_pct"], s["h5_q3_fastest_pct"]) == (20, 30, 40)
     assert s["h5_median_unseen_pct"] == 27 and s["h5_median_diff_pp"] == -3
     assert (s["h5_n_unseen_lower"], s["h5_n_unseen_higher"], s["h5_n_equal"]) == (5, 0, 0)
     # exact two-sided Wilcoxon signed-rank test, n = 5, all differences negative: p = 2 / 2**5

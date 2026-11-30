@@ -1,4 +1,4 @@
-"""Task 8, first experiment: visible share of the shortest and the unseen route, and how much the grid
+"""Task 8, first experiment: visible share of the fastest and the unseen route, and how much the grid
 resolution changes the planner's own estimate of it.
 
 Usage: python scripts/exp_visibility.py [--seeds 0 1 2 3 4] [--resolutions 5 10 30] [--w-vis 5]
@@ -11,8 +11,8 @@ for building density, observers and tasks unless given. Obstacles, observers and
 5 m terrain, so they are the same at every resolution; check_same_points() verifies this before planning.
 
 Routes: the day-time visibility layer of each scene is computed once (routing.scene_route.scene_visibility)
-and every task is planned twice with routing.scene_route.plan_task: the shortest route (w_vis = 0) and the
-unseen route (w_vis = W, default 5 as in scripts/demo_unseen_route.py). "Shortest" means least
+and every task is planned twice with routing.scene_route.plan_task: the fastest route (w_vis = 0) and the
+unseen route (w_vis = W, default 5 as in scripts/demo_unseen_route.py). "Fastest" means least
 slope-weighted cost, not least length.
 
 Visible share (evaluation.metrics): the route's cell centres are resampled every 1 m and each sample is
@@ -25,7 +25,7 @@ Task 10.
 
 Summary per resolution:
 - H5 (does the unseen route stay out of sight more?): paired_summary of the reference visibility of the
-  shortest (a) and the unseen route (b) over tasks where both were planned: medians, quartiles, sign counts,
+  fastest (a) and the unseen route (b) over tasks where both were planned: medians, quartiles, sign counts,
   Wilcoxon signed-rank p and rank-biserial correlation (negative = unseen route less visible), plus the
   length increase of the unseen route.
 - H4 (how far is the grid estimate from the reference?): agreement(estimate, reference) over all planned
@@ -63,7 +63,7 @@ ROW_FIELDS = ["seed", "resolution_m", "task", "route", "w_vis", "status", "reaso
               "length_increase_pct", "visible_est_pct", "visible_ref_pct", "error_pp", "astar_s", "visibility_s"]
 SUMMARY_FIELDS = [
     "resolution_m", "n_routes", "n_skipped", "n_pairs",
-    "h5_median_shortest_pct", "h5_q1_shortest_pct", "h5_q3_shortest_pct",
+    "h5_median_fastest_pct", "h5_q1_fastest_pct", "h5_q3_fastest_pct",
     "h5_median_unseen_pct", "h5_q1_unseen_pct", "h5_q3_unseen_pct",
     "h5_median_diff_pp", "h5_q1_diff_pp", "h5_q3_diff_pp",
     "h5_n_unseen_lower", "h5_n_unseen_higher", "h5_n_equal", "h5_wilcoxon_p", "h5_rank_biserial",
@@ -107,12 +107,12 @@ def plan(scene, task, w_vis, visibility):
 
 
 def task_rows(seed, scene, task, visibility, visibility_s, ref_scene, ref_visibility, w_vis=W_VIS):
-    """Rows for the shortest and the unseen route of one task.
+    """Rows for the fastest and the unseen route of one task.
 
     visibility is the scene's own scene_visibility layer, ref_visibility the one of ref_scene (5 m).
     """
     rows, xys = [], {}
-    for route, w in (("shortest", 0.0), ("unseen", float(w_vis))):
+    for route, w in (("fastest", 0.0), ("unseen", float(w_vis))):
         res, reason, astar_s = plan(scene, task, w, visibility)
         row = dict.fromkeys(ROW_FIELDS)
         row.update(seed=seed, resolution_m=int(scene.resolution), task=task["id"], route=route, w_vis=w,
@@ -128,15 +128,15 @@ def task_rows(seed, scene, task, visibility, visibility_s, ref_scene, ref_visibi
                        visible_ref_pct=ref, error_pp=round(est - ref, 2))
             xys[route] = xy
         rows.append(row)
-    if "shortest" in xys:
+    if "fastest" in xys:
         rows[0]["length_increase_pct"] = 0.0
-        if "unseen" in xys and route_length_m(xys["shortest"]) > 0:
-            rows[1]["length_increase_pct"] = round(length_increase(xys["unseen"], xys["shortest"]), 2)
+        if "unseen" in xys and route_length_m(xys["fastest"]) > 0:
+            rows[1]["length_increase_pct"] = round(length_increase(xys["unseen"], xys["fastest"]), 2)
     return rows
 
 
 def run_seed(seed, resolutions=RESOLUTIONS, w_vis=W_VIS, **scene_kw):
-    """All rows of one seed: every resolution, every task, shortest and unseen route."""
+    """All rows of one seed: every resolution, every task, fastest and unseen route."""
     if REFERENCE_RES not in resolutions:
         raise ValueError(f"resolutions must include the {REFERENCE_RES} m reference")
     scenes = make_scenes(seed, resolutions, **scene_kw)
@@ -172,15 +172,15 @@ def summarize(rows):
         at = [r for r in rows if r["resolution_m"] == res]
         ok = [r for r in at if r["status"] == "ok"]
         by_route = {route: {(r["seed"], r["task"]): r for r in ok if r["route"] == route}
-                    for route in ("shortest", "unseen")}
-        pairs = sorted(by_route["shortest"].keys() & by_route["unseen"].keys())
+                    for route in ("fastest", "unseen")}
+        pairs = sorted(by_route["fastest"].keys() & by_route["unseen"].keys())
         s = dict.fromkeys(SUMMARY_FIELDS)
         s.update(resolution_m=res, n_routes=len(at), n_skipped=len(at) - len(ok), n_pairs=len(pairs),
                  note=_note(res))
         if pairs:
-            h5 = paired_summary([by_route["shortest"][k]["visible_ref_pct"] for k in pairs],
+            h5 = paired_summary([by_route["fastest"][k]["visible_ref_pct"] for k in pairs],
                                 [by_route["unseen"][k]["visible_ref_pct"] for k in pairs])
-            for ours, theirs in (("shortest", "a"), ("unseen", "b")):
+            for ours, theirs in (("fastest", "a"), ("unseen", "b")):
                 for q in ("median", "q1", "q3"):
                     s[f"h5_{q}_{ours}_pct"] = h5[f"{q}_{theirs}"]
             for q in ("median", "q1", "q3"):
@@ -219,7 +219,7 @@ def write_csv(path, rows, fields):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Task 8: visibility of shortest vs unseen routes.")
+    parser = argparse.ArgumentParser(description="Task 8: visibility of fastest vs unseen routes.")
     parser.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS))
     parser.add_argument("--resolutions", type=int, nargs="+", default=list(RESOLUTIONS))
     parser.add_argument("--w-vis", type=float, default=W_VIS)
@@ -245,7 +245,7 @@ def main(argv=None):
     print(f"{len(rows)} routes, {len(skipped)} skipped")
     for r in skipped:
         print(f"  skipped: seed {r['seed']}, {r['resolution_m']} m, {r['task']}, {r['route']}: {r['reason']}")
-    cols = ["resolution_m", "n_pairs", "h5_median_shortest_pct", "h5_median_unseen_pct", "h5_wilcoxon_p",
+    cols = ["resolution_m", "n_pairs", "h5_median_fastest_pct", "h5_median_unseen_pct", "h5_wilcoxon_p",
             "h5_rank_biserial", "median_length_increase_pct", "h4_spearman_rho", "h4_mean_abs_diff_pp",
             "h4_median_error_pp"]
     print("  ".join(cols))
