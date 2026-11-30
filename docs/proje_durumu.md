@@ -1,0 +1,283 @@
+# Güvenli Rota: proje durumu ve devam notu
+
+**Tarih:** 30.11.2026 · **main:** `b91fc4e` (PR #16 sonrası) · **CI:** main'de yeşil
+
+Bu dosya projeye yeni bir bilgisayarda ya da yeni bir Claude Code oturumunda kaldığı yerden devam etmek için
+yazıldı. Genel proje rehberi `CLAUDE.md`, görev sırası ve ekip promptları `docs/gorev_sirasi_ve_promptlar.md`.
+Bu dosya ise güncel durumu, alınan kararları, açık kalan işleri ve hazır promptları içerir. Bir iş bittiğinde
+ilgili satırı burada da güncelle.
+
+---
+
+## 1. Kısa özet
+
+- Faz 0 (veri fizibilitesi) bitti: `reports/veri_fizibilite_raporu.md`.
+- 5. görüşme için planlanan 9 işin 1-7'si main'de: sahne biçimi, sentetik sahne üreteci, gerçek veriden sahne
+  (Antalya), görüş hattı, gözlemci görünürlüğü, görünürlük maliyetli A*, uçtan uca demo.
+- Kalan işler:
+  - **İş 8, ilk deney** (Özkan + Furkan, hedef 6 Aralık).
+  - **İş 9'un kalanı**: README Status ve Experiments bölümleri, rapor taslağındaki "planned" işaretleri.
+- 5. görüşme 7-11 Aralık arasında. Götürülecekler: demo şekilleri, deney özeti, yeşil CI, rapor taslağı ve sunum planı.
+- Testler: `pytest -q` sonucu 203 geçen. Antalya sahneleri `data/scenes/` altında yoksa 199 geçen ve 4 atlanan.
+
+## 2. İş tablosu (CLAUDE.md'deki 5. görüşme işleri)
+
+| # | İş | Sorumlu | Durum |
+|---|---|---|---|
+| 1 | Görüş hattı modülü (`connectivity/line_of_sight.py`) | Furkan | Bitti, PR #11 |
+| 2 | `Scene` sınıfı (`scene/core.py`) | Özkan | Bitti, PR #6 (taşma düzeltmesi PR #14) |
+| 3 | Sentetik sahne üreteci (`scene/synthetic.py`) | İkbal | Bitti, PR #9 |
+| 4 | Gözlemci görünürlüğü (`visibility/observer.py`) | Furkan | Bitti, PR #13 |
+| 5 | Gerçek veriden sahne (`scene/converter.py`, `scripts/build_real_scene.py`) | Feyiz | Bitti, PR #12 |
+| 6 | Görünürlük maliyetli A* (`routing/astar.py`, `routing/scene_route.py`) | İkbal | Bitti, PR #10 ve #16 |
+| 7 | Uçtan uca demo (`scripts/demo_unseen_route.py`) | Özkan | Bitti, PR #15 |
+| 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | **Başlamadı.** Güncel prompt: bölüm 7.2 |
+| 9 | CI, README, rapor taslağı, sunum planı | Özkan | **Kısmen.** CI yeşil; taslak ve sunum planı PR #8; Demo bölümü PR #15. Kalan iş: bölüm 7.3 |
+| 10 | Işın izlemeyle zemin gerçeği | Furkan | GitHub'da dalı yok. Yetişmezse 5. görüşmede "sıradaki iş" olarak sunulur |
+| 11 | Entegrasyon testleri | İkbal, Feyiz | GitHub'da dalı yok. `tests/test_scene_route.py` bunun bir kısmını karşılıyor |
+| P5b | Antalya için tohumlu görev üreteci (20 görev, yaya/araç, gündüz/gece) | Feyiz | GitHub'da dalı yok |
+
+## 3. Birleşen PR'lar
+
+| PR | Yazar | İçerik |
+|---|---|---|
+| #1 | Ozkan177 | CLAUDE.md: Faz 0 bitti, WP1/WP2 planı |
+| #2 | Bozkurt-FeyizAli | OSM bina katmanı (`scripts/build_buildings.py`, `check_buildings.py`) |
+| #3 | muhammedceyhan | Eğim ızgarasında ağırlıklı A* prototipi |
+| #4 | Ozkan177 | 5. görüşme planı: sahne biçimi belgesi, CI, görev sırası ve promptlar |
+| #5 | Ozkan177 | Manifestte dosya başına tek satır, `log_download` güncelleme, piksel kontrol betiği |
+| #6 | Ozkan177 | `Scene` sınıfı: yükle/kaydet/doğrula, `surface()`, `obstacle_mask()`, koordinat dönüşümleri |
+| #7 | Ozkan177 | Değerlendirme metrikleri (`evaluation/metrics.py`) |
+| #8 | Ozkan177 | Final rapor taslağı, sunum planı, README katkı tablosu |
+| #9 | muhammedceyhan | Sentetik sahne üreteci (flat/hills, tohumlu, 5/10/30 m) |
+| #10 | muhammedceyhan | A*'a `visibility_cost`, `w_vis`, `blocked` |
+| #11 | Nightwolf37 | Görüş hattı modülü ve Antalya LOS demosu |
+| #12 | Bozkurt-FeyizAli | Gerçek veri dönüştürücü ve iki Antalya sahnesi |
+| #13 | Nightwolf37 | Gözlemci viewshed'i ve görünürlük maliyet katmanı |
+| #14 | Ozkan177 | UTM ölçeğinde yanlış "extends outside" uyarısı düzeltmesi |
+| #15 | Ozkan177 | Uçtan uca görünmeyen rota demosu |
+| #16 | muhammedceyhan | Sahne üzerinde rota (`routing/scene_route.py`) |
+
+GitHub kullanıcı adları: Özkan = Ozkan177, İkbal = muhammedceyhan, Feyiz = Bozkurt-FeyizAli, Furkan = Nightwolf37.
+
+## 4. main'deki kod: kısa API rehberi
+
+```python
+from guvenli_rota.scene import Scene, SceneError                 # scene/core.py
+scene = Scene.load("data/scenes/antalya_dem_buildings")           # doğrular; hata dosya ve alan adını söyler
+scene.surface(); scene.obstacle_mask(); scene.world_to_cell(x, y); scene.cell_to_world(r, c)
+
+from guvenli_rota.scene.synthetic import make_scene               # scene/synthetic.py
+s = make_scene("hills", seed=0, resolution_m=10, building_density=0.10, n_observers=3, n_tasks=10)
+# gözlemci, engel ve görevler 5 m tabanda üretilir: aynı seed'de 5/10/30 m sahneleri aynı noktaları paylaşır
+
+from guvenli_rota.routing.scene_route import scene_visibility, plan_task   # routing/scene_route.py
+vis = scene_visibility(scene, "day")                              # yavaş kısım; sahne başına bir kez
+res = plan_task(scene, task, w_vis=0.0, visibility=vis)           # AStarResult: path, cost, visibility_cost, visible_cells
+
+from guvenli_rota.evaluation.metrics import (path_to_xy, resample_route, route_length_m, visible_fraction,
+                                             visible_length_m, length_increase, paired_summary, agreement)
+```
+
+- `routing/astar.py`: `astar(slope, start, goal, cell_size, visibility_cost=None, w_vis=0, blocked=None)`.
+  Başlangıç ya da hedef bloklu veya geçilmez bir hücredeyse `ValueError` verir.
+- `visibility/observer.py`: `observer_viewshed(...)` ve `visibility_cost(...)`. Hücre başına, o hücreyi gören
+  gözlemci sayısını (ağırlıklıysa ağırlıklı toplamını) verir.
+- `evaluation/metrics.py`: rotalar dünya koordinatında tutulur. 30 m'de planlanan bir rota, aynı origin'li 5 m
+  sahnenin görünürlüğüyle ölçülebilir (`visible_fraction` docstring'indeki örneğe bak).
+  `paired_summary` bütün farklar sıfır olduğunda p = 1 ve etki = 0 döndürür, hata vermez.
+- Betikler:
+
+  | Betik | Ne yapar | Süre |
+  |---|---|---|
+  | `scripts/build_real_scene.py` | Antalya'nın iki sahnesini üretir | ~8 dk |
+  | `scripts/demo_unseen_route.py` | Demo | ~1,5 dk |
+  | `scripts/make_synthetic_scenes.py` | Sentetik sahneleri `data/scenes/` altına yazar | |
+  | `scripts/check_data_pixels.py` | DEM ve WorldCover piksel parmak izi | |
+
+**Ölçülen süreler** (laptop, hills sahnesi, 3 km x 3 km, varsayılan parametreler):
+
+| Çözünürlük | Izgara | Görünürlük (sahne başına) | A* (rota başına) |
+|---|---|---|---|
+| 5 m | 600 x 600 | ~15 s | ~1,3 s |
+| 10 m | 300 x 300 | ~2 s | ~0,35 s |
+| 30 m | 100 x 100 | ~0,1 s | çok kısa |
+
+Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiçbirinde A* başarısız olmadı.
+
+## 5. Mevcut sonuçlar
+
+- **Faz 0 ve H1 ön denemesi:** `reports/veri_fizibilite_raporu.md`. Antalya'da site yoğunluğu ile Ookla hızı
+  arasındaki ilişki zayıf ama pozitif. Sayılar raporda ve `reports/checks/h1.csv` içinde.
+- **Demo** (`reports/checks/demo_unseen.csv`, şekiller `reports/figures/demo_unseen_*.png`):
+
+  | Sahne | Görev | Rota | Uzunluk (m) | Uzama | Görünür |
+  |---|---|---|---|---|---|
+  | synthetic_hills_s4_10m | T3 | en kısa | 2503 | %0 | %83,0 |
+  | synthetic_hills_s4_10m | T3 | görünmeyen (w_vis = 5) | 2943 | %17,6 | %9,8 |
+  | antalya_dem_buildings | T2 | en kısa | 9987 | %0 | %3,1 |
+  | antalya_dem_buildings | T2 | görünmeyen (w_vis = 5) | 9915 | −%0,7 | %0,0 |
+
+- **Antalya demosu zayıf, sebebi gözlemcilerin yeri.** Üç gözlemci sahne hücrelerinin sadece %3,2'sini görüyor.
+  - Görünürlük kodunda sorun yok: G1 (10 m kule) düz bir yüzeyde 3 km menzilinin tamamını görüyor, bu sahnenin %28'i.
+  - Gerçek arazide, binalar olmadan bile G1 sahnenin %2,9'unu görüyor. Plato üstü aşağıdaki şehri kapatıyor.
+  - Çözüm: gözlemcileri platonun kenarına taşımak (bölüm 6, Feyiz).
+
+## 6. Kararlar ve bilinen sorunlar
+
+**Veri:**
+- `data/data_manifest.csv`'de her dosya için tek satır var (PR #5) ve bunlar 28.10.2026 indirmeleri.
+  Feyiz'in 06.11.2026'da yeniden indirdiği DEM ve WorldCover dosyaları farklı dosya hash'i veriyor.
+  Pikseller aynı mı diye `scripts/check_data_pixels.py` yazıldı (referans: `reports/checks/data_pixels.csv`).
+  Feyiz'in karşılaştırma sonucu bilinmiyor.
+- OpenCelliD `286.csv.gz` bir anlık görüntü: yeniden indirilirse farklı bir dosya gelir ve günlük indirme limiti
+  2. **Asla yeniden indirme, kopyala.**
+
+**Sahne ve görünürlük:**
+- Sahne biçimi v0.1 (`docs/scene_format.md`). Değişiklik için önce o belgeyi ve `format_version`'ı güncelleyen ayrı
+  bir PR gerekiyor.
+- Engel taşma kontrolü sahne dışında kalan alana bakıyor (PR #14): tamamen dışarıdaki engel hata, %0,0001'den
+  fazla taşan engel uyarı veriyor. `scripts/build_real_scene.py`'nin 34-35. satırlarındaki uyarı filtresine artık
+  gerek yok. Dosya Feyiz'in, o yüzden dokunulmadı.
+- Sentetik sahneler commit edilmez, tohumdan yeniden üretilir.
+- `antalya_dem` sahnesinde arazi bir DSM, yani `terrain_is_surface = true`. Eğimde bina kenarları da var;
+  `scene_route` docstring'inde bu bir sınırlılık olarak yazılı.
+
+**Rota ve metrikler:**
+- "En kısa rota" `w_vis = 0`, yani eğim ağırlıklı en düşük maliyetli rota; en az metre değil. Bu yüzden görünmeyen
+  rota birkaç metre daha kısa çıkabilir (Antalya T2).
+- `evaluation/metrics.py` içinde 30 m hücre sınırından geçen bölgeler için test bilerek yok: iki çözünürlük
+  arasındaki fark fonksiyonun hatası değil, H4'ün ölçmek istediği ızgara hatası.
+- Demo betiği `scene_route.py`'den önce yazıldı. Görünürlük ve rotayı kendi yardımcılarıyla aynı formülle
+  hesaplıyor ve her görevi gündüz görünürlüğüyle değerlendiriyor (Antalya T5 aslında `night`). `plan_task` ise
+  görevin kendi zamanını kullanıyor. İsteğe bağlı sadeleştirme: demo `scene_route`'u kullansın.
+
+**Açık işler (sahipleriyle):**
+- **Feyiz:** Antalya gözlemcilerini gözden geçir. G1'i platonun güney kenarına taşımak demo şeklini belirgin
+  biçimde iyileştirir. Ayrıca P5b görev üreteci, `build_real_scene.py`'deki uyarı filtresinin kaldırılması ve
+  piksel karşılaştırma sonucu.
+- **Furkan:** İş 8'de ortaklık (aşağıya bak), P10 ışın izleme.
+- **İkbal ve Feyiz:** P11 entegrasyon testleri.
+- **Özkan:** İş 8, İş 9'un kalanı, 5. görüşme hazırlığı.
+
+## 7. Hazır promptlar
+
+### 7.1 Yeni bilgisayar kurulumu (masaüstünde ilk iş)
+
+Proje klasörünü VS Code'da aç ve Claude Code'a bunu yapıştır:
+
+```text
+Güvenli Rota projesine bu bilgisayarda devam ediyorum. GitHub: https://github.com/Ozkan177/guvenli-rota.git
+data/, .env ve docs/*.docx git'te yok; bunları silme, değiştirme, commit etme. .env dosyasının içeriğini okuma ve ekrana yazma. Hiçbir veriyi indirme.
+
+1. Klasörün durumuna bak:
+   a) .git varsa: git status ve git log --branches --not --remotes ile commitlenmemiş değişiklik ya da GitHub'a gönderilmemiş commit var mı göster. Varsa dur ve bana sor. Yoksa git fetch origin, git checkout main, git pull.
+   b) .git yok ama proje dosyaları varsa (eski kopya): önce data/, .env ve docs/*.docx dosyalarını bir üst dizinde guvenli-rota-yedek/ klasörüne kopyala. Sonra git init, git remote add origin <yukarıdaki adres>, git fetch origin, git checkout -f -B main origin/main. data/data_manifest.csv git'te izleniyor, repodaki hali geçerli; diğer data/ dosyalarına dokunulmaz. git status ile git'te olmayan dosyaları listele, hiçbirini silme.
+   c) Klasör boşsa: git clone <yukarıdaki adres> .
+2. CLAUDE.md ve docs/proje_durumu.md dosyalarını baştan sona oku.
+3. git config user.name "Ozkan177". user.email olarak git log'da Ozkan177'nin kendi commitlerinde (noreply olmayan) kullanılan e-postayı kullan.
+4. .venv adında sanal ortam kur, pip install -r requirements.txt ve pip install -e . çalıştır.
+5. Veri kontrolü:
+   - data/raw ve data/processed var mı bak. Yoksa dur ve bana söyle; laptoptan kopyalayacağım.
+   - Varsa data/data_manifest.csv'deki her dosyanın SHA256'sını hesapla; eksik ya da farklı olanları tablo halinde göster. data/raw/opencellid/286.csv.gz için ayrıca söyle.
+   - python scripts/check_data_pixels.py çalıştır. Ardından git diff --stat reports/checks/data_pixels.csv boş olmalı. Değilse farkı göster, dosyayı git checkout ile geri al.
+   - data/scenes/antalya_dem_buildings yoksa bana sor. Onay verirsem PYTHONPATH=src python scripts/build_real_scene.py çalıştır (~8 dk). Bu betik reports/ altındaki izlenen dosyaları yeniden yazabilir; değişen dosyaları göster ve git checkout ile geri al.
+6. .env dosyasının sadece var olup olmadığını kontrol et.
+7. pytest -q çalıştır. Sonucu docs/proje_durumu.md'deki test sayısıyla karşılaştır.
+8. gh auth status çalıştır. .claude/settings.json'da attribution ayarının commit ve PR için boş olduğunu kontrol et.
+9. Kısa özet ver: ne hazır, ne eksik, git branch -a çıktısı ve main'in son commiti. docs/proje_durumu.md'deki sıradaki işe (İş 8) başlamaya hazır mıyız, söyle. Başka bir işe başlama, onayımı bekle.
+```
+
+### 7.2 İş 8: ilk deney (güncel API'ye göre; `docs/gorev_sirasi_ve_promptlar.md`'deki P8'in yerine)
+
+İş 8 Furkan'la ortak. Ders kuralı gereği herkes kendi işini kendi hesabıyla commitliyor. Başlamadan önce kimin neyi
+yazacağını Furkan'la konuş. Bu prompt betiği ve testleri Özkan'ın yazacağını varsayıyor.
+
+```text
+CLAUDE.md ve docs/proje_durumu.md'yi oku. main'i çek, feature/exp-visibility dalını aç.
+
+scripts/exp_visibility.py:
+- Sahneler: make_scene("hills", seed, res) ile, seed 0-4 ve res 5/10/30 m. building_density, n_observers, n_tasks ve w_vis argparse ile verilsin. Varsayılanlar: make_scene'in kendi varsayılanları ve demoyla aynı olsun diye w_vis = 5. Gözlemci ve görev noktaları 5 m tabanda üretildiği için üç çözünürlükte aynı olmalı; bunu bir kontrolle doğrula.
+- Her sahne için görünürlüğü bir kez hesapla: routing.scene_route.scene_visibility(scene, "day"). Rotalar: plan_task(scene, task, w_vis=0, visibility=vis) ve plan_task(scene, task, w_vis=W, visibility=vis).
+- Başkasının modülünü (scene_route, astar, observer, synthetic, converter) değiştirme. Bir şey eksikse dur ve bana söyle.
+- Ölçüm (evaluation/metrics.py):
+    xy = path_to_xy(scene, res.path); pts = resample_route(xy, 1.0)
+    tahmin   = visible_fraction(pts, scene, vis > 0)        # rotanın kendi çözünürlüğü (planlayıcının gördüğü)
+    referans = visible_fraction(pts, scene_5m, vis_5m > 0)  # aynı seed'in 5 m sahnesi
+  5 m'de tahmin ve referans aynı çıkmalı.
+- A* rota bulamazsa ya da başlangıç/hedef bloklu olduğu için ValueError verirse o satırı status=skipped ve nedeniyle yaz, deneyi durdurma.
+- reports/checks/exp_visibility.csv: her satır bir (seed, resolution_m, task, route) olsun. Sütunlar: status, length_m, length_increase_pct, visible_est_pct, visible_ref_pct, error_pp (tahmin - referans, yüzde puan), astar_s, visibility_s.
+- reports/checks/exp_visibility_summary.csv: çözünürlük başına
+  - H5: en kısa ve görünmeyen rotanın referans görünürlüğü için paired_summary(shortest, unseen): medyanlar, çeyrekler, Wilcoxon p ve rank-biserial.
+  - H4: agreement(tahmin, referans): Spearman rho, p ve ortalama mutlak fark. Ayrıca error_pp'nin medyanı ve çeyrekleri. 5 m satırında H4 tanım gereği mükemmel çıkar, bunu not et. Referansın zemin gerçeği değil 5 m ızgara olduğunu da yaz (zemin gerçeği İş 10'da).
+  Sonuç zayıf çıksa da olduğu gibi yaz.
+- Toplam süreyi ölç ve yazdır (laptopta tahmin ~5 dk: 5 m'de görünürlük ~15 s/sahne, A* ~1,3 s/rota). 10 dakikayı geçerse görev sayısı --n-tasks ile küçültülebilsin.
+- pandas ve matplotlib'i fonksiyonların içinde import et; CI'da kurulu değiller.
+
+Testler (tests/test_exp_visibility.py):
+- size_m=600 küçük sahneler kullan.
+- 5 m'de tahmin ve referans aynı.
+- Satır sayısı = seed x çözünürlük x görev x 2.
+- skipped satırı doğru yazılıyor.
+- Özet fonksiyonu, elle hesaplanabilen küçük bir tabloda doğru medyanı ve p değerini veriyor.
+
+README'ye "Experiments" bölümü ekle: komut, çıktılar ve özet tablosu. Sayılar CSV'den gelsin, uydurma yok. docs/proje_durumu.md'de İş 8'in satırını güncelle.
+Küçük commitler at, pytest -q geçsin. Push etmeden önce bana sor. PR açıklamasında Co-Authored-By ya da Claude satırı olmasın.
+```
+
+### 7.3 İş 9'un kalanı: README ve belgeler (İş 8'den sonra)
+
+```text
+CLAUDE.md ve docs/proje_durumu.md'yi oku. main'i çek, feature/docs-meeting5 dalını aç.
+1. README'nin Status bölümünü main'deki gerçek duruma göre güncelle. İş 1-8'in durumu ve PR numaraları docs/proje_durumu.md'de.
+2. README'deki "Team and contributions" tablosunu PR #9 ve sonrasıyla güncelle. Yazarları gh pr list ile kontrol et.
+3. docs/final_report_outline.md ve docs/presentation_plan.md'de artık main'de olan dosyaların "(planned, Task N)" ve "(in review)" işaretlerini kaldır. Demo ve deney çıktılarını kaynak olarak ekle; sonuç olmayan yerde TBD kalsın.
+4. gh run list ile main'deki son CI çalışmalarını kontrol et. pytest -rs ile CI'da hangi testlerin atlandığını ve nedenini yaz.
+Sayı uydurma. Küçük commitler at. Push etmeden önce bana sor. PR açıklamasında Claude satırı olmasın.
+```
+
+## 8. Yeni bilgisayarda gerekenler (git'te olmayanlar)
+
+| Ne | Boyut (laptopta) | Nasıl taşınır | Kopyalanamazsa |
+|---|---|---|---|
+| `data/raw/` | ~750 MB | USB, harici disk ya da bulut sürücü | Çoğu indirme betikleriyle yeniden alınır. **Ama `opencellid/286.csv.gz` mutlaka kopyalanmalı.** |
+| `data/processed/` | ~2,4 MB | aynı | `scripts/build_grid.py`, `scripts/build_buildings.py` |
+| `data/scenes/` | ~44 MB | aynı | `scripts/build_real_scene.py` (~8 dk) |
+| `.env` | 1 satır | elden, güvenli yoldan; GitHub ya da sohbet üzerinden değil | OpenCelliD hesabından token yeniden alınır |
+| `docs/*.docx` | 2 dosya | aynı | Rapordaki Introduction ve Requirements bölümleri bunlara dayanıyor |
+
+En kolayı: laptoptaki `data/` klasörünün tamamını (yaklaşık 800 MB), `.env` dosyasını ve `docs/*.docx`
+dosyalarını birlikte kopyalamak. `.venv/` kopyalanmaz, yeni bilgisayarda kurulur. Kopyaladıktan sonra 7.1'deki
+promptun 5. adımı her şeyi manifestle doğrular.
+
+Masaüstü, Faz 0'ın yapıldığı eski bilgisayarsa `data/raw` ve `data/processed` büyük olasılıkla zaten orada ve
+aynıdır, çünkü laptoptaki veri oradan geldi. Yine de doğrula. Eksik olan muhtemelen sadece `data/scenes/`.
+
+## 9. Çalışma kuralları (özet; ayrıntı CLAUDE.md'de)
+
+- **Git akışı:**
+  - Her iş kendi `feature/<konu>` dalında yapılır ve main'e PR ile birleşir. main'e doğrudan commit yok.
+  - Push etmeden önce kullanıcıya sor.
+  - Herkes kendi modülüne dokunur; dosya sahipleri `docs/gorev_sirasi_ve_promptlar.md`'nin başında.
+- **Commit ve PR metinleri:**
+  - Commit mesajları kısa ve İngilizce.
+  - Co-Authored-By, "Generated with Claude Code" gibi satırlar yok. `.claude/settings.json` bunları kapatıyor.
+- **Dil:** Kod ve yorumlar İngilizce. Rapor ve ekip belgeleri Türkçe; README İngilizce.
+- **Sayılar:** Uydurma. Sonuç yoksa TBD yaz, zayıf sonucu zayıf olarak yaz.
+- **CI:**
+  - Kurulu paketler: numpy, scipy, networkx, pyyaml, pyproj, rasterio, shapely, pytest.
+  - pandas ve matplotlib kurulu değil. Testlerin import ettiği betiklerde bunları fonksiyon içinde import et.
+  - Veri isteyen testler veri yoksa atlanır (Antalya testleri gibi).
+- **Veri:**
+  - `data/` ve `.env` asla commit edilmez.
+  - Manifeste `common.log_download` ile yazılır; dosya başına tek satır ve LF satır sonu.
+- **Windows'ta:** Git `core.autocrlf=true`, yani "LF will be replaced by CRLF" uyarıları normal. Python yolu `.venv/Scripts/python`.
+
+## 10. Takvim
+
+| Tarih | Ne |
+|---|---|
+| 2-6 Aralık | İş 8 deney, İş 9 kalanı, P11 entegrasyon testleri |
+| 7-11 Aralık | 5. görüşme. Götürülecekler: demo şekilleri, `exp_visibility_summary.csv` özeti, yeşil CI ekranı, rapor taslağı ve sunum planı. İmzalı form 1 hafta içinde Teams'e |
+| 12-20 Aralık | Herkes kendi rapor bölümünü yazar (P12-H). Özkan raporu birleştirir, README'yi son haline getirir, `v0.1-cse491` etiketi (P13-Ö) |
+| Final dönemi | Sunum provası ve Senior Design II planı (P14-H); akış `docs/presentation_plan.md`'de |

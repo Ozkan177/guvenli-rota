@@ -22,21 +22,21 @@ Ayrıntılı proje metni `docs/` klasöründe. Kararsız kaldığında oraya bak
 
 ## Şu anki aşama: 5. görüşmeye hazırlık (hedef 30 Kasım-13 Aralık 2026)
 
-Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. main'de ortak 30 m ızgara, OSM bina katmanı ve eğim ızgarasında ağırlıklı A* (`src/guvenli_rota/routing/astar.py`, 34 test) var. Görüş hattı modülü `feature/line-of-sight-test` dalında, henüz main'e birleşmedi.
+Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 30.11.2026 itibarıyla aşağıdaki 1-7. işler main'de (PR #1-#16, 203 test); sıradaki işler 8 ve 9. Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
 
 Syllabus'a göre 5. görüşmenin konusu: entegrasyon ve prototip durumu, test sonuçları, final rapor ve sunum planı. 5. görüşmede main'de şunlar çalışır durumda olmalı:
 
 | # | İş | Nerede | Sorumlu | Hedef tarih |
 |---|---|---|---|---|
-| 1 | Görüş hattı modülü main'de (referans OpenCelliD dosyasıyla yeniden çalıştırılmış) | `connectivity/line_of_sight.py` | Furkan Şenol | 23 Kasım |
+| 1 | Görüş hattı modülü main'de (referans OpenCelliD dosyasıyla yeniden çalıştırılmış) | `connectivity/line_of_sight.py` | Furkan Şenol | 23 Kasım, tamamlandı (PR #11) |
 | 2 | Sahne biçimi: `Scene` sınıfı, yükleme, kaydetme, doğrulama, `surface()` | `src/guvenli_rota/scene/` | Özkan Damdelen | 25 Kasım, tamamlandı (PR #6) |
-| 3 | Sentetik sahne üreteci: en az düz ova ve tepelik tip, tohumla tekrarlanabilir, 5/10/30 m | `scene/synthetic.py`, `scripts/make_synthetic_scenes.py` | Muhammed İkbal Ceyhan | 29 Kasım |
-| 4 | Gözlemci görünürlüğü: menzil, görüş açısı, göz yüksekliği, gündüz/gece; görünürlük maliyet katmanı | `visibility/observer.py` | Furkan Şenol | 29 Kasım |
-| 5 | Gerçek veriden sahne: Antalya için DEM + OSM binaları + WorldCover, iki varyant (yalnız DEM, DEM + bina) | `scene/converter.py`, `scripts/build_real_scene.py` | Feyiz Ali Bozkurt | 29 Kasım |
-| 6 | A* görünürlük maliyetiyle: eğim + görünürlük ağırlıklı, gözlemcilerden kaçan rota | `routing/astar.py` | Muhammed İkbal Ceyhan | 2 Aralık |
-| 7 | Uçtan uca demo: sahne -> görünürlük -> en kısa rota ve görünmeyen rota -> şekil ve tablo, sentetik ve Antalya | `scripts/demo_unseen_route.py` | Özkan Damdelen | 4 Aralık |
+| 3 | Sentetik sahne üreteci: en az düz ova ve tepelik tip, tohumla tekrarlanabilir, 5/10/30 m | `scene/synthetic.py`, `scripts/make_synthetic_scenes.py` | Muhammed İkbal Ceyhan | 29 Kasım, tamamlandı (PR #9) |
+| 4 | Gözlemci görünürlüğü: menzil, görüş açısı, göz yüksekliği, gündüz/gece; görünürlük maliyet katmanı | `visibility/observer.py` | Furkan Şenol | 29 Kasım, tamamlandı (PR #13) |
+| 5 | Gerçek veriden sahne: Antalya için DEM + OSM binaları + WorldCover, iki varyant (yalnız DEM, DEM + bina) | `scene/converter.py`, `scripts/build_real_scene.py` | Feyiz Ali Bozkurt | 29 Kasım, tamamlandı (PR #12) |
+| 6 | A* görünürlük maliyetiyle: eğim + görünürlük ağırlıklı, gözlemcilerden kaçan rota | `routing/astar.py`, `routing/scene_route.py` | Muhammed İkbal Ceyhan | 2 Aralık, tamamlandı (PR #10, #16) |
+| 7 | Uçtan uca demo: sahne -> görünürlük -> en kısa rota ve görünmeyen rota -> şekil ve tablo, sentetik ve Antalya | `scripts/demo_unseen_route.py` | Özkan Damdelen | 4 Aralık, tamamlandı (PR #15) |
 | 8 | İlk deney: 1 sahne tipi x 3 çözünürlük x 5 tohum, görünür kalınan yol oranı (en kısa ve görünmeyen rota) | `scripts/exp_visibility.py`, `reports/checks/exp_visibility.csv` | Özkan Damdelen, Furkan Şenol | 6 Aralık |
-| 9 | GitHub Actions'ta testler yeşil, README güncel, final rapor taslak başlıkları ve sunum planı | `.github/`, `README.md`, `docs/final_report_outline.md` | Özkan Damdelen | 6 Aralık |
+| 9 | GitHub Actions'ta testler yeşil, README güncel, final rapor taslak başlıkları ve sunum planı | `.github/`, `README.md`, `docs/final_report_outline.md` | Özkan Damdelen | 6 Aralık, kısmen (PR #8, #15; kalan iş `docs/proje_durumu.md` 7.3) |
 
 Zemin gerçeği için ışın izleme (1 m, trimesh ya da Open3D) 5. görüşmeye yetişmezse görüşmede "sıradaki iş" olarak sunulur; o zamana kadar 1 m'lik ızgarada aynı görüş hattı hesabı referans olarak kullanılabilir. NAMOA*, NSGA-II, dil modeli ve arayüz Senior Design II'ye kalıyor.
 
@@ -44,7 +44,7 @@ Görev sırası, aşamalar ve her iş için hazır Claude Code promptları `docs
 
 Kurallar:
 - Her iş kendi `feature/<konu>` dalında, main'e PR ile birleşir. Doğrudan main'e commit atma.
-- Yeni kod için test yaz. CI (`.github/workflows/tests.yml`) her PR'da `pytest` çalıştırıyor ve sadece hafif bağımlılıkları kuruyor (numpy, scipy, networkx). Testin rasterio ya da shapely isterse workflow'a ekle.
+- Yeni kod için test yaz. CI (`.github/workflows/tests.yml`) her PR'da `pytest` çalıştırıyor ve sadece şu paketleri kuruyor: numpy, scipy, networkx, pyyaml, pyproj, rasterio, shapely. pandas ve matplotlib kurulu değil; testlerin import ettiği kodda bunları fonksiyon içinde import et. Testin başka bir paket isterse workflow'a ekle.
 - Sahne biçimini değiştirmen gerekiyorsa önce `docs/scene_format.md` dosyasını güncelleyen ayrı bir PR aç, ekibe haber ver.
 - Sentetik sahneler tohumdan yeniden üretildiği için commit edilmez, `data/scenes/` altına yazılır.
 
