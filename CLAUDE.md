@@ -20,11 +20,11 @@ Planlayıcı iki ortamda da aynı kodla çalışmalı. Ortak sahne biçimi `docs
 
 Ayrıntılı proje metni `docs/` klasöründe. Kararsız kaldığında oraya bak.
 
-## Şu anki aşama: 5. görüşmeye hazırlık (hedef 30 Kasım-13 Aralık 2026)
+## Şu anki aşama: final teslimine hazırlık (5. görüşme 24.11.2026'da yapıldı)
 
-Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 30.11.2026 itibarıyla aşağıdaki 1-7. işler main'de (PR #1-#16, 203 test); sıradaki işler 8 ve 9. Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
+Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 30.11.2026 itibarıyla aşağıdaki 1-7. işler main'de (PR #1-#17, 203 test); açık işler 8, 9 ve 10-14. Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
 
-Syllabus'a göre 5. görüşmenin konusu: entegrasyon ve prototip durumu, test sonuçları, final rapor ve sunum planı. 5. görüşmede main'de şunlar çalışır durumda olmalı:
+Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 
 | # | İş | Nerede | Sorumlu | Hedef tarih |
 |---|---|---|---|---|
@@ -35,12 +35,17 @@ Syllabus'a göre 5. görüşmenin konusu: entegrasyon ve prototip durumu, test s
 | 5 | Gerçek veriden sahne: Antalya için DEM + OSM binaları + WorldCover, iki varyant (yalnız DEM, DEM + bina) | `scene/converter.py`, `scripts/build_real_scene.py` | Feyiz Ali Bozkurt | 29 Kasım, tamamlandı (PR #12) |
 | 6 | A* görünürlük maliyetiyle: eğim + görünürlük ağırlıklı, gözlemcilerden kaçan rota | `routing/astar.py`, `routing/scene_route.py` | Muhammed İkbal Ceyhan | 2 Aralık, tamamlandı (PR #10, #16) |
 | 7 | Uçtan uca demo: sahne -> görünürlük -> en kısa rota ve görünmeyen rota -> şekil ve tablo, sentetik ve Antalya | `scripts/demo_unseen_route.py` | Özkan Damdelen | 4 Aralık, tamamlandı (PR #15) |
-| 8 | İlk deney: 1 sahne tipi x 3 çözünürlük x 5 tohum, görünür kalınan yol oranı (en kısa ve görünmeyen rota) | `scripts/exp_visibility.py`, `reports/checks/exp_visibility.csv` | Özkan Damdelen, Furkan Şenol | 6 Aralık |
+| 8 | İlk deney: hills x 5 tohum x 5/10/30 m, en hızlı ve görünmeyen rota, 5 m referansa göre görünürlük hatası | `scripts/exp_visibility.py` | Özkan Damdelen, Furkan Şenol | 6 Aralık |
 | 9 | GitHub Actions'ta testler yeşil, README güncel, final rapor taslak başlıkları ve sunum planı | `.github/`, `README.md`, `docs/final_report_outline.md` | Özkan Damdelen | 6 Aralık, kısmen (PR #8, #15; kalan iş `docs/proje_durumu.md` 7.3) |
+| 10 | Işın izlemeyle zemin gerçeği (vakit kalırsa) | `visibility/ground_truth.py` | Furkan Şenol | yetişirse |
+| 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri | `scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py` | Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt | 4 Aralık |
+| 12 | Gözlemci kaldırma seçeneği (danışmanın önerisi) | `routing/observer_removal.py` | Furkan Şenol, Feyiz Ali Bozkurt | 9 Aralık |
+| 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | `scripts/demo_unseen_route.py`, `README.md` | Özkan Damdelen | 6 Aralık |
+| 14 | Final rapor bölümleri ve sunum | `docs/final_report/` | Herkes | 18 Aralık |
 
-Zemin gerçeği için ışın izleme (1 m, trimesh ya da Open3D) 5. görüşmeye yetişmezse görüşmede "sıradaki iş" olarak sunulur; o zamana kadar 1 m'lik ızgarada aynı görüş hattı hesabı referans olarak kullanılabilir. NAMOA*, NSGA-II, dil modeli ve arayüz Senior Design II'ye kalıyor.
+Zemin gerçeği için ışın izleme (1 m, trimesh ya da Open3D) final teslimine yetişmezse raporda ve sunumda "sıradaki iş" olarak sunulur; o zamana kadar 1 m'lik ızgarada aynı görüş hattı hesabı referans olarak kullanılabilir. NAMOA*, NSGA-II, dil modeli ve arayüz Senior Design II'ye kalıyor.
 
-Görev sırası, aşamalar ve her iş için hazır Claude Code promptları `docs/gorev_sirasi_ve_promptlar.md` içinde. Ek işler: İş 10 ışın izlemeyle zemin gerçeği (Furkan, yetişirse), İş 11 entegrasyon testleri (İkbal, Feyiz).
+Görev sırası, aşamalar ve her iş için hazır Claude Code promptları `docs/gorev_sirasi_ve_promptlar.md` içinde. İş 11'in promptu P16, İş 12'ninki P15.
 
 Kurallar:
 - Her iş kendi `feature/<konu>` dalında, main'e PR ile birleşir. Doğrudan main'e commit atma.
@@ -163,6 +168,13 @@ Danışmanla konuşulanlar. Faz 0 raporunda veri bu ihtiyaçları karşılıyor 
 - Danışmanın önerisi: kontrolü bizde olan basit bir 3B sahne (ev, araba, gözlemciler). Gözlemcilerin göremeyeceği A-B rotası projeksiyon / görüş hattıyla bulunacak. Bir 3B oyun haritası da kullanılabilir.
 - İleride gerçek haritayı ve 30 m yükseklik verisini aynı biçime çeviren bir dönüştürücü. En kötü durumda yöntemin simülasyonda ve 30 m veriyle çalıştığını göstermek yeterli.
 - TÜBİTAK 2209-A başvurusu buna göre güncellendi ve aynı gün danışman tarafından onaylandı. Yeni hipotezler: H4 (ızgara görünürlük maliyeti zemin gerçeğiyle ilişkili, çözünürlük kalınlaştıkça hata artar), H5 (görünürlüğe duyarlı rota görünür kalınan yol oranını en kısa rotaya göre azaltır).
+
+## Toplantı 5 notları (24.11.2026)
+
+- Demo gösterildi: sentetik sahnede en hızlı rota yolun %83'ünde görünüyor, görünmeyen rota %18 uzun ve %10 görünüyor; aynı kod Antalya sahnesinde çalışıyor. 30 m ızgarada küçük binalar kayboluyor ve görünürlük abartılıyor (5 sahnelik ön denemede %10'a karşı %2).
+- Danışmanın önerisi: isteğe bağlı bir mod. Rota yol üstündeki bir gözlemciye ulaştığında o gözlemci kaldırılabilir; o noktadan sonra onun görüşü hesaba katılmaz. Bu modla bulunan rota, gözlemci kaldırılmadan bulunan görünmeyen rotayla uzunluk ve görünürlük açısından karşılaştırılacak. Bu bir planlama seçeneği; kapsam yine görünürlük ve rota planlamayla sınırlı, hedefleme ya da atış hesabı yok. Belgelerde "kaldırma" ya da "devre dışı bırakma" ifadesini kullan.
+- Danışmana sorulamayan ve bir sonraki fırsatta sorulacak iki soru: daha gerçekçi senaryo için seyrek bina mı, kuledeki gözlemci mi; ışın izleme mi, hazır 3B oyun haritası mı.
+- 5. görüşme dersin son zorunlu görüşmesiydi; imzalı form görüşmeden sonraki bir hafta içinde Teams'e yüklenir.
 
 ## Çalışma kuralları
 
