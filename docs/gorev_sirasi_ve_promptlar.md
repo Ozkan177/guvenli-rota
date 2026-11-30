@@ -1,6 +1,8 @@
 GÜVENLİ ROTA: GÖREV SIRASI VE CLAUDE CODE PROMPTLARI
 (5. görüşme ve dönem sonu teslimleri için, 19.11.2026)
 
+NOT (30.11.2026): 5. görüşme 24.11.2026'da yapıldı. Aşama 0-4'ün çoğu bitti; güncel durum docs/proje_durumu.md'de. Yeni işler P15 ve P16.
+
 ======================================================================
 A. GÖREV SIRASI
 ======================================================================
@@ -191,6 +193,7 @@ Bunu tek komutla çalışacak şekilde yaz ve README'ye "Demo" bölümü olarak 
 ----------------------------------------------------------------------
 P8  ÖZKAN + FURKAN: İŞ 8, İLK DENEY (Aşama 4, hedef 6 Aralık)
 ----------------------------------------------------------------------
+(Güncel hali docs/proje_durumu.md 7.2'de.)
 CLAUDE.md'yi oku. main'den feature/exp-visibility dalını aç.
 scripts/exp_visibility.py:
 - "hills" tipi, seed 0-4, 5/10/30 m. Her sahnede 10 görev.
@@ -241,3 +244,37 @@ CLAUDE.md'yi oku. docs/final_report/ altındaki bölümleri tek bir docs/final_r
 P14-H  HERKES: SUNUM VE SENIOR DESIGN II PLANI (Aşama 6)
 ----------------------------------------------------------------------
 CLAUDE.md, docs/presentation_plan.md ve docs/final_report.md'yi oku. Benim sunumda anlatacağım kısım: <buraya yaz>. Bu kısım için 3-4 slaytlık içerik (başlık + 3 madde + hangi şekil) ve konuşma notu yaz. Jüri bu kısımla ilgili ne sorabilir, 5 soru ve kısa cevaplarını çıkar. Senior Design II planına benim modülüm için 3 madde öner (NAMOA*, NSGA-II, dil modeliyle gerekçe, arayüz, ışın izleme). Dosyaya yazma, bana göster.
+
+----------------------------------------------------------------------
+P15-FFe  FURKAN + FEYİZ: İŞ 12, GÖZLEMCİ KALDIRMA SEÇENEĞİ (hedef 9 Aralık)
+----------------------------------------------------------------------
+CLAUDE.md'yi, docs/proje_durumu.md'yi, routing/astar.py ve routing/scene_route.py'yi oku. main'den feature/observer-removal dalını aç. Danışmanın önerisi: isteğe bağlı bir modda rota, yol üstündeki bir gözlemciye ulaştığında o gözlemci kaldırılabilir ve o noktadan sonra onun görüşü maliyete katılmaz. Bunu routing/observer_removal.py içinde, astar.py'yi değiştirmeden yaz:
+- Gözlemci başına ayrı görünürlük katmanı hesapla (visibility_cost'u tek gözlemciyle çağırarak); toplam katman bunların toplamı.
+- Katmanlı arama: durum (satır, sütun, k). k = 0 hiçbir gözlemci kaldırılmamış, k = i ise i. gözlemci kaldırılmış. k = 0 katmanında görünürlük tüm gözlemcilerin toplamı, k = i katmanında i. gözlemci hariç toplam.
+- Katman geçişi: k = 0'dan k = i'ye yalnızca i. gözlemcinin hücresinde ya da 8 komşusundan birinde geçilir. Geçişin isteğe bağlı bir süre bedeli olsun (removal_cost_s, varsayılan 0). Gözlemciye yaklaşırken onun görüşü hâlâ sayılır.
+- En fazla bir gözlemci kaldırılır (max_removals = 1). Kodu daha fazlasına genişletilebilir yaz ama şimdilik 1 ile sınırla.
+- Sezgisel fonksiyon astar.py'deki gibi kabul edilebilir (admissible) olsun: tüm katmanlardaki en küçük çarpanı kullan; bunu docstring'de açıkla.
+- plan_with_removal(scene, task, w_vis, visibility_layers, removal_cost_s=0) şunları döndürsün: yol, kaldırılan gözlemcinin kimliği (yoksa None), kaldırmanın yapıldığı adım, toplam maliyet, gözlemci kaldırılmadan bulunan görünmeyen rotaya göre uzunluk ve görünürlük farkı.
+- scripts/demo_observer_removal.py: demodaki sentetik sahne (hills, seed 4, 10 m, building_density 0.02, 4 gözlemci, T3) için üç rotayı tek şekilde göster: en hızlı (w_vis = 0), görünmeyen (w_vis = 5), gözlemci kaldırmalı (w_vis = 5). Kaldırılan gözlemciyi farklı işaretle, kaldırmanın olduğu noktayı göster, görünür alanı kaldırma öncesi ve sonrası için ayrı tonla çiz. Tablo: reports/checks/demo_observer_removal.csv. Şekil: reports/figures/demo_observer_removal.png.
+Testler (tests/test_observer_removal.py), elle doğrulanabilir küçük ızgaralarla:
+- Hiç gözlemci yoksa ya da removal_cost_s çok büyükse sonuç plan_task ile aynı.
+- Tek gözlemcinin koridoru tamamen gördüğü bir ızgarada kaldırmalı rota daha kısa ve kaldırma noktasından sonra görünür hücre sayısı 0.
+- Kaldırma yalnızca gözlemcinin hücresinde ya da komşusunda gerçekleşiyor.
+- Toplam maliyet hiçbir zaman gözlemci kaldırılmadan bulunan rotanın maliyetinden büyük değil (kaldırma isteğe bağlı olduğu için).
+Kod Furkan'ın görünürlük modülünü ve İkbal'in scene_route'unu kullanmalı, kopyalamamalı. Belgelerde "kaldırma" ya da "devre dışı bırakma" de. Küçük commitler at, pytest geçsin, push etmeden önce bana sor. PR açıklamasında Claude satırı olmasın.
+
+----------------------------------------------------------------------
+P16-İFe  İKBAL + FEYİZ: İŞ 11, SENARYO AYARLARI VE ANTALYA GÖZLEMCİLERİ (hedef 4 Aralık)
+----------------------------------------------------------------------
+CLAUDE.md ve docs/proje_durumu.md'yi oku. main'den feature/scenario-settings dalını aç.
+İkbal (scene/synthetic.py):
+- make_observers'a min_spacing_m (varsayılan 1000) ekle: gözlemciler birbirine bundan yakın olmasın. Yer bulunamazsa açık bir hata ver.
+- make_scene'e tower_fraction (varsayılan 0) ekle: gözlemcilerin bu oranı 10 m göz yüksekliğinde kule gözlemcisi olsun, gerisi 1,7 m.
+- min_spacing_m varsayılanı aynı seed'den üretilen sahneleri değiştirecek. Bunu PR açıklamasında açıkça yaz; demo ve deney betiklerinin yeniden çalıştırılması gerekeceğini belirt.
+- Testler: gözlemciler arası en küçük mesafe min_spacing_m'den büyük; tower_fraction = 0,5 ile gözlemcilerin yarısı 10 m; aynı seed hâlâ aynı sahneyi veriyor.
+Feyiz (scripts/build_real_scene.py):
+- G1'i platonun güney kenarına, aşağıdaki şehri ve görev rotalarını görebileceği bir noktaya taşı; G2 ve G3'ü de görevlerin geçtiği yolların yakınına koy. Seçim kuralını docstring'e yaz.
+- Artık gereksiz olan uyarı filtresini (34-35. satırlar) kaldır.
+- Sahneleri yeniden üret, real_scene_antalya.png şeklini güncelle.
+Birlikte (tests/test_integration.py): küçük bir sentetik sahne üret, scene_visibility ile görünürlüğü hesapla, plan_task ile en hızlı ve görünmeyen rotayı bul. İki rota da başlangıcı hedefe bağlıyor, bina hücresine girmiyor, görünmeyen rotanın görünür hücre sayısı en hızlınınkinden fazla değil, sahne kaydet-yükle sonrası aynı rota çıkıyor. CI'da 30 saniyeden kısa sürsün.
+Küçük commitler at, pytest geçsin, push etmeden önce bana sor. PR açıklamasında Claude satırı olmasın.
