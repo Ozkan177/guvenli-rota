@@ -25,7 +25,7 @@ ilgili satırı burada da güncelle.
   - **İş 12** gözlemci kaldırma seçeneği (Furkan + Feyiz, 9 Aralık).
   - **İş 13** adlandırma: w_vis = 0 rotası "fastest" (Özkan, 6 Aralık).
   - **İş 14** final rapor bölümleri ve sunum (herkes, 18 Aralık).
-- Testler: `pytest -q` sonucu main'de 203 geçen, `feature/exp-visibility` dalında 211 geçen. Antalya sahneleri
+- Testler: `pytest -q` sonucu main'de 203 geçen, `feature/exp-visibility` dalında 213 geçen. Antalya sahneleri
   `data/scenes/` altında yoksa 4 test atlanır.
 
 ## 2. İş tablosu (CLAUDE.md'deki işler)

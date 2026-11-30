@@ -121,7 +121,8 @@ the route's own resolution (estimate) and on the 5 m grid of the same seed (refe
 finer grid, not ground truth; ray-traced ground truth is Task 10.
 
 Outputs: `reports/checks/exp_visibility.csv` (one row per seed, resolution, task and route) and
-`reports/checks/exp_visibility_summary.csv` (one row per resolution).
+`reports/checks/exp_visibility_summary.csv` (one row per building density and resolution). Several building
+densities can be run in one call (`--building-density 0.02 0.1`); both tables have a `building_density` column.
 
 Current result (`reports/checks/exp_visibility_summary.csv`, 50 task pairs per resolution, no route skipped):
 
@@ -144,7 +145,7 @@ the unseen route is less visible in 26 of 26 at 5 m, 22 of 27 at 10 m and 19 of 
 the unseen route is planned on the coarse grid, and in 3 and 5 tasks it is more visible on the 5 m reference
 than the fastest route. The effect is consistent but small in absolute terms, because there is little
 visibility to remove in these scenes. The 30 m estimate is further from the 5 m reference than the 10 m one
-(mean absolute error 4.33 vs 0.78 percentage points). Run time on one desktop: 154 s.
+(mean absolute error 4.33 vs 0.78 percentage points). Run time on one desktop: 137 s.
 
 ## Data sources
 
