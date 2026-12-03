@@ -21,7 +21,6 @@ ilgili satırı burada da güncelle.
 - Kalan işler:
   - **İş 8, ilk deney** (Özkan + Furkan, hedef 6 Aralık): ilk çalıştırma main'de (PR #19). Asıl sonuçlar İş 11a
     main'e girince bina yoğunluğu 0.02 ve 0.10, 4 gözlemciyle yeniden üretilecek. Furkan'ın kısmı H4 yorumu.
-  - **İş 9'un kalanı**: README Status ve Experiments bölümleri, rapor taslağındaki "planned" işaretleri.
   - **İş 11** senaryo ayarları, Antalya gözlemcileri ve entegrasyon testleri (İkbal + Feyiz, 4 Aralık).
   - **İş 12** gözlemci kaldırma seçeneği, ek özellik (Furkan + Feyiz, 9 Aralık).
   - **İş 13** adlandırma: w_vis = 0 rotası "fastest" (Özkan, 6 Aralık).
@@ -41,7 +40,7 @@ ilgili satırı burada da güncelle.
 | 6 | Görünürlük maliyetli A* (`routing/astar.py`, `routing/scene_route.py`) | İkbal | Bitti, PR #10 ve #16 |
 | 7 | Uçtan uca demo (`scripts/demo_unseen_route.py`) | Özkan | Bitti, PR #15 |
 | 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | **İlk çalıştırma main'de (PR #19):** betik, testler, sonuç CSV'leri ve README'deki Experiments bölümü. Asıl sonuçlar İş 11a'dan sonra `--building-density 0.02 0.1 --n-observers 4` ile yeniden üretilecek. Sonuç bölüm 5'te. Furkan'ın kısmı netleşecek |
-| 9 | CI, README, rapor taslağı, sunum planı | Özkan | **Kısmen.** CI yeşil; taslak ve sunum planı PR #8; Demo bölümü PR #15. Kalan iş: bölüm 7.3 |
+| 9 | CI, README, rapor taslağı, sunum planı | Özkan | Bitti. CI yeşil (main'de 213 test, CI'da 209 geçen ve Antalya sahnesi isteyen 4 atlanan); README Status ve katkı tablosu, rapor taslağı ve sunum planı PR #21'e kadar güncel. Taslakta "planned" kalanlar İş 10, 11 ve 12 |
 | 10 | Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) | Furkan | GitHub'da dalı yok. Final teslimine yetişmezse raporda "sıradaki iş" olarak yazılır |
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | GitHub'da dalı yok. Hedef 4 Aralık, prompt P16. `tests/test_scene_route.py` entegrasyon testlerinin bir kısmını karşılıyor |
 | 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Başlamadı. Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Hedef 9 Aralık, prompt P15 |
@@ -260,7 +259,7 @@ README'ye "Experiments" bölümü ekle: komut, çıktılar ve özet tablosu. Say
 Küçük commitler at, pytest -q geçsin. Push etmeden önce bana sor. PR açıklamasında Co-Authored-By ya da Claude satırı olmasın.
 ```
 
-### 7.3 İş 9'un kalanı: README ve belgeler (İş 8'den sonra)
+### 7.3 İş 9'un kalanı: README ve belgeler (03.12.2026'da yapıldı; yeni işler birleşince aynı adımlar tekrarlanabilir)
 
 ```text
 CLAUDE.md ve docs/proje_durumu.md'yi oku. main'i çek, feature/docs-meeting5 dalını aç.
