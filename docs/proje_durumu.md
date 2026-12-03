@@ -45,7 +45,7 @@ ilgili satırı burada da güncelle.
 | 10 | Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) | Furkan | GitHub'da dalı yok. Final teslimine yetişmezse raporda "sıradaki iş" olarak yazılır |
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | GitHub'da dalı yok. Hedef 4 Aralık, prompt P16. `tests/test_scene_route.py` entegrasyon testlerinin bir kısmını karşılıyor |
 | 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Başlamadı. Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Hedef 9 Aralık, prompt P15 |
-| 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | Özkan | Başlamadı. Hedef 6 Aralık |
+| 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | Özkan | Bitti: demo betiği, testi, demo çıktıları, README, sunum planı. `scene_route.py` docstring'i ve `test_scene_route.py` İkbal'in, onlara dokunulmadı |
 | 14 | Final rapor bölümleri ve sunum (`docs/final_report/`) | Herkes | Başlamadı. Hedef 18 Aralık |
 | P5b | Antalya için tohumlu görev üreteci (20 görev, yaya/araç, gündüz/gece) | Feyiz | GitHub'da dalı yok |
 
@@ -129,9 +129,9 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
 
   | Sahne | Görev | Rota | Uzunluk (m) | Uzama | Görünür |
   |---|---|---|---|---|---|
-  | synthetic_hills_s4_10m | T3 | en kısa | 2503 | %0 | %83,0 |
+  | synthetic_hills_s4_10m | T3 | en hızlı (fastest) | 2503 | %0 | %83,0 |
   | synthetic_hills_s4_10m | T3 | görünmeyen (w_vis = 5) | 2943 | %17,6 | %9,8 |
-  | antalya_dem_buildings | T2 | en kısa | 9987 | %0 | %3,1 |
+  | antalya_dem_buildings | T2 | en hızlı (fastest) | 9987 | %0 | %3,1 |
   | antalya_dem_buildings | T2 | görünmeyen (w_vis = 5) | 9915 | −%0,7 | %0,0 |
 
 - **Antalya demosu zayıf, sebebi gözlemcilerin yeri.** Üç gözlemci sahne hücrelerinin sadece %3,2'sini görüyor.
@@ -171,7 +171,7 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
   `scene_route` docstring'inde bu bir sınırlılık olarak yazılı.
 
 **Rota ve metrikler:**
-- "En kısa rota" `w_vis = 0`, yani eğim ağırlıklı en düşük maliyetli rota; en az metre değil. Bu yüzden görünmeyen
+- "En hızlı rota" (fastest) `w_vis = 0`, yani eğim ağırlıklı en düşük maliyetli rota; en az metre değil. Bu yüzden görünmeyen
   rota birkaç metre daha kısa çıkabilir (Antalya T2).
 - `evaluation/metrics.py` içinde 30 m hücre sınırından geçen bölgeler için test bilerek yok: iki çözünürlük
   arasındaki fark fonksiyonun hatası değil, H4'ün ölçmek istediği ızgara hatası.

@@ -1,4 +1,4 @@
-"""End-to-end demo: scene -> observer visibility -> shortest route and unseen route -> figure and table.
+"""End-to-end demo: scene -> observer visibility -> fastest route and unseen route -> figure and table.
 
 Usage: python scripts/demo_unseen_route.py
 Inputs:  synthetic "hills" scenes generated in memory (seeds 0-4, 10 m, building density 0.02, 4 observers),
@@ -6,15 +6,15 @@ Inputs:  synthetic "hills" scenes generated in memory (seeds 0-4, 10 m, building
 Outputs: reports/figures/demo_unseen_synthetic.png, reports/figures/demo_unseen_antalya.png,
          reports/checks/demo_unseen.csv
 
-For every task the shortest route (w_vis = 0) and the unseen route (w_vis = 5) are planned with A* on the
+For every task the fastest route (w_vis = 0) and the unseen route (w_vis = 5) are planned with A* on the
 ground slope, with buildings blocked and the day-time visibility cost of all observers as the visibility term.
 Visible fraction = share of 1 m samples along the route that fall in a cell seen by at least one observer.
 Task shown per scene:
-- synthetic: over seeds 0-4, the task whose shortest route is the most visible, among tasks where the unseen
-  route is at most 30 % longer than the shortest one;
-- Antalya: of the 5 tasks in tasks.json, the one whose shortest route is the most visible.
+- synthetic: over seeds 0-4, the task whose fastest route is the most visible, among tasks where the unseen
+  route is at most 30 % longer than the fastest one;
+- Antalya: of the 5 tasks in tasks.json, the one whose fastest route is the most visible.
 All tasks are evaluated with day-time visibility, including tasks marked "night".
-"Shortest" means least slope-weighted cost (w_vis = 0), not least length, so on uneven ground the unseen route
+"Fastest" means least slope-weighted cost (w_vis = 0), not least length, so on uneven ground the unseen route
 can come out slightly shorter in metres.
 """
 import time
@@ -62,22 +62,22 @@ def plan(scene, layers, task, w_vis):
 
 
 def route_pair(scene, layers, task):
-    """Shortest and unseen route for a task, or None if either cannot be planned."""
-    shortest, unseen = plan(scene, layers, task, 0.0), plan(scene, layers, task, W_UNSEEN)
-    if shortest is None or unseen is None:
+    """Fastest and unseen route for a task, or None if either cannot be planned."""
+    fastest, unseen = plan(scene, layers, task, 0.0), plan(scene, layers, task, W_UNSEEN)
+    if fastest is None or unseen is None:
         return None
-    unseen["length_increase_pct"] = 100 * (unseen["length_m"] / shortest["length_m"] - 1)
-    shortest["length_increase_pct"] = 0.0
-    return {"shortest": shortest, "unseen": unseen}
+    unseen["length_increase_pct"] = 100 * (unseen["length_m"] / fastest["length_m"] - 1)
+    fastest["length_increase_pct"] = 0.0
+    return {"fastest": fastest, "unseen": unseen}
 
 
 def pick(candidates, max_increase_pct=None):
-    """Candidate whose shortest route is the most visible, optionally only those with a bounded detour."""
+    """Candidate whose fastest route is the most visible, optionally only those with a bounded detour."""
     ok = [c for c in candidates
           if max_increase_pct is None or c["pair"]["unseen"]["length_increase_pct"] <= max_increase_pct]
     if not ok:
         raise SystemExit(f"no task where the unseen route is at most {max_increase_pct} % longer")
-    return max(ok, key=lambda c: c["pair"]["shortest"]["visible_pct"])
+    return max(ok, key=lambda c: c["pair"]["fastest"]["visible_pct"])
 
 
 def evaluate(scene, layers):
@@ -92,7 +92,7 @@ def evaluate(scene, layers):
 
 def table_rows(c):
     rows = []
-    for name, w_vis in (("shortest", 0.0), ("unseen", W_UNSEEN)):
+    for name, w_vis in (("fastest", 0.0), ("unseen", W_UNSEEN)):
         r = c["pair"][name]
         rows.append({
             "scene": c["scene"].meta["name"], "task": c["task"]["id"], "route": name, "w_vis": w_vis,
@@ -126,9 +126,9 @@ def plot(c, out):
     blocks[layers["mask"]] = (0, 0, 0, 1)
     ax.imshow(blocks, extent=extent)
 
-    for name, color in (("shortest", "tab:orange"), ("unseen", "tab:blue")):
+    for name, color in (("fastest", "tab:orange"), ("unseen", "tab:blue")):
         r = c["pair"][name]
-        label = (f"{name} (w_vis={0 if name == 'shortest' else W_UNSEEN:g}): "
+        label = (f"{name} (w_vis={0 if name == 'fastest' else W_UNSEEN:g}): "
                  f"{r['length_m']:.0f} m, {r['visible_pct']:.0f}% visible")
         ax.plot(r["xy"][:, 0], r["xy"][:, 1], color=color, lw=2.2, label=label)
     ax.plot(*task["start"], "o", color="white", mec="black", ms=9, label="start")

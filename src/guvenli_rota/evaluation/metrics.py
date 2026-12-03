@@ -93,7 +93,7 @@ def _quartiles(v):
 
 
 def paired_summary(a, b):
-    """Compare paired measurements a[i], b[i] (e.g. shortest vs unseen route in the same scene).
+    """Compare paired measurements a[i], b[i] (e.g. fastest vs unseen route in the same scene).
 
     Differences are b - a. Returns a dict with:
       n; median, q1, q3 of a, b and the differences;

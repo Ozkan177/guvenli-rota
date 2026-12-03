@@ -33,18 +33,18 @@ def test_unseen_route_trades_length_for_visibility(small_scene):
     scene, layers = small_scene
     for task in scene.tasks:
         pair = demo.route_pair(scene, layers, task)
-        shortest, unseen = pair["shortest"], pair["unseen"]
-        assert unseen["vis_cost"] <= shortest["vis_cost"] + 1e-9
-        assert unseen["length_increase_pct"] == pytest.approx(100 * (unseen["length_m"] / shortest["length_m"] - 1))
-        assert shortest["length_increase_pct"] == 0.0
+        fastest, unseen = pair["fastest"], pair["unseen"]
+        assert unseen["vis_cost"] <= fastest["vis_cost"] + 1e-9
+        assert unseen["length_increase_pct"] == pytest.approx(100 * (unseen["length_m"] / fastest["length_m"] - 1))
+        assert fastest["length_increase_pct"] == 0.0
 
 
-def candidate(shortest_visible, increase):
-    return {"pair": {"shortest": {"visible_pct": shortest_visible},
+def candidate(fastest_visible, increase):
+    return {"pair": {"fastest": {"visible_pct": fastest_visible},
                      "unseen": {"length_increase_pct": increase}}}
 
 
-def test_pick_most_visible_shortest_within_detour_limit():
+def test_pick_most_visible_fastest_within_detour_limit():
     a, b, c = candidate(90.0, 45.0), candidate(70.0, 20.0), candidate(60.0, 5.0)
     assert demo.pick([a, b, c], max_increase_pct=30.0) is b
     assert demo.pick([a, b, c]) is a
