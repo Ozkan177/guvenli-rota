@@ -105,6 +105,48 @@ shortest route. The cause is the terrain, not the visibility code: on a flat sur
 sees its whole 3 km range (28 % of the scene), but on the scene terrain, even without buildings, it sees
 2.9 %. The plateau top around G1 hides the city below.
 
+## Experiments
+
+First experiment (Task 8): on synthetic hills scenes, how visible are the fastest route (`w_vis = 0`) and
+the unseen route (`w_vis = 5`), and how far is the planner's own estimate from a finer grid?
+
+```bash
+python scripts/exp_visibility.py    # ~2.5 min; --n-tasks, --seeds, --building-density, --n-observers, --w-vis
+```
+
+Setup: seeds 0-4, resolutions 5, 10 and 30 m, `make_scene` defaults (3 km x 3 km, building density 0.10,
+3 observers, 10 tasks), day-time visibility. Obstacles, observers and tasks are the same at every resolution
+of a seed. Each route is sampled every 1 m and its visible share is measured twice: on the visibility grid of
+the route's own resolution (estimate) and on the 5 m grid of the same seed (reference). The reference is a
+finer grid, not ground truth; ray-traced ground truth is Task 10.
+
+Outputs: `reports/checks/exp_visibility.csv` (one row per seed, resolution, task and route) and
+`reports/checks/exp_visibility_summary.csv` (one row per building density and resolution). Several building
+densities can be run in one call (`--building-density 0.02 0.1`); both tables have a `building_density` column.
+
+Current result (`reports/checks/exp_visibility_summary.csv`, 50 task pairs per resolution, no route skipped):
+
+| Resolution | Fastest route visible, median (Q1-Q3) | Unseen route visible, median (Q1-Q3) | Unseen lower / higher / equal | Wilcoxon p | Rank-biserial | Length increase, median (Q1-Q3) |
+|---|---|---|---|---|---|---|
+| 5 m | 0.19 % (0-2.54) | 0 % (0-0) | 26 / 0 / 24 | 2.98e-08 | -1.00 | 0 % (0-0.18) |
+| 10 m | 0.22 % (0-2.31) | 0 % (0-1.34) | 22 / 3 / 25 | 0.00014 | -0.81 | 0 % (0-0.53) |
+| 30 m | 0.18 % (0-2.65) | 0 % (0-0.66) | 19 / 5 / 26 | 0.0138 | -0.57 | 0.11 % (0-3.71) |
+
+| Resolution | Spearman rho, estimate vs reference | Mean absolute error | Error (estimate - reference), median (Q1-Q3) |
+|---|---|---|---|
+| 5 m | 1 (same grid by definition) | 0 pp | 0 pp (0-0) |
+| 10 m | 0.84 | 0.78 pp | 0 pp (-0.19-0) |
+| 30 m | 0.73 | 4.33 pp | 0 pp (0-3.38) |
+
+Visible shares are reference values (5 m grid). With the default 10 % building cover the routes are hardly
+visible: the median fastest route spends about 0.2 % of its length in view, the most visible one 13 %, and
+in 23-24 of the 50 tasks both routes are fully hidden. Of the tasks whose fastest route is visible at all,
+the unseen route is less visible in 26 of 26 at 5 m, 22 of 27 at 10 m and 19 of 26 at 30 m. At 10 and 30 m
+the unseen route is planned on the coarse grid, and in 3 and 5 tasks it is more visible on the 5 m reference
+than the fastest route. The effect is consistent but small in absolute terms, because there is little
+visibility to remove in these scenes. The 30 m estimate is further from the 5 m reference than the 10 m one
+(mean absolute error 4.33 vs 0.78 percentage points). Run time on one desktop: 137 s.
+
 ## Data sources
 
 | Dataset | Use | Access | License |

@@ -1,6 +1,6 @@
 # Güvenli Rota: proje durumu ve devam notu
 
-**Tarih:** 30.11.2026 · **main:** `fc1784d` (PR #17 sonrası) · **CI:** main'de yeşil
+**Tarih:** 30.11.2026 · **main:** `5506f7d` (PR #18 sonrası) · **CI:** main'de yeşil
 
 Bu dosya projeye yeni bir bilgisayarda ya da yeni bir Claude Code oturumunda kaldığı yerden devam etmek için
 yazıldı. Genel proje rehberi `CLAUDE.md`, görev sırası ve ekip promptları `docs/gorev_sirasi_ve_promptlar.md`.
@@ -18,13 +18,15 @@ ilgili satırı burada da güncelle.
   gözlemci kaldırma seçeneği önerdi: rota yol üstündeki bir gözlemciye ulaştığında o gözlemci kaldırılabilir ve
   o noktadan sonra onun görüşü hesaba katılmaz. Bu İş 12 oldu. Notlar `CLAUDE.md`'de, "Toplantı 5 notları".
 - Kalan işler:
-  - **İş 8, ilk deney** (Özkan + Furkan, hedef 6 Aralık).
+  - **İş 8, ilk deney** (Özkan + Furkan, hedef 6 Aralık): Özkan'ın kısmı `feature/exp-visibility` dalında,
+    PR bekliyor.
   - **İş 9'un kalanı**: README Status ve Experiments bölümleri, rapor taslağındaki "planned" işaretleri.
   - **İş 11** senaryo ayarları, Antalya gözlemcileri ve entegrasyon testleri (İkbal + Feyiz, 4 Aralık).
   - **İş 12** gözlemci kaldırma seçeneği (Furkan + Feyiz, 9 Aralık).
   - **İş 13** adlandırma: w_vis = 0 rotası "fastest" (Özkan, 6 Aralık).
   - **İş 14** final rapor bölümleri ve sunum (herkes, 18 Aralık).
-- Testler: `pytest -q` sonucu 203 geçen. Antalya sahneleri `data/scenes/` altında yoksa 199 geçen ve 4 atlanan.
+- Testler: `pytest -q` sonucu main'de 203 geçen, `feature/exp-visibility` dalında 213 geçen. Antalya sahneleri
+  `data/scenes/` altında yoksa 4 test atlanır.
 
 ## 2. İş tablosu (CLAUDE.md'deki işler)
 
@@ -37,7 +39,7 @@ ilgili satırı burada da güncelle.
 | 5 | Gerçek veriden sahne (`scene/converter.py`, `scripts/build_real_scene.py`) | Feyiz | Bitti, PR #12 |
 | 6 | Görünürlük maliyetli A* (`routing/astar.py`, `routing/scene_route.py`) | İkbal | Bitti, PR #10 ve #16 |
 | 7 | Uçtan uca demo (`scripts/demo_unseen_route.py`) | Özkan | Bitti, PR #15 |
-| 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | **Sürüyor.** Özkan'ın kısmı (betik, testler, ilk sonuçlar) yerelde `feature/exp-visibility` dalında, henüz push edilmedi. Güncel prompt: bölüm 7.2 |
+| 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | **Özkan'ın kısmı bitti:** betik, testler, sonuç CSV'leri ve README'deki Experiments bölümü `feature/exp-visibility` dalında, PR bekliyor. Sonuç bölüm 5'te. Furkan'ın kısmı netleşecek |
 | 9 | CI, README, rapor taslağı, sunum planı | Özkan | **Kısmen.** CI yeşil; taslak ve sunum planı PR #8; Demo bölümü PR #15. Kalan iş: bölüm 7.3 |
 | 10 | Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) | Furkan | GitHub'da dalı yok. Final teslimine yetişmezse raporda "sıradaki iş" olarak yazılır |
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | GitHub'da dalı yok. Hedef 4 Aralık, prompt P16. `tests/test_scene_route.py` entegrasyon testlerinin bir kısmını karşılıyor |
@@ -103,6 +105,7 @@ from guvenli_rota.evaluation.metrics import (path_to_xy, resample_route, route_l
   | `scripts/demo_unseen_route.py` | Demo | ~1,5 dk |
   | `scripts/make_synthetic_scenes.py` | Sentetik sahneleri `data/scenes/` altına yazar | |
   | `scripts/check_data_pixels.py` | DEM ve WorldCover piksel parmak izi | |
+  | `scripts/exp_visibility.py` | İş 8 deneyi: 5 seed x 3 çözünürlük x 10 görev x 2 rota | ~2,5 dk (masaüstü) |
 
 **Ölçülen süreler** (laptop, hills sahnesi, 3 km x 3 km, varsayılan parametreler):
 
@@ -131,6 +134,17 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
   - Görünürlük kodunda sorun yok: G1 (10 m kule) düz bir yüzeyde 3 km menzilinin tamamını görüyor, bu sahnenin %28'i.
   - Gerçek arazide, binalar olmadan bile G1 sahnenin %2,9'unu görüyor. Plato üstü aşağıdaki şehri kapatıyor.
   - Çözüm: gözlemcileri platonun kenarına taşımak (bölüm 6, Feyiz).
+- **İş 8, ilk deney** (`reports/checks/exp_visibility.csv` ve `exp_visibility_summary.csv`, README'de
+  Experiments bölümü): hills, seed 0-4, 5/10/30 m, `make_scene` varsayılanları (%10 bina, 3 gözlemci,
+  10 görev), w_vis = 5. 300 rotanın hiçbiri atlanmadı. Görünürlük değerleri 5 m referans ızgarasından.
+  - Sonuç zayıf, çünkü rotalar zaten pek görünmüyor: en hızlı rotanın görünür kalınan yol oranı medyan
+    %0,19 (5 m), en yüksek %13. 50 görevin 23-24'ünde iki rota da tamamen görünmez.
+  - H5: en hızlı rotası görünen görevlerde görünmeyen rota 5 m'de 26 görevin 26'sında, 10 m'de 27'nin
+    22'sinde, 30 m'de 26'nın 19'unda daha az görünür. Wilcoxon p: 3e-08 (5 m), 0,00014 (10 m), 0,014 (30 m).
+  - H4: tahmin ile 5 m referans arasında ortalama mutlak fark 10 m'de 0,78, 30 m'de 4,33 yüzde puan;
+    Spearman rho 0,84 ve 0,73. Referans zemin gerçeği değil, 5 m ızgara (zemin gerçeği İş 10).
+  - Demo ayarlarıyla (%2 bina, 4 gözlemci) yeniden çalıştırmak için:
+    `python scripts/exp_visibility.py --building-density 0.02 --n-observers 4`.
 
 ## 6. Kararlar ve bilinen sorunlar
 
@@ -223,7 +237,7 @@ scripts/exp_visibility.py:
 - A* rota bulamazsa ya da başlangıç/hedef bloklu olduğu için ValueError verirse o satırı status=skipped ve nedeniyle yaz, deneyi durdurma.
 - reports/checks/exp_visibility.csv: her satır bir (seed, resolution_m, task, route) olsun. Sütunlar: status, length_m, length_increase_pct, visible_est_pct, visible_ref_pct, error_pp (tahmin - referans, yüzde puan), astar_s, visibility_s.
 - reports/checks/exp_visibility_summary.csv: çözünürlük başına
-  - H5: en kısa ve görünmeyen rotanın referans görünürlüğü için paired_summary(shortest, unseen): medyanlar, çeyrekler, Wilcoxon p ve rank-biserial.
+  - H5: en hızlı ve görünmeyen rotanın referans görünürlüğü için paired_summary(fastest, unseen): medyanlar, çeyrekler, Wilcoxon p ve rank-biserial.
   - H4: agreement(tahmin, referans): Spearman rho, p ve ortalama mutlak fark. Ayrıca error_pp'nin medyanı ve çeyrekleri. 5 m satırında H4 tanım gereği mükemmel çıkar, bunu not et. Referansın zemin gerçeği değil 5 m ızgara olduğunu da yaz (zemin gerçeği İş 10'da).
   Sonuç zayıf çıksa da olduğu gibi yaz.
 - w_vis = 0 rotasını tablo, şekil ve sütun adlarında 'fastest' diye adlandır; 'shortest' kullanma.
