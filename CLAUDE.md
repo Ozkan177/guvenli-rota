@@ -22,7 +22,7 @@ Ayrıntılı proje metni `docs/` klasöründe. Kararsız kaldığında oraya bak
 
 ## Şu anki aşama: final teslimine hazırlık (5. görüşme 24.11.2026'da yapıldı)
 
-Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 3.12.2026 itibarıyla aşağıdaki 1-7. işler ve İş 8'in ilk çalıştırması main'de (PR #1-#19, 213 test); açık işler 8, 9 ve 10-14. Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
+Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 3.12.2026 itibarıyla aşağıdaki 1-7. işler ve İş 8'in ilk çalıştırması main'de (PR #1-#19, 213 test); açık işler 8 (yeniden çalıştırma), 10-12 ve 14. Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
 
 Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 
@@ -36,7 +36,7 @@ Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 | 6 | A* görünürlük maliyetiyle: eğim + görünürlük ağırlıklı, gözlemcilerden kaçan rota | `routing/astar.py`, `routing/scene_route.py` | Muhammed İkbal Ceyhan | 2 Aralık, tamamlandı (PR #10, #16) |
 | 7 | Uçtan uca demo: sahne -> görünürlük -> en hızlı rota ve görünmeyen rota -> şekil ve tablo, sentetik ve Antalya | `scripts/demo_unseen_route.py` | Özkan Damdelen | 4 Aralık, tamamlandı (PR #15) |
 | 8 | İlk deney: hills x 5 tohum x 5/10/30 m, en hızlı ve görünmeyen rota, 5 m referansa göre görünürlük hatası | `scripts/exp_visibility.py` | Özkan Damdelen, Furkan Şenol | 6 Aralık |
-| 9 | GitHub Actions'ta testler yeşil, README güncel, final rapor taslak başlıkları ve sunum planı | `.github/`, `README.md`, `docs/final_report_outline.md` | Özkan Damdelen | 6 Aralık, kısmen (PR #8, #15; kalan iş `docs/proje_durumu.md` 7.3) |
+| 9 | GitHub Actions'ta testler yeşil, README güncel, final rapor taslak başlıkları ve sunum planı | `.github/`, `README.md`, `docs/final_report_outline.md` | Özkan Damdelen | 6 Aralık, tamamlandı |
 | 10 | Işın izlemeyle zemin gerçeği (vakit kalırsa) | `visibility/ground_truth.py` | Furkan Şenol | yetişirse |
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri | `scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py` | Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt | 4 Aralık |
 | 12 | Gözlemci kaldırma seçeneği (danışmanın önerisi; ek özellik, ana akıştan bağımsız, gerekirse çıkarılır) | `routing/observer_removal.py` | Furkan Şenol, Feyiz Ali Bozkurt | 9 Aralık |

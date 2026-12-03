@@ -18,7 +18,7 @@ Rules for every section:
 **Owner:** Özkan Damdelen (written last)
 - Problem in two sentences: routes that stay hidden from observers, planned on synthetic and real-data scenes.
 - What was built: shared scene format, visibility cost layer, A* with visibility cost, evaluation metrics.
-- Main result of the first experiment (H5, and H4 if available): **TBD**.
+- Main result of the first experiment (H5, and H4 if available): **TBD** (final numbers after the rerun, see section 8).
 
 **Sources:** sections 5-8 of this report.
 
@@ -70,7 +70,8 @@ Rules for every section:
 - Observer model: range by day and by night, field of view, heading, eye height.
 - Visibility cost layer used by the router.
 
-**Sources:** `src/guvenli_rota/connectivity/line_of_sight.py` *(in review)*, `src/guvenli_rota/visibility/observer.py` *(planned, Task 4)*.
+**Sources:** `src/guvenli_rota/connectivity/line_of_sight.py`, `src/guvenli_rota/visibility/observer.py`,
+`tests/test_line_of_sight.py`, `tests/test_observer_visibility.py`, `reports/figures/los_antalya.png`.
 
 ### 5.3 Routing
 **Owner:** Muhammed İkbal Ceyhan
@@ -78,7 +79,8 @@ Rules for every section:
 - Visibility term with weight `w_vis`: `w_vis = 0` gives the fastest route, `w_vis > 0` the unseen route.
 - How synthetic and real scenes go through the same code path.
 
-**Sources:** `src/guvenli_rota/routing/astar.py`, `tests/test_astar.py`, visibility cost in A* *(planned, Task 6)*.
+**Sources:** `src/guvenli_rota/routing/astar.py`, `src/guvenli_rota/routing/scene_route.py`, `tests/test_astar.py`,
+`tests/test_astar_visibility.py`, `tests/test_scene_route.py`.
 
 ### 5.4 Optional observer removal (supervisor suggestion, extra feature)
 **Owner:** Furkan Şenol, Feyiz Ali Bozkurt
@@ -104,14 +106,16 @@ Rules for every section:
 - Limitations of the data: DSM, Ookla sparseness, OpenCelliD positions are estimates, OSM tags are sparse.
 
 **Sources:** `reports/veri_fizibilite_raporu.md`, `reports/checks/*.csv`, `reports/figures/quicklook_*.png`,
-`scripts/build_grid.py`, `scripts/build_buildings.py`, `src/guvenli_rota/scene/synthetic.py` *(planned, Task 3)*,
-`src/guvenli_rota/scene/converter.py` *(planned, Task 5)*.
+`scripts/build_grid.py`, `scripts/build_buildings.py`, `src/guvenli_rota/scene/synthetic.py`,
+`reports/figures/synthetic/synthetic_*.png`, `src/guvenli_rota/scene/converter.py`, `scripts/build_real_scene.py`,
+`reports/checks/real_scene_antalya*.csv`, `reports/figures/real_scene_antalya.png`.
 
 ## 7. Implementation
 **Owner:** Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt
 - Package layout (`scene/`, `routing/`, `visibility/`, `evaluation/`), scripts and configuration.
 - Testing: unit tests per module, integration test from scene to visibility to route, and CI on every pull
-  request. Give the number of tests from `pytest -q` (**TBD** at the time of writing).
+  request. Give the number of tests from `pytest -q` at the time of writing (213 on 03.12.2026; 4 of them
+  need the Antalya scenes and are skipped in CI).
 - Reproducibility: download manifest with SHA256, pixel-level data check, synthetic scenes regenerated from seeds.
 
 **Sources:** `src/guvenli_rota/`, `tests/`, `.github/workflows/tests.yml`, `data/data_manifest.csv`,
@@ -122,14 +126,18 @@ Rules for every section:
 - H1 pre-test (Phase 0, Antalya): Spearman correlation between site density and Ookla speed, as reported in the
   feasibility report.
 - End-to-end demo: fastest route vs unseen route on a synthetic hills scene and on Antalya. Table of length,
-  length increase and visible fraction: **TBD**.
+  length increase and visible fraction: a current table exists in `reports/checks/demo_unseen.csv`; the final
+  one is produced after Task 11 changes the scenes (**TBD**).
 - First experiment: hills scenes, seeds 0-4, 5/10/30 m.
-  - H5: Wilcoxon test of the visible fraction, fastest vs unseen route. **TBD**.
-  - H4: the planner's estimate vs the 5 m reference, as a Spearman correlation and an error per resolution. **TBD**.
+  - H5: Wilcoxon test of the visible fraction, fastest vs unseen route.
+  - H4: the planner's estimate vs the 5 m reference, as a Spearman correlation and an error per resolution.
+  - A first run with building density 0.10 and 3 observers is on `main` (README, "Experiments"). The final
+    results are rerun after Task 11 with building densities 0.02 and 0.10 and 4 observers, and both settings
+    are reported together: **TBD**.
 
 **Sources:** `reports/checks/h1.csv`, `reports/figures/h1_antalya.png`, `src/guvenli_rota/evaluation/metrics.py`,
-`scripts/demo_unseen_route.py` and `reports/checks/demo_unseen.csv` *(planned, Task 7)*,
-`scripts/exp_visibility.py`, `reports/checks/exp_visibility.csv` and `exp_visibility_summary.csv` *(planned, Task 8)*.
+`scripts/demo_unseen_route.py`, `reports/checks/demo_unseen.csv`, `reports/figures/demo_unseen_*.png`,
+`scripts/exp_visibility.py`, `reports/checks/exp_visibility.csv` and `exp_visibility_summary.csv`.
 
 ## 9. Discussion and limitations
 **Owner:** Furkan Şenol (visibility model), Feyiz Ali Bozkurt (data)
