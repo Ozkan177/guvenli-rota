@@ -22,7 +22,7 @@ Ayrıntılı proje metni `docs/` klasöründe. Kararsız kaldığında oraya bak
 
 ## Şu anki aşama: final teslimine hazırlık (5. görüşme 24.11.2026'da yapıldı)
 
-Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 30.11.2026 itibarıyla aşağıdaki 1-7. işler main'de (PR #1-#17, 203 test); açık işler 8, 9 ve 10-14. Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
+Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 3.12.2026 itibarıyla aşağıdaki 1-7. işler ve İş 8'in ilk çalıştırması main'de (PR #1-#19, 213 test); açık işler 8, 9 ve 10-14. Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
 
 Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 
@@ -39,7 +39,7 @@ Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 | 9 | GitHub Actions'ta testler yeşil, README güncel, final rapor taslak başlıkları ve sunum planı | `.github/`, `README.md`, `docs/final_report_outline.md` | Özkan Damdelen | 6 Aralık, kısmen (PR #8, #15; kalan iş `docs/proje_durumu.md` 7.3) |
 | 10 | Işın izlemeyle zemin gerçeği (vakit kalırsa) | `visibility/ground_truth.py` | Furkan Şenol | yetişirse |
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri | `scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py` | Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt | 4 Aralık |
-| 12 | Gözlemci kaldırma seçeneği (danışmanın önerisi) | `routing/observer_removal.py` | Furkan Şenol, Feyiz Ali Bozkurt | 9 Aralık |
+| 12 | Gözlemci kaldırma seçeneği (danışmanın önerisi; ek özellik, ana akıştan bağımsız, gerekirse çıkarılır) | `routing/observer_removal.py` | Furkan Şenol, Feyiz Ali Bozkurt | 9 Aralık |
 | 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | `scripts/demo_unseen_route.py`, `README.md` | Özkan Damdelen | 6 Aralık |
 | 14 | Final rapor bölümleri ve sunum | `docs/final_report/` | Herkes | 18 Aralık |
 
@@ -173,6 +173,7 @@ Danışmanla konuşulanlar. Faz 0 raporunda veri bu ihtiyaçları karşılıyor 
 
 - Demo gösterildi: sentetik sahnede en hızlı rota yolun %83'ünde görünüyor, görünmeyen rota %18 uzun ve %10 görünüyor; aynı kod Antalya sahnesinde çalışıyor. 30 m ızgarada küçük binalar kayboluyor ve görünürlük abartılıyor (5 sahnelik ön denemede %10'a karşı %2).
 - Danışmanın önerisi: isteğe bağlı bir mod. Rota yol üstündeki bir gözlemciye ulaştığında o gözlemci kaldırılabilir; o noktadan sonra onun görüşü hesaba katılmaz. Bu modla bulunan rota, gözlemci kaldırılmadan bulunan görünmeyen rotayla uzunluk ve görünürlük açısından karşılaştırılacak. Bu bir planlama seçeneği; kapsam yine görünürlük ve rota planlamayla sınırlı, hedefleme ya da atış hesabı yok. Belgelerde "kaldırma" ya da "devre dışı bırakma" ifadesini kullan.
+- Karar (03.12.2026): gözlemci kaldırma projeye ek özellik: varsayılan kapalı, yalnız kendi dosyalarında (`routing/observer_removal.py`, `tests/test_observer_removal.py`, `scripts/demo_observer_removal.py` ve çıktıları, rapordaki 5.4). Ana akıştaki modüller (sahne, görünürlük, A*, `scene_route`, demo, İş 8 deneyi) onu import etmez ve onun için değiştirilmez; `routing/__init__.py` de onu dışa açmaz. Gerekirse bu dosyalar silinip rapordaki 5.4 çıkarılarak geri alınır, başka hiçbir test ya da betik bozulmaz. Önceliği İş 8, 11 ve 13'ün arkasında; final teslimine yetişmezse raporda "ek özellik, sıradaki iş" olarak geçer.
 - Danışmana sorulamayan ve bir sonraki fırsatta sorulacak iki soru: daha gerçekçi senaryo için seyrek bina mı, kuledeki gözlemci mi; ışın izleme mi, hazır 3B oyun haritası mı.
 - 5. görüşme dersin son zorunlu görüşmesiydi; imzalı form görüşmeden sonraki bir hafta içinde Teams'e yüklenir.
 

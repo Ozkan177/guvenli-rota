@@ -246,7 +246,7 @@ P14-H  HERKES: SUNUM VE SENIOR DESIGN II PLANI (Aşama 6)
 CLAUDE.md, docs/presentation_plan.md ve docs/final_report.md'yi oku. Benim sunumda anlatacağım kısım: <buraya yaz>. Bu kısım için 3-4 slaytlık içerik (başlık + 3 madde + hangi şekil) ve konuşma notu yaz. Jüri bu kısımla ilgili ne sorabilir, 5 soru ve kısa cevaplarını çıkar. Senior Design II planına benim modülüm için 3 madde öner (NAMOA*, NSGA-II, dil modeliyle gerekçe, arayüz, ışın izleme). Dosyaya yazma, bana göster.
 
 ----------------------------------------------------------------------
-P15-FFe  FURKAN + FEYİZ: İŞ 12, GÖZLEMCİ KALDIRMA SEÇENEĞİ (hedef 9 Aralık)
+P15-FFe  FURKAN + FEYİZ: İŞ 12, GÖZLEMCİ KALDIRMA SEÇENEĞİ, EK ÖZELLİK (hedef 9 Aralık)
 ----------------------------------------------------------------------
 CLAUDE.md'yi, docs/proje_durumu.md'yi, routing/astar.py ve routing/scene_route.py'yi oku. main'den feature/observer-removal dalını aç. Danışmanın önerisi: isteğe bağlı bir modda rota, yol üstündeki bir gözlemciye ulaştığında o gözlemci kaldırılabilir ve o noktadan sonra onun görüşü maliyete katılmaz. Bunu routing/observer_removal.py içinde, astar.py'yi değiştirmeden yaz:
 - Gözlemci başına ayrı görünürlük katmanı hesapla (visibility_cost'u tek gözlemciyle çağırarak); toplam katman bunların toplamı.
@@ -261,6 +261,7 @@ Testler (tests/test_observer_removal.py), elle doğrulanabilir küçük ızgaral
 - Tek gözlemcinin koridoru tamamen gördüğü bir ızgarada kaldırmalı rota daha kısa ve kaldırma noktasından sonra görünür hücre sayısı 0.
 - Kaldırma yalnızca gözlemcinin hücresinde ya da komşusunda gerçekleşiyor.
 - Toplam maliyet hiçbir zaman gözlemci kaldırılmadan bulunan rotanın maliyetinden büyük değil (kaldırma isteğe bağlı olduğu için).
+Ek özellik kuralı: bu seçenek ana akıştan bağımsız ve gerekirse çıkarılabilir olmalı. Yalnızca yeni dosyalara yaz (routing/observer_removal.py, tests/test_observer_removal.py, scripts/demo_observer_removal.py ve çıktıları). Mevcut modülleri (astar.py, scene_route.py, observer.py, synthetic.py, routing/__init__.py, demo_unseen_route.py, exp_visibility.py) değiştirme; onlar bu modülü import etmesin. Bu dosyalar silinince pytest yine geçmeli. PR açıklamasına "extra feature, removable by deleting these files" diye dosya listesini yaz.
 Kod Furkan'ın görünürlük modülünü ve İkbal'in scene_route'unu kullanmalı, kopyalamamalı. Belgelerde "kaldırma" ya da "devre dışı bırakma" de. Küçük commitler at, pytest geçsin, push etmeden önce bana sor. PR açıklamasında Claude satırı olmasın.
 
 ----------------------------------------------------------------------

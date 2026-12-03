@@ -80,7 +80,7 @@ Rules for every section:
 
 **Sources:** `src/guvenli_rota/routing/astar.py`, `tests/test_astar.py`, visibility cost in A* *(planned, Task 6)*.
 
-### 5.4 Optional observer removal (supervisor suggestion)
+### 5.4 Optional observer removal (supervisor suggestion, extra feature)
 **Owner:** Furkan Şenol, Feyiz Ali Bozkurt
 - Suggested at meeting 5 (24.11.2026): an optional planning mode in which an observer on the route can be removed
   once the route reaches its cell or a neighbouring cell; from then on its view is no longer counted. While the
@@ -89,6 +89,9 @@ Rules for every section:
   admissible heuristic.
 - Comparison with the unseen route planned without removal: length and visible fraction. Scope stays visibility
   and route planning.
+- Extra feature, off by default: the main pipeline (sections 5.1-5.3, the demo and the Task 8 experiment) does
+  not use it. Write this section so it can be dropped without changing any other section. If Task 12 is not
+  finished in time, keep one paragraph here and list it under future work.
 
 **Sources:** `src/guvenli_rota/routing/observer_removal.py` and `reports/checks/demo_observer_removal.csv` *(planned, Task 12)*.
 

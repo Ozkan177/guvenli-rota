@@ -1,6 +1,6 @@
 # Güvenli Rota: proje durumu ve devam notu
 
-**Tarih:** 30.11.2026 · **main:** `5506f7d` (PR #18 sonrası) · **CI:** main'de yeşil
+**Tarih:** 03.12.2026 · **main:** `7629000` (PR #19 sonrası) · **CI:** main'de yeşil
 
 Bu dosya projeye yeni bir bilgisayarda ya da yeni bir Claude Code oturumunda kaldığı yerden devam etmek için
 yazıldı. Genel proje rehberi `CLAUDE.md`, görev sırası ve ekip promptları `docs/gorev_sirasi_ve_promptlar.md`.
@@ -16,16 +16,17 @@ ilgili satırı burada da güncelle.
   gözlemci görünürlüğü, görünürlük maliyetli A*, uçtan uca demo.
 - 5. görüşme 24.11.2026'da yapıldı (dersin son zorunlu görüşmesi). Demo gösterildi. Danışman isteğe bağlı bir
   gözlemci kaldırma seçeneği önerdi: rota yol üstündeki bir gözlemciye ulaştığında o gözlemci kaldırılabilir ve
-  o noktadan sonra onun görüşü hesaba katılmaz. Bu İş 12 oldu. Notlar `CLAUDE.md`'de, "Toplantı 5 notları".
+  o noktadan sonra onun görüşü hesaba katılmaz. Bu İş 12 oldu; ek özellik olarak ekleniyor, ana akıştan
+  bağımsız ve gerekirse çıkarılabilir (bölüm 6). Notlar `CLAUDE.md`'de, "Toplantı 5 notları".
 - Kalan işler:
-  - **İş 8, ilk deney** (Özkan + Furkan, hedef 6 Aralık): Özkan'ın kısmı `feature/exp-visibility` dalında,
-    PR bekliyor.
+  - **İş 8, ilk deney** (Özkan + Furkan, hedef 6 Aralık): ilk çalıştırma main'de (PR #19). Asıl sonuçlar İş 11a
+    main'e girince bina yoğunluğu 0.02 ve 0.10, 4 gözlemciyle yeniden üretilecek. Furkan'ın kısmı H4 yorumu.
   - **İş 9'un kalanı**: README Status ve Experiments bölümleri, rapor taslağındaki "planned" işaretleri.
   - **İş 11** senaryo ayarları, Antalya gözlemcileri ve entegrasyon testleri (İkbal + Feyiz, 4 Aralık).
-  - **İş 12** gözlemci kaldırma seçeneği (Furkan + Feyiz, 9 Aralık).
+  - **İş 12** gözlemci kaldırma seçeneği, ek özellik (Furkan + Feyiz, 9 Aralık).
   - **İş 13** adlandırma: w_vis = 0 rotası "fastest" (Özkan, 6 Aralık).
   - **İş 14** final rapor bölümleri ve sunum (herkes, 18 Aralık).
-- Testler: `pytest -q` sonucu main'de 203 geçen, `feature/exp-visibility` dalında 213 geçen. Antalya sahneleri
+- Testler: `pytest -q` sonucu main'de 213 geçen. Antalya sahneleri
   `data/scenes/` altında yoksa 4 test atlanır.
 
 ## 2. İş tablosu (CLAUDE.md'deki işler)
@@ -39,11 +40,11 @@ ilgili satırı burada da güncelle.
 | 5 | Gerçek veriden sahne (`scene/converter.py`, `scripts/build_real_scene.py`) | Feyiz | Bitti, PR #12 |
 | 6 | Görünürlük maliyetli A* (`routing/astar.py`, `routing/scene_route.py`) | İkbal | Bitti, PR #10 ve #16 |
 | 7 | Uçtan uca demo (`scripts/demo_unseen_route.py`) | Özkan | Bitti, PR #15 |
-| 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | **Özkan'ın kısmı bitti:** betik, testler, sonuç CSV'leri ve README'deki Experiments bölümü `feature/exp-visibility` dalında, PR bekliyor. Sonuç bölüm 5'te. Furkan'ın kısmı netleşecek |
+| 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | **İlk çalıştırma main'de (PR #19):** betik, testler, sonuç CSV'leri ve README'deki Experiments bölümü. Asıl sonuçlar İş 11a'dan sonra `--building-density 0.02 0.1 --n-observers 4` ile yeniden üretilecek. Sonuç bölüm 5'te. Furkan'ın kısmı netleşecek |
 | 9 | CI, README, rapor taslağı, sunum planı | Özkan | **Kısmen.** CI yeşil; taslak ve sunum planı PR #8; Demo bölümü PR #15. Kalan iş: bölüm 7.3 |
 | 10 | Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) | Furkan | GitHub'da dalı yok. Final teslimine yetişmezse raporda "sıradaki iş" olarak yazılır |
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | GitHub'da dalı yok. Hedef 4 Aralık, prompt P16. `tests/test_scene_route.py` entegrasyon testlerinin bir kısmını karşılıyor |
-| 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Başlamadı. Hedef 9 Aralık, prompt P15 |
+| 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Başlamadı. Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Hedef 9 Aralık, prompt P15 |
 | 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | Özkan | Başlamadı. Hedef 6 Aralık |
 | 14 | Final rapor bölümleri ve sunum (`docs/final_report/`) | Herkes | Başlamadı. Hedef 18 Aralık |
 | P5b | Antalya için tohumlu görev üreteci (20 görev, yaya/araç, gündüz/gece) | Feyiz | GitHub'da dalı yok |
@@ -68,6 +69,9 @@ ilgili satırı burada da güncelle.
 | #14 | Ozkan177 | UTM ölçeğinde yanlış "extends outside" uyarısı düzeltmesi |
 | #15 | Ozkan177 | Uçtan uca görünmeyen rota demosu |
 | #16 | muhammedceyhan | Sahne üzerinde rota (`routing/scene_route.py`) |
+| #17 | Ozkan177 | Proje durumu ve devam notu (`docs/proje_durumu.md`) |
+| #18 | Ozkan177 | 5. görüşme sonrası plan: İş 10-14, gözlemci kaldırma seçeneği, "fastest" adı |
+| #19 | Ozkan177 | İş 8 deneyi, ilk çalıştırma (`scripts/exp_visibility.py`) |
 
 GitHub kullanıcı adları: Özkan = Ozkan177, İkbal = muhammedceyhan, Feyiz = Bozkurt-FeyizAli, Furkan = Nightwolf37.
 
@@ -176,6 +180,7 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
   görevin kendi zamanını kullanıyor. İsteğe bağlı sadeleştirme: demo `scene_route`'u kullansın.
 - Gözlemci kaldırma seçeneğinde (İş 12) kaldırma, rota gözlemcinin hücresine ya da komşu hücresine ulaştığında
   olur. Gözlemciye yaklaşırken o gözlemcinin görüşü hâlâ sayılır.
+- İş 12 bir ek özellik: varsayılan kapalı, yalnız kendi dosyalarında (`routing/observer_removal.py`, `tests/test_observer_removal.py`, `scripts/demo_observer_removal.py` ve çıktıları, rapordaki 5.4). Ana akıştaki modüller (sahne, görünürlük, A*, `scene_route`, demo, İş 8 deneyi) onu import etmez ve onun için değiştirilmez; `routing/__init__.py` de onu dışa açmaz. Gerekirse bu dosyalar silinip rapordaki 5.4 çıkarılarak geri alınır, başka hiçbir test ya da betik bozulmaz. Önceliği İş 8, 11 ve 13'ün arkasında; final teslimine yetişmezse raporda "ek özellik, sıradaki iş" olarak geçer. (Karar 03.12.2026.)
 
 **Açık işler (sahipleriyle):**
 - **Feyiz:** İş 11'de Antalya gözlemcileri: G1'i platonun güney kenarına, şehri ve görev rotalarını görebileceği
@@ -309,7 +314,7 @@ aynıdır, çünkü laptoptaki veri oradan geldi. Yine de doğrula. Eksik olan m
 |---|---|
 | 1 Aralık | 5. görüşmenin imzalı formu Teams'e |
 | 2-6 Aralık | İş 8 deney, İş 11 senaryo ayarları ve entegrasyon testleri, İş 13 adlandırma |
-| 9 Aralık | İş 12 gözlemci kaldırma seçeneği |
+| 9 Aralık | İş 12 gözlemci kaldırma seçeneği (ek özellik; yetişmezse raporda sıradaki iş) |
 | 12-18 Aralık | Final rapor bölümleri (İş 14, P12-H) |
 | 14-20 Aralık | Rapor, repo ve README'nin son hali, `v0.1-cse491` etiketi (P13-Ö) |
 | Final dönemi | Sunum ve demo (P14-H); akış `docs/presentation_plan.md`'de |
