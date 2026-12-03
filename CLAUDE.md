@@ -34,13 +34,13 @@ Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 | 4 | Gözlemci görünürlüğü: menzil, görüş açısı, göz yüksekliği, gündüz/gece; görünürlük maliyet katmanı | `visibility/observer.py` | Furkan Şenol | 29 Kasım, tamamlandı (PR #13) |
 | 5 | Gerçek veriden sahne: Antalya için DEM + OSM binaları + WorldCover, iki varyant (yalnız DEM, DEM + bina) | `scene/converter.py`, `scripts/build_real_scene.py` | Feyiz Ali Bozkurt | 29 Kasım, tamamlandı (PR #12) |
 | 6 | A* görünürlük maliyetiyle: eğim + görünürlük ağırlıklı, gözlemcilerden kaçan rota | `routing/astar.py`, `routing/scene_route.py` | Muhammed İkbal Ceyhan | 2 Aralık, tamamlandı (PR #10, #16) |
-| 7 | Uçtan uca demo: sahne -> görünürlük -> en kısa rota ve görünmeyen rota -> şekil ve tablo, sentetik ve Antalya | `scripts/demo_unseen_route.py` | Özkan Damdelen | 4 Aralık, tamamlandı (PR #15) |
+| 7 | Uçtan uca demo: sahne -> görünürlük -> en hızlı rota ve görünmeyen rota -> şekil ve tablo, sentetik ve Antalya | `scripts/demo_unseen_route.py` | Özkan Damdelen | 4 Aralık, tamamlandı (PR #15) |
 | 8 | İlk deney: hills x 5 tohum x 5/10/30 m, en hızlı ve görünmeyen rota, 5 m referansa göre görünürlük hatası | `scripts/exp_visibility.py` | Özkan Damdelen, Furkan Şenol | 6 Aralık |
 | 9 | GitHub Actions'ta testler yeşil, README güncel, final rapor taslak başlıkları ve sunum planı | `.github/`, `README.md`, `docs/final_report_outline.md` | Özkan Damdelen | 6 Aralık, kısmen (PR #8, #15; kalan iş `docs/proje_durumu.md` 7.3) |
 | 10 | Işın izlemeyle zemin gerçeği (vakit kalırsa) | `visibility/ground_truth.py` | Furkan Şenol | yetişirse |
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri | `scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py` | Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt | 4 Aralık |
 | 12 | Gözlemci kaldırma seçeneği (danışmanın önerisi; ek özellik, ana akıştan bağımsız, gerekirse çıkarılır) | `routing/observer_removal.py` | Furkan Şenol, Feyiz Ali Bozkurt | 9 Aralık |
-| 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | `scripts/demo_unseen_route.py`, `README.md` | Özkan Damdelen | 6 Aralık |
+| 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | `scripts/demo_unseen_route.py`, `README.md` | Özkan Damdelen | 6 Aralık, tamamlandı |
 | 14 | Final rapor bölümleri ve sunum | `docs/final_report/` | Herkes | 18 Aralık |
 
 Zemin gerçeği için ışın izleme (1 m, trimesh ya da Open3D) final teslimine yetişmezse raporda ve sunumda "sıradaki iş" olarak sunulur; o zamana kadar 1 m'lik ızgarada aynı görüş hattı hesabı referans olarak kullanılabilir. NAMOA*, NSGA-II, dil modeli ve arayüz Senior Design II'ye kalıyor.
