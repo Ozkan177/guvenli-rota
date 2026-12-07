@@ -3,7 +3,7 @@ resolution changes the planner's own estimate of it.
 
 Usage: python scripts/exp_visibility.py [--seeds 0 1 2 3 4] [--resolutions 5 10 30] [--w-vis 5]
                                         [--building-density 0.1 ...] [--n-observers 3] [--n-tasks 10]
-                                        [--raycast] [--raycast-step-m 5]
+                                        [--raycast] [--raycast-step-m 10] [--raycast-mesh-res 10]
 Outputs: reports/checks/exp_visibility.csv          one row per (building_density, seed, resolution_m, task,
                                                     route)
          reports/checks/exp_visibility_summary.csv  one row per (building_density, resolution_m)
@@ -28,10 +28,12 @@ error_pp = visible_est_pct - visible_ref_pct, in percentage points. At 5 m both 
 error_pp is 0 by definition. The reference is the 5 m grid, not ground truth.
 
 With --raycast, every route is also measured against ray-traced ground truth (visibility.ground_truth,
-Task 10): the 5 m scene of the seed is turned into a triangle mesh once (terrain plus the obstacle polygons as
-prisms, not rasterised), the route is resampled every --raycast-step-m metres (default 5, because ray casting
-takes about 10 s per km at 1 m with three observers), and a sample counts as seen when at least one observer
-has a clear 3-D ray to it: visible_gt_pct. error_gt_pp = visible_est_pct - visible_gt_pct. Unlike error_pp,
+Task 10): the scene of the seed at --raycast-mesh-res metres (default 10) is turned into a triangle mesh once
+(terrain plus the obstacle polygons as prisms, not rasterised, so small buildings are kept exactly), the route
+is resampled every --raycast-step-m metres (default 10), and a sample counts as seen when at least one
+observer has a clear 3-D ray to it: visible_gt_pct. The defaults keep the run time manageable without Embree:
+on one desktop a 5 m mesh has about 740 000 triangles and takes about 4 times longer per ray than a 10 m mesh,
+and for one 3 km route both gave the same visible share. error_gt_pp = visible_est_pct - visible_gt_pct. Unlike error_pp,
 this is not 0 at 5 m. A coarse route can cross a small building that its own grid does not block; samples
 inside a prism are not seen by the ray caster, so that error shows up in error_gt_pp as well. Needs trimesh
 and rtree (requirements.txt).
@@ -69,7 +71,8 @@ RESOLUTIONS = (5, 10, 30)
 REFERENCE_RES = 5
 W_VIS = 5.0
 STEP_M = 1.0
-RAYCAST_STEP_M = 5.0
+RAYCAST_STEP_M = 10.0
+RAYCAST_MESH_RES = 10
 SCENE_DEFAULTS = {name: p.default for name, p in inspect.signature(make_scene).parameters.items()
                   if p.default is not inspect.Parameter.empty}
 OUT = REPORTS / "checks" / "exp_visibility.csv"
@@ -161,19 +164,21 @@ def task_rows(seed, scene, task, visibility, visibility_s, ref_scene, ref_visibi
     return rows
 
 
-def ground_truth_fn(ref_scene, step_m=RAYCAST_STEP_M):
-    """Route polyline -> ray-traced visible share in [0, 1] on the mesh of ref_scene (built once)."""
+def ground_truth_fn(scene, step_m=RAYCAST_STEP_M):
+    """Route polyline -> ray-traced visible share in [0, 1] on the mesh of scene (built once)."""
     from guvenli_rota.visibility.ground_truth import route_visibility, scene_to_mesh
 
-    mesh = scene_to_mesh(ref_scene)
-    return lambda xy: route_visibility(ref_scene, xy, "day", step_m=step_m, mesh=mesh)
+    mesh = scene_to_mesh(scene)
+    return lambda xy: route_visibility(scene, xy, "day", step_m=step_m, mesh=mesh)
 
 
-def run_seed(seed, resolutions=RESOLUTIONS, w_vis=W_VIS, raycast_step_m=None, **scene_kw):
+def run_seed(seed, resolutions=RESOLUTIONS, w_vis=W_VIS, raycast_step_m=None, raycast_mesh_res=RAYCAST_MESH_RES,
+             **scene_kw):
     """All rows of one seed: every resolution, every task, fastest and unseen route.
 
     Each row records the scene's building density, so runs with different densities can share one table.
-    raycast_step_m (None = off) adds the ray-traced ground truth, sampled every raycast_step_m metres.
+    raycast_step_m (None = off) adds the ray-traced ground truth, sampled every raycast_step_m metres, on the
+    mesh of the raycast_mesh_res scene of the same seed.
     """
     if REFERENCE_RES not in resolutions:
         raise ValueError(f"resolutions must include the {REFERENCE_RES} m reference")
@@ -183,7 +188,11 @@ def run_seed(seed, resolutions=RESOLUTIONS, w_vis=W_VIS, raycast_step_m=None, **
         t0 = time.perf_counter()
         layers[res] = (scene_visibility(scene, "day"), time.perf_counter() - t0)
     ref_scene, ref_vis = scenes[REFERENCE_RES], layers[REFERENCE_RES][0]
-    gt = ground_truth_fn(ref_scene, raycast_step_m) if raycast_step_m is not None else None
+    gt = None
+    if raycast_step_m is not None:
+        mesh_scene = scenes.get(raycast_mesh_res) or make_scenes(seed, (REFERENCE_RES, raycast_mesh_res),
+                                                                 **scene_kw)[raycast_mesh_res]
+        gt = ground_truth_fn(mesh_scene, raycast_step_m)
     rows = []
     for res, scene in scenes.items():
         vis, vis_s = layers[res]
@@ -284,19 +293,21 @@ def main(argv=None):
                         help="also measure every route against ray-traced ground truth (needs trimesh, rtree)")
     parser.add_argument("--raycast-step-m", type=float, default=RAYCAST_STEP_M,
                         help="sample spacing along the route for ray tracing, in metres")
+    parser.add_argument("--raycast-mesh-res", type=int, default=RAYCAST_MESH_RES,
+                        help="resolution of the terrain used for the ray-tracing mesh, in metres")
     args = parser.parse_args(argv)
     raycast_step_m = args.raycast_step_m if args.raycast else None
     print(f"{KIND}, seeds {args.seeds}, resolutions {args.resolutions} m, w_vis {args.w_vis:g}, "
           f"building density {args.building_density}, {args.n_observers} observers, {args.n_tasks} tasks, "
-          f"ray tracing {'every %g m' % raycast_step_m if args.raycast else 'off'}")
+          f"ray tracing {f'every {raycast_step_m:g} m on a {args.raycast_mesh_res} m mesh' if args.raycast else 'off'}")
 
     t0 = time.perf_counter()
     rows = []
     for density in args.building_density:
         for seed in args.seeds:
             t_seed = time.perf_counter()
-            rows += run_seed(seed, args.resolutions, args.w_vis, raycast_step_m, building_density=density,
-                             n_observers=args.n_observers, n_tasks=args.n_tasks)
+            rows += run_seed(seed, args.resolutions, args.w_vis, raycast_step_m, args.raycast_mesh_res,
+                             building_density=density, n_observers=args.n_observers, n_tasks=args.n_tasks)
             print(f"building density {density:g}, seed {seed}: {time.perf_counter() - t_seed:.0f} s", flush=True)
     summary = summarize(rows)
     write_csv(OUT, rows, ROW_FIELDS)
