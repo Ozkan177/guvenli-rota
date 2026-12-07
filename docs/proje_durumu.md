@@ -1,6 +1,6 @@
 # Güvenli Rota: proje durumu ve devam notu
 
-**Tarih:** 03.12.2026 · **main:** `7629000` (PR #19 sonrası) · **CI:** main'de yeşil
+**Tarih:** 07.12.2026 · **main:** `d9a3d40` (PR #24 sonrası) · **CI:** main'de yeşil
 
 Bu dosya projeye yeni bir bilgisayarda ya da yeni bir Claude Code oturumunda kaldığı yerden devam etmek için
 yazıldı. Genel proje rehberi `CLAUDE.md`, görev sırası ve ekip promptları `docs/gorev_sirasi_ve_promptlar.md`.
@@ -22,10 +22,10 @@ ilgili satırı burada da güncelle.
   - **İş 8, ilk deney** (Özkan + Furkan, hedef 6 Aralık): ilk çalıştırma main'de (PR #19). Asıl sonuçlar İş 11a
     main'e girince bina yoğunluğu 0.02 ve 0.10, 4 gözlemciyle yeniden üretilecek. Furkan'ın kısmı H4 yorumu.
   - **İş 11** senaryo ayarları, Antalya gözlemcileri ve entegrasyon testleri (İkbal + Feyiz, 4 Aralık).
-  - **İş 12** gözlemci kaldırma seçeneği, ek özellik (Furkan + Feyiz, 9 Aralık).
-  - **İş 13** adlandırma: w_vis = 0 rotası "fastest" (Özkan, 6 Aralık).
+  - **İş 12b** gözlemci kaldırma demosu, ek özellik (Feyiz, 9 Aralık). Çekirdek (İş 12a) main'de, PR #23.
+  - İş 9 (PR #22), İş 10 ışın izleme (PR #24) ve İş 13 adlandırma (PR #21) bitti.
   - **İş 14** final rapor bölümleri ve sunum (herkes, 18 Aralık).
-- Testler: `pytest -q` sonucu main'de 213 geçen. Antalya sahneleri
+- Testler: `pytest -q` sonucu main'de 231 geçen (trimesh ve rtree kuruluyken). Antalya sahneleri
   `data/scenes/` altında yoksa 4 test atlanır.
 
 ## 2. İş tablosu (CLAUDE.md'deki işler)
@@ -40,10 +40,10 @@ ilgili satırı burada da güncelle.
 | 6 | Görünürlük maliyetli A* (`routing/astar.py`, `routing/scene_route.py`) | İkbal | Bitti, PR #10 ve #16 |
 | 7 | Uçtan uca demo (`scripts/demo_unseen_route.py`) | Özkan | Bitti, PR #15 |
 | 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | **İlk çalıştırma main'de (PR #19):** betik, testler, sonuç CSV'leri ve README'deki Experiments bölümü. Asıl sonuçlar İş 11a'dan sonra `--building-density 0.02 0.1 --n-observers 4` ile yeniden üretilecek. Sonuç bölüm 5'te. Furkan'ın kısmı netleşecek |
-| 9 | CI, README, rapor taslağı, sunum planı | Özkan | Bitti. CI yeşil (main'de 213 test, CI'da 209 geçen ve Antalya sahnesi isteyen 4 atlanan); README Status ve katkı tablosu, rapor taslağı ve sunum planı PR #21'e kadar güncel. Taslakta "planned" kalanlar İş 10, 11 ve 12 |
-| 10 | Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) | Furkan | GitHub'da dalı yok. Final teslimine yetişmezse raporda "sıradaki iş" olarak yazılır |
+| 9 | CI, README, rapor taslağı, sunum planı | Özkan | Bitti. CI yeşil (PR #22; CI'da Antalya sahnesi isteyen 4 test atlanır); README Status ve katkı tablosu, rapor taslağı ve sunum planı PR #21'e kadar güncel. Taslakta "planned" kalanlar İş 10, 11 ve 12 |
+| 10 | Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) | Furkan | Bitti, PR #24. trimesh ile üçgen ağ; küçük 5 m sahnede ızgara hesabıyla %98,6 uyum; Embree olmadan 10 km rota yaklaşık 104 s. İş 8'e H4 referansı olarak bağlanması açık |
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | GitHub'da dalı yok. Hedef 4 Aralık, prompt P16. `tests/test_scene_route.py` entegrasyon testlerinin bir kısmını karşılıyor |
-| 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Başlamadı. Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Hedef 9 Aralık, prompt P15 |
+| 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Çekirdek bitti (İş 12a, PR #23); demo (İş 12b, Feyiz) açık. Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Hedef 9 Aralık, prompt P15 |
 | 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | Özkan | Bitti: demo betiği, testi, demo çıktıları, README, sunum planı. `scene_route.py` docstring'i ve `test_scene_route.py` İkbal'in, onlara dokunulmadı |
 | 14 | Final rapor bölümleri ve sunum (`docs/final_report/`) | Herkes | Başlamadı. Hedef 18 Aralık |
 | P5b | Antalya için tohumlu görev üreteci (20 görev, yaya/araç, gündüz/gece) | Feyiz | GitHub'da dalı yok |
@@ -71,6 +71,11 @@ ilgili satırı burada da güncelle.
 | #17 | Ozkan177 | Proje durumu ve devam notu (`docs/proje_durumu.md`) |
 | #18 | Ozkan177 | 5. görüşme sonrası plan: İş 10-14, gözlemci kaldırma seçeneği, "fastest" adı |
 | #19 | Ozkan177 | İş 8 deneyi, ilk çalıştırma (`scripts/exp_visibility.py`) |
+| #20 | Ozkan177 | Gözlemci kaldırma ek özellik olarak planlandı |
+| #21 | Ozkan177 | İş 13: w_vis = 0 rotası "fastest" |
+| #22 | Ozkan177 | İş 9: README, rapor taslağı ve sunum planı güncel |
+| #23 | Nightwolf37 | İş 12a: gözlemci kaldırma çekirdeği (`routing/observer_removal.py`) |
+| #24 | Nightwolf37 | İş 10: ışın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) |
 
 GitHub kullanıcı adları: Özkan = Ozkan177, İkbal = muhammedceyhan, Feyiz = Bozkurt-FeyizAli, Furkan = Nightwolf37.
 
@@ -184,13 +189,12 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
 **Açık işler (sahipleriyle):**
 - **Feyiz:** İş 11'de Antalya gözlemcileri: G1'i platonun güney kenarına, şehri ve görev rotalarını görebileceği
   bir noktaya taşı; G2 ve G3'ü görevlerin geçtiği yolların yakınına koy. `build_real_scene.py`'deki uyarı
-  filtresini kaldır. Entegrasyon testlerinde İkbal'le ortak. Gözlemci kaldırma seçeneğinde (İş 12) Furkan'la
-  ortak. Ayrıca piksel karşılaştırma sonucu ve P5b görev üreteci.
+  filtresini kaldır. Entegrasyon testlerinde İkbal'le ortak. Gözlemci kaldırma demosu (İş 12b; Furkan'ın
+  `plan_with_removal`'ını kullanır). Ayrıca piksel karşılaştırma sonucu ve P5b görev üreteci.
 - **İkbal:** İş 11'de senaryo ayarları (`make_observers`'a `min_spacing_m`, `make_scene`'e `tower_fraction`) ve
   entegrasyon testleri (Feyiz'le ortak).
-- **Furkan:** İş 8'de ortaklık (aşağıya bak), İş 12 gözlemci kaldırma seçeneği (Feyiz'le ortak), vakit kalırsa
-  İş 10 ışın izleme.
-- **Özkan:** İş 8, İş 9'un kalanı, İş 13 adlandırma ("fastest"), final raporunun birleştirilmesi.
+- **Furkan:** İş 8'de ortaklık (H4 yorumu). İş 12a ve İş 10 bitti (PR #23, #24).
+- **Özkan:** İş 8'in yeniden çalıştırılması (İş 11'den sonra), final raporunun birleştirilmesi.
 - **Herkes:** İş 14, kendi final rapor bölümü ve sunum.
 
 ## 7. Hazır promptlar
@@ -299,7 +303,7 @@ aynıdır, çünkü laptoptaki veri oradan geldi. Yine de doğrula. Eksik olan m
 - **Dil:** Kod ve yorumlar İngilizce. Rapor ve ekip belgeleri Türkçe; README İngilizce.
 - **Sayılar:** Uydurma. Sonuç yoksa TBD yaz, zayıf sonucu zayıf olarak yaz.
 - **CI:**
-  - Kurulu paketler: numpy, scipy, networkx, pyyaml, pyproj, rasterio, shapely, pytest.
+  - Kurulu paketler: numpy, scipy, networkx, pyyaml, pyproj, rasterio, shapely, trimesh, rtree, pytest.
   - pandas ve matplotlib kurulu değil. Testlerin import ettiği betiklerde bunları fonksiyon içinde import et.
   - Veri isteyen testler veri yoksa atlanır (Antalya testleri gibi).
 - **Veri:**
