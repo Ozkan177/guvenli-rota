@@ -3,6 +3,7 @@ resolution changes the planner's own estimate of it.
 
 Usage: python scripts/exp_visibility.py [--seeds 0 1 2 3 4] [--resolutions 5 10 30] [--w-vis 5]
                                         [--building-density 0.1 ...] [--n-observers 3] [--n-tasks 10]
+                                        [--raycast] [--raycast-step-m 1] [--raycast-mesh-res 5]
 Outputs: reports/checks/exp_visibility.csv          one row per (building_density, seed, resolution_m, task,
                                                     route)
          reports/checks/exp_visibility_summary.csv  one row per (building_density, resolution_m)
@@ -24,8 +25,20 @@ looked up
 - in the visibility layer of the route's own scene: visible_est_pct, what the planner believed;
 - in the visibility layer of the 5 m scene of the same seed: visible_ref_pct, the reference.
 error_pp = visible_est_pct - visible_ref_pct, in percentage points. At 5 m both come from the same grid, so
-error_pp is 0 by definition. The reference is the 5 m grid, not ground truth; ray-traced ground truth is
-Task 10.
+error_pp is 0 by definition. The reference is the 5 m grid, not ground truth.
+
+With --raycast, every route is also measured against ray-traced ground truth (visibility.ground_truth,
+Task 10): the scene of the seed at --raycast-mesh-res metres (default 5) is turned into a triangle mesh once
+(terrain plus the obstacle polygons as prisms, not rasterised, so small buildings are kept exactly), the route
+is resampled every --raycast-step-m metres (default 1, as for the grid estimate), and a sample counts as seen
+when at least one observer has a clear 3-D ray to it: visible_gt_pct. This needs Embree (the embreex package)
+to be practical: with it, one seed (60 routes, about 180 km) takes about 30 s on one desktop; without it, the
+same seed did not finish in an hour, and a coarser mesh and step (e.g. --raycast-mesh-res 10
+--raycast-step-m 10) are needed. On 20 routes, Embree and trimesh's own ray-triangle backend gave identical
+visible shares. error_gt_pp = visible_est_pct - visible_gt_pct. Unlike error_pp,
+this is not 0 at 5 m. A coarse route can cross a small building that its own grid does not block; samples
+inside a prism are not seen by the ray caster, so that error shows up in error_gt_pp as well. Needs trimesh
+and rtree (requirements.txt).
 
 Summary per building density and resolution:
 - H5 (does the unseen route stay out of sight more?): paired_summary of the reference visibility of the
@@ -34,6 +47,8 @@ Summary per building density and resolution:
   length increase of the unseen route.
 - H4 (how far is the grid estimate from the reference?): agreement(estimate, reference) over all planned
   routes (Spearman rho, p, mean absolute difference) and the median and quartiles of error_pp.
+- H4 against ground truth (only with --raycast): the same statistics for visible_est_pct vs visible_gt_pct,
+  in the h4gt_* columns.
 
 A route that cannot be planned (A* finds no route, or ValueError because the start or goal cell is blocked or
 too steep) is written with status=skipped and the reason, and the run goes on.
@@ -58,13 +73,16 @@ RESOLUTIONS = (5, 10, 30)
 REFERENCE_RES = 5
 W_VIS = 5.0
 STEP_M = 1.0
+RAYCAST_STEP_M = STEP_M
+RAYCAST_MESH_RES = REFERENCE_RES
 SCENE_DEFAULTS = {name: p.default for name, p in inspect.signature(make_scene).parameters.items()
                   if p.default is not inspect.Parameter.empty}
 OUT = REPORTS / "checks" / "exp_visibility.csv"
 OUT_SUMMARY = REPORTS / "checks" / "exp_visibility_summary.csv"
 
 ROW_FIELDS = ["building_density", "seed", "resolution_m", "task", "route", "w_vis", "status", "reason", "length_m",
-              "length_increase_pct", "visible_est_pct", "visible_ref_pct", "error_pp", "astar_s", "visibility_s"]
+              "length_increase_pct", "visible_est_pct", "visible_ref_pct", "error_pp", "astar_s", "visibility_s",
+              "visible_gt_pct", "error_gt_pp", "raycast_s"]
 SUMMARY_FIELDS = [
     "building_density", "resolution_m", "n_routes", "n_skipped", "n_pairs",
     "h5_median_fastest_pct", "h5_q1_fastest_pct", "h5_q3_fastest_pct",
@@ -74,6 +92,8 @@ SUMMARY_FIELDS = [
     "median_length_increase_pct", "q1_length_increase_pct", "q3_length_increase_pct",
     "h4_spearman_rho", "h4_spearman_p", "h4_mean_abs_diff_pp",
     "h4_median_error_pp", "h4_q1_error_pp", "h4_q3_error_pp",
+    "h4gt_n_routes", "h4gt_spearman_rho", "h4gt_spearman_p", "h4gt_mean_abs_diff_pp",
+    "h4gt_median_error_pp", "h4gt_q1_error_pp", "h4gt_q3_error_pp",
     "note",
 ]
 
@@ -110,10 +130,12 @@ def plan(scene, task, w_vis, visibility):
     return res, "", seconds
 
 
-def task_rows(seed, scene, task, visibility, visibility_s, ref_scene, ref_visibility, w_vis=W_VIS):
+def task_rows(seed, scene, task, visibility, visibility_s, ref_scene, ref_visibility, w_vis=W_VIS,
+              ground_truth=None):
     """Rows for the fastest and the unseen route of one task.
 
     visibility is the scene's own scene_visibility layer, ref_visibility the one of ref_scene (5 m).
+    ground_truth, if given, maps a route polyline (N, 2) to its ray-traced visible share in [0, 1].
     """
     rows, xys = [], {}
     for route, w in (("fastest", 0.0), ("unseen", float(w_vis))):
@@ -130,6 +152,11 @@ def task_rows(seed, scene, task, visibility, visibility_s, ref_scene, ref_visibi
             ref = round(100 * visible_fraction(pts, ref_scene, ref_visibility > 0), 2)
             row.update(status="ok", length_m=round(route_length_m(xy), 1), visible_est_pct=est,
                        visible_ref_pct=ref, error_pp=round(est - ref, 2))
+            if ground_truth is not None:
+                t0 = time.perf_counter()
+                gt = round(100 * ground_truth(xy), 2)
+                row.update(visible_gt_pct=gt, error_gt_pp=round(est - gt, 2),
+                           raycast_s=round(time.perf_counter() - t0, 3))
             xys[route] = xy
         rows.append(row)
     if "fastest" in xys:
@@ -139,10 +166,21 @@ def task_rows(seed, scene, task, visibility, visibility_s, ref_scene, ref_visibi
     return rows
 
 
-def run_seed(seed, resolutions=RESOLUTIONS, w_vis=W_VIS, **scene_kw):
+def ground_truth_fn(scene, step_m=RAYCAST_STEP_M):
+    """Route polyline -> ray-traced visible share in [0, 1] on the mesh of scene (built once)."""
+    from guvenli_rota.visibility.ground_truth import route_visibility, scene_to_mesh
+
+    mesh = scene_to_mesh(scene)
+    return lambda xy: route_visibility(scene, xy, "day", step_m=step_m, mesh=mesh)
+
+
+def run_seed(seed, resolutions=RESOLUTIONS, w_vis=W_VIS, raycast_step_m=None, raycast_mesh_res=RAYCAST_MESH_RES,
+             **scene_kw):
     """All rows of one seed: every resolution, every task, fastest and unseen route.
 
     Each row records the scene's building density, so runs with different densities can share one table.
+    raycast_step_m (None = off) adds the ray-traced ground truth, sampled every raycast_step_m metres, on the
+    mesh of the raycast_mesh_res scene of the same seed.
     """
     if REFERENCE_RES not in resolutions:
         raise ValueError(f"resolutions must include the {REFERENCE_RES} m reference")
@@ -152,11 +190,16 @@ def run_seed(seed, resolutions=RESOLUTIONS, w_vis=W_VIS, **scene_kw):
         t0 = time.perf_counter()
         layers[res] = (scene_visibility(scene, "day"), time.perf_counter() - t0)
     ref_scene, ref_vis = scenes[REFERENCE_RES], layers[REFERENCE_RES][0]
+    gt = None
+    if raycast_step_m is not None:
+        mesh_scene = scenes.get(raycast_mesh_res) or make_scenes(seed, (REFERENCE_RES, raycast_mesh_res),
+                                                                 **scene_kw)[raycast_mesh_res]
+        gt = ground_truth_fn(mesh_scene, raycast_step_m)
     rows = []
     for res, scene in scenes.items():
         vis, vis_s = layers[res]
         for task in scene.tasks:
-            rows += task_rows(seed, scene, task, vis, vis_s, ref_scene, ref_vis, w_vis)
+            rows += task_rows(seed, scene, task, vis, vis_s, ref_scene, ref_vis, w_vis, gt)
     density = scene_kw.get("building_density", SCENE_DEFAULTS["building_density"])
     for r in rows:
         r["building_density"] = density
@@ -168,10 +211,11 @@ def _quartiles(values):
     return float(q1), float(med), float(q3)
 
 
-def _note(res):
-    ref = "reference = 5 m grid of the same seed, not ground truth (ray tracing is Task 10)"
+def _note(res, raycast=False):
+    ref = "h4_* reference = 5 m grid of the same seed"
+    ref += "; h4gt_* reference = ray-traced ground truth" if raycast else ", not ground truth (run with --raycast)"
     if res == REFERENCE_RES:
-        return "H4 is perfect by definition: estimate and reference are the same 5 m grid; " + ref
+        return "h4_* is perfect by definition: estimate and reference are the same 5 m grid; " + ref
     return ref
 
 
@@ -186,8 +230,9 @@ def summarize(rows):
                     for route in ("fastest", "unseen")}
         pairs = sorted(by_route["fastest"].keys() & by_route["unseen"].keys())
         s = dict.fromkeys(SUMMARY_FIELDS)
+        gt_ok = [r for r in ok if r.get("visible_gt_pct") is not None]
         s.update(building_density=density, resolution_m=res, n_routes=len(at), n_skipped=len(at) - len(ok), n_pairs=len(pairs),
-                 note=_note(res))
+                 note=_note(res, raycast=bool(gt_ok)))
         if pairs:
             h5 = paired_summary([by_route["fastest"][k]["visible_ref_pct"] for k in pairs],
                                 [by_route["unseen"][k]["visible_ref_pct"] for k in pairs])
@@ -207,6 +252,14 @@ def summarize(rows):
                      h4_mean_abs_diff_pp=h4["mean_abs_diff"])
             s["h4_q1_error_pp"], s["h4_median_error_pp"], s["h4_q3_error_pp"] = _quartiles(
                 [r["error_pp"] for r in ok])
+        if gt_ok:
+            s["h4gt_n_routes"] = len(gt_ok)
+            s["h4gt_q1_error_pp"], s["h4gt_median_error_pp"], s["h4gt_q3_error_pp"] = _quartiles(
+                [r["error_gt_pp"] for r in gt_ok])
+        if len(gt_ok) >= 2:
+            h4gt = agreement([r["visible_est_pct"] for r in gt_ok], [r["visible_gt_pct"] for r in gt_ok])
+            s.update(h4gt_spearman_rho=h4gt["spearman_rho"], h4gt_spearman_p=h4gt["p_value"],
+                     h4gt_mean_abs_diff_pp=h4gt["mean_abs_diff"])
         out.append(s)
     return out
 
@@ -238,17 +291,31 @@ def main(argv=None):
                         help="one or more densities; each is run over all seeds and resolutions")
     parser.add_argument("--n-observers", type=int, default=SCENE_DEFAULTS["n_observers"])
     parser.add_argument("--n-tasks", type=int, default=SCENE_DEFAULTS["n_tasks"])
+    parser.add_argument("--raycast", action="store_true",
+                        help="also measure every route against ray-traced ground truth (needs trimesh, rtree)")
+    parser.add_argument("--raycast-step-m", type=float, default=RAYCAST_STEP_M,
+                        help="sample spacing along the route for ray tracing, in metres")
+    parser.add_argument("--raycast-mesh-res", type=int, default=RAYCAST_MESH_RES,
+                        help="resolution of the terrain used for the ray-tracing mesh, in metres")
     args = parser.parse_args(argv)
+    raycast_step_m = args.raycast_step_m if args.raycast else None
+    if args.raycast:
+        import trimesh
+
+        if not trimesh.ray.has_embree:
+            print("warning: Embree (embreex) is not installed; ray tracing will be very slow. "
+                  "Install embreex or use e.g. --raycast-mesh-res 10 --raycast-step-m 10")
     print(f"{KIND}, seeds {args.seeds}, resolutions {args.resolutions} m, w_vis {args.w_vis:g}, "
-          f"building density {args.building_density}, {args.n_observers} observers, {args.n_tasks} tasks")
+          f"building density {args.building_density}, {args.n_observers} observers, {args.n_tasks} tasks, "
+          f"ray tracing {f'every {raycast_step_m:g} m on a {args.raycast_mesh_res} m mesh' if args.raycast else 'off'}")
 
     t0 = time.perf_counter()
     rows = []
     for density in args.building_density:
         for seed in args.seeds:
             t_seed = time.perf_counter()
-            rows += run_seed(seed, args.resolutions, args.w_vis, building_density=density,
-                             n_observers=args.n_observers, n_tasks=args.n_tasks)
+            rows += run_seed(seed, args.resolutions, args.w_vis, raycast_step_m, args.raycast_mesh_res,
+                             building_density=density, n_observers=args.n_observers, n_tasks=args.n_tasks)
             print(f"building density {density:g}, seed {seed}: {time.perf_counter() - t_seed:.0f} s", flush=True)
     summary = summarize(rows)
     write_csv(OUT, rows, ROW_FIELDS)
@@ -261,12 +328,14 @@ def main(argv=None):
     cols = ["building_density", "resolution_m", "n_pairs", "h5_median_fastest_pct", "h5_median_unseen_pct", "h5_wilcoxon_p",
             "h5_rank_biserial", "median_length_increase_pct", "h4_spearman_rho", "h4_mean_abs_diff_pp",
             "h4_median_error_pp"]
+    if args.raycast:
+        cols += ["h4gt_spearman_rho", "h4gt_mean_abs_diff_pp", "h4gt_median_error_pp"]
     print("  ".join(cols))
     for s in summary:
         print("  ".join(str(_cell(c, s[c])) for c in cols))
     total = time.perf_counter() - t0
     print(f"total {total:.0f} s ({total / 60:.1f} min); wrote {OUT.name} and {OUT_SUMMARY.name}")
-    if total > 600:
+    if total > 600 and not args.raycast:
         print("over 10 min: run fewer tasks per scene with --n-tasks")
 
 

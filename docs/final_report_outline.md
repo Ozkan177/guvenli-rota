@@ -131,7 +131,8 @@ Rules for every section:
   one is produced after Task 11 changes the scenes (**TBD**).
 - First experiment: hills scenes, seeds 0-4, 5/10/30 m.
   - H5: Wilcoxon test of the visible fraction, fastest vs unseen route.
-  - H4: the planner's estimate vs the 5 m reference, as a Spearman correlation and an error per resolution.
+  - H4: the planner's estimate vs ray-traced ground truth (`--raycast`) and vs the 5 m grid, as a Spearman
+    correlation and an error per resolution.
   - A first run with building density 0.10 and 3 observers is on `main` (README, "Experiments"). The final
     results are rerun after Task 11 with building densities 0.02 and 0.10 and 4 observers, and both settings
     are reported together: **TBD**.
@@ -145,7 +146,7 @@ Rules for every section:
 - What the results do and do not show. Synthetic scenes have known ground truth; real scenes do not, so real-data
   visibility cannot be validated with open data.
 - Grid effects: a 30 m cell hides small obstacles, and the size of that error is measured by H4.
-  Ray-traced ground truth (Task 10) is on `main`; whether it replaces the 5 m reference for H4 depends on run time.
+  Ray-traced ground truth (Task 10) is the H4 reference; it needs Embree, and its terrain is the 5 m grid.
 - Data limitations carried over from Phase 0, and the vehicle and night-time assumptions.
 
 **Sources:** sections 6 and 8, `reports/veri_fizibilite_raporu.md` (section 6), `src/guvenli_rota/visibility/ground_truth.py`,

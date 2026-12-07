@@ -123,17 +123,22 @@ sees its whole 3 km range (28 % of the scene), but on the scene terrain, even wi
 ## Experiments
 
 First experiment (Task 8): on synthetic hills scenes, how visible are the fastest route (`w_vis = 0`) and
-the unseen route (`w_vis = 5`), and how far is the planner's own estimate from a finer grid?
+the unseen route (`w_vis = 5`), and how far is the planner's own estimate from a finer grid and from
+ray-traced ground truth?
 
 ```bash
-python scripts/exp_visibility.py    # ~2.5 min; --n-tasks, --seeds, --building-density, --n-observers, --w-vis
+python scripts/exp_visibility.py --raycast   # ~2.5 min with Embree; --n-tasks, --seeds, --building-density,
+                                             # --n-observers, --w-vis, --raycast-step-m, --raycast-mesh-res
 ```
 
 Setup: seeds 0-4, resolutions 5, 10 and 30 m, `make_scene` defaults (3 km x 3 km, building density 0.10,
 3 observers, 10 tasks), day-time visibility. Obstacles, observers and tasks are the same at every resolution
 of a seed. Each route is sampled every 1 m and its visible share is measured twice: on the visibility grid of
-the route's own resolution (estimate) and on the 5 m grid of the same seed (reference). The reference is a
-finer grid, not ground truth; ray-traced ground truth is Task 10.
+the route's own resolution (estimate) and on the 5 m grid of the same seed (reference). With `--raycast` it
+is also measured against ray-traced ground truth (`src/guvenli_rota/visibility/ground_truth.py`): a triangle
+mesh of the 5 m terrain with every building and vehicle as an exact prism, one 3-D ray per sample and observer.
+Ray tracing needs Embree (`embreex` in `requirements.txt`); without it the run takes hours. On 20 routes,
+Embree and trimesh's own ray-triangle backend gave identical results.
 
 Outputs: `reports/checks/exp_visibility.csv` (one row per seed, resolution, task and route) and
 `reports/checks/exp_visibility_summary.csv` (one row per building density and resolution). Several building
@@ -153,6 +158,14 @@ Current result (`reports/checks/exp_visibility_summary.csv`, 50 task pairs per r
 | 10 m | 0.84 | 0.78 pp | 0 pp (-0.19-0) |
 | 30 m | 0.73 | 4.33 pp | 0 pp (0-3.38) |
 
+The same comparison against ray-traced ground truth (100 routes per resolution):
+
+| Resolution | Spearman rho, estimate vs ground truth | Mean absolute error | Error (estimate - ground truth), median (Q1-Q3) | Mean error |
+|---|---|---|---|---|
+| 5 m | 0.82 | 0.31 pp | 0 pp (-0.31-0) | -0.15 pp |
+| 10 m | 0.79 | 0.89 pp | 0 pp (-0.19-0) | +0.07 pp |
+| 30 m | 0.69 | 4.38 pp | 0 pp (0-3.69) | +4.09 pp |
+
 Visible shares are reference values (5 m grid). With the default 10 % building cover the routes are hardly
 visible: the median fastest route spends about 0.2 % of its length in view, the most visible one 13 %, and
 in 23-24 of the 50 tasks both routes are fully hidden. Of the tasks whose fastest route is visible at all,
@@ -160,7 +173,12 @@ the unseen route is less visible in 26 of 26 at 5 m, 22 of 27 at 10 m and 19 of 
 the unseen route is planned on the coarse grid, and in 3 and 5 tasks it is more visible on the 5 m reference
 than the fastest route. The effect is consistent but small in absolute terms, because there is little
 visibility to remove in these scenes. The 30 m estimate is further from the 5 m reference than the 10 m one
-(mean absolute error 4.33 vs 0.78 percentage points). Run time on one desktop: 137 s.
+(mean absolute error 4.33 vs 0.78 percentage points). Against ray-traced ground truth the error also grows
+with cell size (mean absolute error 0.31, 0.89 and 4.38 pp at 5, 10 and 30 m), which is what H4 predicts.
+At 30 m the grid overstates visibility: its estimate is above ground truth for 43 of 100 routes and below for
+15. The 5 m grid stays close to ground truth (0.31 pp), so the 5 m reference used above is a reasonable
+stand-in. These are first-run numbers with little visibility in the scenes; the final results come from the
+rerun after Task 11. Run time on one desktop: 150 s with ray tracing (137 s without).
 
 ## Data sources
 

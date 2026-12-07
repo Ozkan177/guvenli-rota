@@ -144,3 +144,50 @@ def test_summary_keeps_building_densities_apart():
     assert [(s["building_density"], s["resolution_m"]) for s in summary] == [(0.02, 30), (0.10, 30)]
     assert [s["n_pairs"] for s in summary] == [3, 3]
     assert [s["h5_median_fastest_pct"] for s in summary] == [20.0, 21.0]
+
+
+def test_without_raycast_the_ground_truth_columns_stay_empty(rows):
+    assert all(r["visible_gt_pct"] is None and r["error_gt_pp"] is None for r in rows)
+    for s in exp.summarize(rows):
+        assert s["h4gt_n_routes"] is None and s["h4gt_mean_abs_diff_pp"] is None
+        assert "run with --raycast" in s["note"]
+
+
+def test_raycast_adds_ground_truth_to_every_planned_route():
+    pytest.importorskip("trimesh")
+    pytest.importorskip("rtree")
+    rows = exp.run_seed(0, RESOLUTIONS, 5.0, raycast_step_m=5.0, **SMALL)
+    ok = [r for r in rows if r["status"] == "ok"]
+    assert ok
+    for r in ok:
+        assert 0.0 <= r["visible_gt_pct"] <= 100.0
+        assert r["error_gt_pp"] == pytest.approx(r["visible_est_pct"] - r["visible_gt_pct"], abs=0.011)
+        assert r["raycast_s"] >= 0.0
+    by_res = {s["resolution_m"]: s for s in exp.summarize(rows)}
+    assert by_res[5]["h4gt_n_routes"] == len([r for r in ok if r["resolution_m"] == 5])
+    assert "ray-traced ground truth" in by_res[30]["note"]
+
+
+def test_ground_truth_function_on_a_hand_made_scene():
+    pytest.importorskip("trimesh")
+    pytest.importorskip("rtree")
+    scene = make_scene("flat", 0, 5, building_density=0.0, n_observers=1, n_tasks=1, size_m=600)
+    gt = exp.ground_truth_fn(scene, step_m=5.0)
+    obs = scene.observers[0]
+    near = np.array([[obs["x"] + 5.0, obs["y"]], [obs["x"] + 50.0, obs["y"]]])
+    assert gt(near) == 1.0   # flat ground, no obstacles, inside the day range: every sample is seen
+
+
+def test_summary_h4_against_ground_truth_on_a_hand_computed_table():
+    rows = []
+    for i, gt in enumerate([10.0, 20.0, 30.0, 40.0]):
+        for route in ("fastest", "unseen"):
+            row = _row(f"T{i + 1}", route, gt, gt + 3.0, 0.0)
+            row.update(visible_gt_pct=gt, error_gt_pp=3.0)
+            rows.append(row)
+    (s,) = exp.summarize(rows)
+    assert s["h4gt_n_routes"] == 8
+    assert s["h4gt_spearman_rho"] == pytest.approx(1.0)
+    assert s["h4gt_mean_abs_diff_pp"] == pytest.approx(3.0)
+    assert s["h4gt_median_error_pp"] == pytest.approx(3.0)
+    assert "ray-traced ground truth" in s["note"]

@@ -43,7 +43,7 @@ Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 | 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | `scripts/demo_unseen_route.py`, `README.md` | Özkan Damdelen | 6 Aralık, tamamlandı |
 | 14 | Final rapor bölümleri ve sunum | `docs/final_report/` | Herkes | 18 Aralık |
 
-Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`, trimesh) main'de (PR #24). Embree olmadan 10 km'lik rota yaklaşık 104 s sürüyor; İş 8'de H4 referansı olarak kullanmak için daha seyrek örnekleme ya da Embree gerekir, o zamana kadar referans 5 m ızgara. NAMOA*, NSGA-II, dil modeli ve arayüz Senior Design II'ye kalıyor.
+Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`, trimesh) main'de (PR #24). İş 8 deneyi `--raycast` ile her rotayı ona göre de ölçüyor (5 m ağ, 1 m örnekleme). Bunun için Embree (`embreex`, `requirements.txt`) gerekli: onunla tüm deney yaklaşık 2,5 dakika, onsuz saatler sürüyor. NAMOA*, NSGA-II, dil modeli ve arayüz Senior Design II'ye kalıyor.
 
 Görev sırası, aşamalar ve her iş için hazır Claude Code promptları `docs/gorev_sirasi_ve_promptlar.md` içinde. İş 11'in promptu P16, İş 12'ninki P15.
 
