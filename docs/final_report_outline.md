@@ -95,7 +95,8 @@ Rules for every section:
   not use it. Write this section so it can be dropped without changing any other section. If Task 12 is not
   finished in time, keep one paragraph here and list it under future work.
 
-**Sources:** `src/guvenli_rota/routing/observer_removal.py` and `reports/checks/demo_observer_removal.csv` *(planned, Task 12)*.
+**Sources:** `src/guvenli_rota/routing/observer_removal.py`, `tests/test_observer_removal.py`, and
+`reports/checks/demo_observer_removal.csv` *(planned, Task 12b)*.
 
 ## 6. Data
 **Owner:** Feyiz Ali Bozkurt
@@ -144,10 +145,11 @@ Rules for every section:
 - What the results do and do not show. Synthetic scenes have known ground truth; real scenes do not, so real-data
   visibility cannot be validated with open data.
 - Grid effects: a 30 m cell hides small obstacles, and the size of that error is measured by H4.
-  Ray-traced ground truth at 1 m: done, or listed as next step (Task 10).
+  Ray-traced ground truth (Task 10) is on `main`; whether it replaces the 5 m reference for H4 depends on run time.
 - Data limitations carried over from Phase 0, and the vehicle and night-time assumptions.
 
-**Sources:** sections 6 and 8, `reports/veri_fizibilite_raporu.md` (section 6), `src/guvenli_rota/visibility/ground_truth.py` *(planned, Task 10)*.
+**Sources:** sections 6 and 8, `reports/veri_fizibilite_raporu.md` (section 6), `src/guvenli_rota/visibility/ground_truth.py`,
+`tests/test_ground_truth.py` (agreement with the grid viewshed on a small 5 m scene, and run time per route).
 
 ## 10. Plan for Senior Design II
 **Owner:** all members, merged by Özkan Damdelen
