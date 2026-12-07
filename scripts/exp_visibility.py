@@ -3,7 +3,7 @@ resolution changes the planner's own estimate of it.
 
 Usage: python scripts/exp_visibility.py [--seeds 0 1 2 3 4] [--resolutions 5 10 30] [--w-vis 5]
                                         [--building-density 0.1 ...] [--n-observers 3] [--n-tasks 10]
-                                        [--raycast] [--raycast-step-m 10] [--raycast-mesh-res 10]
+                                        [--raycast] [--raycast-step-m 1] [--raycast-mesh-res 5]
 Outputs: reports/checks/exp_visibility.csv          one row per (building_density, seed, resolution_m, task,
                                                     route)
          reports/checks/exp_visibility_summary.csv  one row per (building_density, resolution_m)
@@ -28,12 +28,14 @@ error_pp = visible_est_pct - visible_ref_pct, in percentage points. At 5 m both 
 error_pp is 0 by definition. The reference is the 5 m grid, not ground truth.
 
 With --raycast, every route is also measured against ray-traced ground truth (visibility.ground_truth,
-Task 10): the scene of the seed at --raycast-mesh-res metres (default 10) is turned into a triangle mesh once
+Task 10): the scene of the seed at --raycast-mesh-res metres (default 5) is turned into a triangle mesh once
 (terrain plus the obstacle polygons as prisms, not rasterised, so small buildings are kept exactly), the route
-is resampled every --raycast-step-m metres (default 10), and a sample counts as seen when at least one
-observer has a clear 3-D ray to it: visible_gt_pct. The defaults keep the run time manageable without Embree:
-on one desktop a 5 m mesh has about 740 000 triangles and takes about 4 times longer per ray than a 10 m mesh,
-and for one 3 km route both gave the same visible share. error_gt_pp = visible_est_pct - visible_gt_pct. Unlike error_pp,
+is resampled every --raycast-step-m metres (default 1, as for the grid estimate), and a sample counts as seen
+when at least one observer has a clear 3-D ray to it: visible_gt_pct. This needs Embree (the embreex package)
+to be practical: with it, one seed (60 routes, about 180 km) takes about 30 s on one desktop; without it, the
+same seed did not finish in an hour, and a coarser mesh and step (e.g. --raycast-mesh-res 10
+--raycast-step-m 10) are needed. On 20 routes, Embree and trimesh's own ray-triangle backend gave identical
+visible shares. error_gt_pp = visible_est_pct - visible_gt_pct. Unlike error_pp,
 this is not 0 at 5 m. A coarse route can cross a small building that its own grid does not block; samples
 inside a prism are not seen by the ray caster, so that error shows up in error_gt_pp as well. Needs trimesh
 and rtree (requirements.txt).
@@ -71,8 +73,8 @@ RESOLUTIONS = (5, 10, 30)
 REFERENCE_RES = 5
 W_VIS = 5.0
 STEP_M = 1.0
-RAYCAST_STEP_M = 10.0
-RAYCAST_MESH_RES = 10
+RAYCAST_STEP_M = STEP_M
+RAYCAST_MESH_RES = REFERENCE_RES
 SCENE_DEFAULTS = {name: p.default for name, p in inspect.signature(make_scene).parameters.items()
                   if p.default is not inspect.Parameter.empty}
 OUT = REPORTS / "checks" / "exp_visibility.csv"
@@ -297,6 +299,12 @@ def main(argv=None):
                         help="resolution of the terrain used for the ray-tracing mesh, in metres")
     args = parser.parse_args(argv)
     raycast_step_m = args.raycast_step_m if args.raycast else None
+    if args.raycast:
+        import trimesh
+
+        if not trimesh.ray.has_embree:
+            print("warning: Embree (embreex) is not installed; ray tracing will be very slow. "
+                  "Install embreex or use e.g. --raycast-mesh-res 10 --raycast-step-m 10")
     print(f"{KIND}, seeds {args.seeds}, resolutions {args.resolutions} m, w_vis {args.w_vis:g}, "
           f"building density {args.building_density}, {args.n_observers} observers, {args.n_tasks} tasks, "
           f"ray tracing {f'every {raycast_step_m:g} m on a {args.raycast_mesh_res} m mesh' if args.raycast else 'off'}")
