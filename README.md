@@ -14,7 +14,7 @@ is checked against the planner's own computation, and explanations that do not m
 
 - Phase 0 (data feasibility) is done: five open datasets are downloaded for three test regions and
   aligned on a common 30 m grid. See `reports/veri_fizibilite_raporu.md`.
-- On `main` (PRs #1-#21): the planner runs in two environments, synthetic 3D scenes where the ground truth
+- On `main` (PRs #1-#24): the planner runs in two environments, synthetic 3D scenes where the ground truth
   is known and scenes built from real open data, both in one scene format (`docs/scene_format.md`).
   - Scene format: load, save, validate, `surface()` (`src/guvenli_rota/scene/core.py`).
   - Synthetic scene generator: flat and hills terrain, buildings, vehicles, observers and tasks from a seed,
@@ -26,13 +26,15 @@ is checked against the planner's own computation, and explanations that do not m
   - A* with slope and visibility cost, routed directly on scenes (`src/guvenli_rota/routing/`).
   - End-to-end demo, fastest route vs unseen route (see [Demo](#demo)), and the first experiment, first run
     (see [Experiments](#experiments)).
+  - Ray-traced ground-truth visibility on a triangle mesh of the scene (`src/guvenli_rota/visibility/ground_truth.py`).
+  - Optional observer removal mode, an extra feature suggested by the advisor (`src/guvenli_rota/routing/observer_removal.py`).
 - In progress (December 2026): scenario settings and integration tests, new observer positions in the Antalya
-  scene, a rerun of the experiment with building densities 0.02 and 0.10, and an optional observer removal
-  mode (an extra feature suggested by the advisor). Ray-traced ground truth is planned if time allows.
+  scene, a rerun of the experiment with building densities 0.02 and 0.10, and a demo of the observer removal
+  mode.
 - Senior Design II: multi-objective search (NAMOA*, NSGA-II), the Turkish justification by a language model
   and a map interface.
 
-Tests run on every pull request (`.github/workflows/tests.yml`). On `main` there are 213 tests; 4 of them need
+Tests run on every pull request (`.github/workflows/tests.yml`). On `main` there are 231 tests; 4 of them need
 the Antalya scenes under `data/scenes/` and are skipped in CI, where the data is not available.
 
 ```bash
@@ -188,10 +190,10 @@ Raw data is not stored in this repository. Each download is logged in `data/data
 
 | Member | GitHub username | Responsible for | Pull requests |
 |---|---|---|---|
-| Özkan Damdelen (lead) | Ozkan177 | Phase 0 data pipeline and feasibility report (`scripts/download_*.py`, `scripts/check_*.py`, `scripts/build_grid.py`, `scripts/h1_antalya.py`; committed before the PR workflow started), scene format (`src/guvenli_rota/scene/core.py`), evaluation metrics (`src/guvenli_rota/evaluation/`), end-to-end demo (`scripts/demo_unseen_route.py`), first experiment (`scripts/exp_visibility.py`), CI and project documents | #1, #4, #5, #6, #7, #8, #14, #15, #17, #18, #19, #20, #21 |
+| Özkan Damdelen (lead) | Ozkan177 | Phase 0 data pipeline and feasibility report (`scripts/download_*.py`, `scripts/check_*.py`, `scripts/build_grid.py`, `scripts/h1_antalya.py`; committed before the PR workflow started), scene format (`src/guvenli_rota/scene/core.py`), evaluation metrics (`src/guvenli_rota/evaluation/`), end-to-end demo (`scripts/demo_unseen_route.py`), first experiment (`scripts/exp_visibility.py`), CI and project documents | #1, #4, #5, #6, #7, #8, #14, #15, #17, #18, #19, #20, #21, #22 |
 | Muhammed İkbal Ceyhan | muhammedceyhan | Weighted A* with visibility cost and routing on scenes (`src/guvenli_rota/routing/`), synthetic scene generator (`src/guvenli_rota/scene/synthetic.py`, `scripts/make_synthetic_scenes.py`) | #3, #9, #10, #16 |
 | Feyiz Ali Bozkurt | Bozkurt-FeyizAli | OSM building layer (`scripts/build_buildings.py`, `scripts/check_buildings.py`), real-data scene converter (`src/guvenli_rota/scene/converter.py`, `scripts/build_real_scene.py`) | #2, #12 |
-| Furkan Şenol | Nightwolf37 | Line of sight (`src/guvenli_rota/connectivity/`, `scripts/los_demo.py`), observer visibility (`src/guvenli_rota/visibility/`) | #11, #13 |
+| Furkan Şenol | Nightwolf37 | Line of sight (`src/guvenli_rota/connectivity/`, `scripts/los_demo.py`), observer visibility and ray-traced ground truth (`src/guvenli_rota/visibility/`), observer removal mode (`src/guvenli_rota/routing/observer_removal.py`) | #11, #13, #23, #24 |
 
 ## AI use
 
