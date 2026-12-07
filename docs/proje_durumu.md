@@ -20,7 +20,8 @@ ilgili satırı burada da güncelle.
   bağımsız ve gerekirse çıkarılabilir (bölüm 6). Notlar `CLAUDE.md`'de, "Toplantı 5 notları".
 - Kalan işler:
   - **İş 8, ilk deney** (Özkan + Furkan, hedef 6 Aralık): ilk çalıştırma main'de (PR #19). Asıl sonuçlar İş 11a
-    main'e girince bina yoğunluğu 0.02 ve 0.10, 4 gözlemciyle yeniden üretilecek. Furkan'ın kısmı H4 yorumu.
+    main'e girince `--building-density 0.02 0.1 --n-observers 4 --raycast` ile yeniden üretilecek. Işın izlemeli
+    zemin gerçeği seçeneği (`--raycast`) eklendi. Furkan'ın kısmı H4 yorumu.
   - **İş 11** senaryo ayarları, Antalya gözlemcileri ve entegrasyon testleri (İkbal + Feyiz, 4 Aralık).
   - **İş 12b** gözlemci kaldırma demosu, ek özellik (Feyiz, 9 Aralık). Çekirdek (İş 12a) main'de, PR #23.
   - İş 9 (PR #22), İş 10 ışın izleme (PR #24) ve İş 13 adlandırma (PR #21) bitti.
@@ -113,7 +114,7 @@ from guvenli_rota.evaluation.metrics import (path_to_xy, resample_route, route_l
   | `scripts/demo_unseen_route.py` | Demo | ~1,5 dk |
   | `scripts/make_synthetic_scenes.py` | Sentetik sahneleri `data/scenes/` altına yazar | |
   | `scripts/check_data_pixels.py` | DEM ve WorldCover piksel parmak izi | |
-  | `scripts/exp_visibility.py` | İş 8 deneyi: 5 seed x 3 çözünürlük x 10 görev x 2 rota | ~2,5 dk (masaüstü) |
+  | `scripts/exp_visibility.py` | İş 8 deneyi: 5 seed x 3 çözünürlük x 10 görev x 2 rota; `--raycast` ile zemin gerçeği | ~2,5 dk (masaüstü, Embree ile) |
 
 **Ölçülen süreler** (laptop, hills sahnesi, 3 km x 3 km, varsayılan parametreler):
 
@@ -150,7 +151,12 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
   - H5: en hızlı rotası görünen görevlerde görünmeyen rota 5 m'de 26 görevin 26'sında, 10 m'de 27'nin
     22'sinde, 30 m'de 26'nın 19'unda daha az görünür. Wilcoxon p: 3e-08 (5 m), 0,00014 (10 m), 0,014 (30 m).
   - H4: tahmin ile 5 m referans arasında ortalama mutlak fark 10 m'de 0,78, 30 m'de 4,33 yüzde puan;
-    Spearman rho 0,84 ve 0,73. Referans zemin gerçeği değil, 5 m ızgara (zemin gerçeği İş 10).
+    Spearman rho 0,84 ve 0,73.
+  - H4, ışın izlemeli zemin gerçeğine göre (`--raycast`, 5 m ağ, 1 m örnekleme): ortalama mutlak fark 5 m'de
+    0,31, 10 m'de 0,89, 30 m'de 4,38 yüzde puan; Spearman rho 0,82, 0,79, 0,69. 30 m ızgara görünürlüğü
+    abartıyor (ortalama hata +4,09 puan; 100 rotanın 43'ünde fazla, 15'inde az). 5 m ızgara zemin gerçeğine
+    yakın. Işın izleme Embree (`embreex`) ile tohum başına yaklaşık 30 s; Embree olmadan bir tohum bir saatte
+    bitmedi. 20 rotada Embree ile trimesh'in kendi arka ucu birebir aynı sonucu verdi.
   - Demo ayarlarıyla (%2 bina, 4 gözlemci) yeniden çalıştırmak için:
     `python scripts/exp_visibility.py --building-density 0.02 --n-observers 4`.
 
