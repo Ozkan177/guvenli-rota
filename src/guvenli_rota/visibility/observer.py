@@ -43,6 +43,32 @@ def _world_to_cell(x, y, origin, cell_size, shape):
     return row, col
 
 
+def _observer_range_fov(observer, time):
+    """Validate and return ``(max_range, fov_deg, heading_deg)`` for ``observer`` at ``time``."""
+    if time not in VALID_TIMES:
+        raise ValueError(f"time must be one of {VALID_TIMES}, got {time!r}")
+    range_key = "range_day_m" if time == "day" else "range_night_m"
+    max_range = float(observer[range_key])
+    if max_range < 0:
+        raise ValueError(f"{range_key} must be non-negative, got {max_range!r}")
+    fov_deg = float(observer["fov_deg"])
+    if not (0.0 <= fov_deg <= 360.0):
+        raise ValueError(f"fov_deg must be in [0, 360], got {fov_deg!r}")
+    heading_deg = float(observer["heading_deg"])
+    return max_range, fov_deg, heading_deg
+
+
+def _within_fov(dx, dy, fov_deg, heading_deg):
+    """Bool mask for ``(dx=east, dy=north)`` offsets inside ``fov_deg`` around ``heading_deg``."""
+    dx = np.asarray(dx, dtype="float64")
+    dy = np.asarray(dy, dtype="float64")
+    if fov_deg >= 360.0:
+        return np.ones(np.broadcast_shapes(dx.shape, dy.shape), dtype=bool)
+    bearing = np.degrees(np.arctan2(dx, dy)) % 360.0
+    diff = (bearing - heading_deg + 180.0) % 360.0 - 180.0
+    return (np.abs(diff) <= fov_deg / 2.0 + 1e-9) | ((dx == 0.0) & (dy == 0.0))
+
+
 def observer_viewshed(surface, observer, cell_size, origin, time="day", target_height=1.7):
     """Boolean visibility map for a single observer on ``surface``.
 
@@ -68,14 +94,7 @@ def observer_viewshed(surface, observer, cell_size, origin, time="day", target_h
     ox, oy = float(observer["x"]), float(observer["y"])
     ar, ac = _world_to_cell(ox, oy, origin, cell_size, (h, w))
 
-    range_key = "range_day_m" if time == "day" else "range_night_m"
-    max_range = float(observer[range_key])
-    if max_range < 0:
-        raise ValueError(f"{range_key} must be non-negative, got {max_range!r}")
-
-    fov_deg = float(observer["fov_deg"])
-    if not (0.0 <= fov_deg <= 360.0):
-        raise ValueError(f"fov_deg must be in [0, 360], got {fov_deg!r}")
+    max_range, fov_deg, heading = _observer_range_fov(observer, time)
 
     visible = line_of_sight(
         surface,
@@ -87,14 +106,9 @@ def observer_viewshed(surface, observer, cell_size, origin, time="day", target_h
     )
 
     if fov_deg < 360.0:
-        heading = float(observer["heading_deg"])
         rr = np.arange(h)[:, None]
         cc = np.arange(w)[None, :]
-        dx = cc - ac  # east
-        dy = ar - rr  # north (row 0 is at the top / north edge)
-        bearing = np.degrees(np.arctan2(dx, dy)) % 360.0
-        diff = (bearing - heading + 180.0) % 360.0 - 180.0
-        visible &= np.abs(diff) <= fov_deg / 2.0 + 1e-9
+        visible &= _within_fov(cc - ac, ar - rr, fov_deg, heading)
 
     # The observer's own cell and its 8 immediate neighbours are always visible when valid.
     r0, r1 = max(ar - 1, 0), min(ar + 2, h)

@@ -12,3 +12,5 @@ python-dotenv
 pyyaml
 osmium
 pytest
+trimesh
+rtree
