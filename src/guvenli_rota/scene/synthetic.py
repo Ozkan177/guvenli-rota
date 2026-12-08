@@ -14,6 +14,10 @@ tasks are generated in world coordinates from the 5 m terrain and are identical 
 Obstacles are axis-aligned rectangles (GeoJSON features in the scene format). Observers and task points are
 placed so that the whole CLEAR_CELL_M x CLEAR_CELL_M (30 m) grid cell around them is free of obstacles.
 Since 5, 10 and 30 m cells nest, their cell is then free of obstacles at every supported resolution.
+
+Scenario settings: observers keep a minimum distance from each other (min_spacing_m, 1000 m in a 3 km scene)
+and a share of them can stand on 10 m towers (tower_fraction). Both only change the observers; terrain,
+obstacles and tasks of a seed stay the same.
 """
 import math
 
@@ -25,9 +29,12 @@ SIZE_M = 3000
 CLEAR_CELL_M = 30
 KINDS = ("flat", "hills")
 CRS = "EPSG:32636"
+DEFAULT_MIN_SPACING_M = 1000.0
+TOWER_EYE_HEIGHT_M = 10.0
+PERSON_EYE_HEIGHT_M = 1.7
 
 # independent random streams per scene part
-_TERRAIN, _OBSTACLES, _OBSERVERS, _TASKS = range(4)
+_TERRAIN, _OBSTACLES, _OBSERVERS, _TASKS, _TOWERS = range(5)
 
 
 def _rng(seed, part):
@@ -196,8 +203,12 @@ def building_density(obstacles, size_m=SIZE_M):
     return area / size_m ** 2
 
 
-def _free_point(rng, occ, slope, x_range, y_range, max_slope_deg, max_attempts=10_000):
-    """Random point inside x_range x y_range whose whole CLEAR_CELL_M cell is free and not too steep."""
+def _free_point(rng, occ, slope, x_range, y_range, max_slope_deg, max_attempts=10_000, accept=None):
+    """Random point inside x_range x y_range whose whole CLEAR_CELL_M cell is free and not too steep.
+
+    accept: optional extra condition accept(x, y) on the rounded point. Returns None when no point passes
+    within max_attempts if accept is given, otherwise raises RuntimeError.
+    """
     size_m = occ.size
     for _ in range(max_attempts):
         x, y = rng.uniform(*x_range), rng.uniform(*y_range)
@@ -208,7 +219,11 @@ def _free_point(rng, occ, slope, x_range, y_range, max_slope_deg, max_attempts=1
         r = min(int((size_m - y) // BASE_RESOLUTION_M), slope.shape[0] - 1)
         c = min(int(x // BASE_RESOLUTION_M), slope.shape[1] - 1)
         if slope[r, c] <= max_slope_deg:
-            return round(float(x), 1), round(float(y), 1)
+            point = round(float(x), 1), round(float(y), 1)
+            if accept is None or accept(*point):
+                return point
+    if accept is not None:
+        return None
     raise RuntimeError(f"no free point found in x {x_range}, y {y_range}")
 
 
@@ -218,24 +233,72 @@ def _base_terrain(terrain, resolution_m):
     return slope_deg(terrain, resolution_m)
 
 
-def make_observers(terrain, obstacles, seed, n=3, resolution_m=BASE_RESOLUTION_M, eye_height_m=1.7,
-                   range_day_m=1500.0, range_night_m=300.0, fov_choices=(360.0, 180.0, 120.0)):
+def default_min_spacing_m(size_m):
+    """Default distance between observers: DEFAULT_MIN_SPACING_M, but at most a third of the scene side.
+
+    A 3 km scene gets 1000 m. Smaller scenes get a proportionally smaller value (200 m at 600 m), so a few
+    observers still fit inside the margin; the small scenes used by the tests rely on this.
+    """
+    return min(DEFAULT_MIN_SPACING_M, size_m / 3)
+
+
+def make_observers(terrain, obstacles, seed, n=3, resolution_m=BASE_RESOLUTION_M,
+                   eye_height_m=PERSON_EYE_HEIGHT_M, range_day_m=1500.0, range_night_m=300.0,
+                   fov_choices=(360.0, 180.0, 120.0),
+                   min_spacing_m=None, tower_fraction=0.0, tower_eye_height_m=TOWER_EYE_HEIGHT_M,
+                   max_attempts=10_000):
     """n observers at free points (not in or next to an obstacle), ids G1..Gn.
 
     Field of view is drawn from fov_choices and heading (0 = north, clockwise) uniformly, both from the seed.
+
+    min_spacing_m: smallest allowed distance between any two observers, in metres.
+        None (default): default_min_spacing_m(size_m) = min(1000 m, scene side / 3), i.e. 1000 m in a 3 km
+            scene and 200 m in a 600 m scene.
+        0: no spacing rule; observers are placed exactly as they were before this setting existed.
+        A number > 0: used exactly as given, also when it is above the default; it is never shrunk to fit.
+            Observers are placed one after the other. If observer Gi finds no free point at least that far
+            from G1..G(i-1) within max_attempts draws, a ValueError names Gi.
+        Negative values raise ValueError. The rule only moves observers; terrain, obstacles and tasks of the
+        seed do not change.
+    tower_fraction: share of the observers (rounded to the nearest whole observer) that stand on a tower with
+        eye height tower_eye_height_m (10 m); the rest have eye_height_m (1.7 m). Which ones are towers is drawn
+        from the seed, from its own random stream, so tower_fraction = 0 draws nothing and leaves the observers
+        as they were. Must be between 0 and 1.
     """
     slope = _base_terrain(terrain, resolution_m)
     size_m = terrain.shape[0] * resolution_m
+    spacing = default_min_spacing_m(size_m) if min_spacing_m is None else float(min_spacing_m)
+    if spacing < 0:
+        raise ValueError(f"min_spacing_m must be >= 0, got {min_spacing_m!r}")
+    if not 0 <= tower_fraction <= 1:
+        raise ValueError(f"tower_fraction must be between 0 and 1, got {tower_fraction!r}")
     rng = _rng(seed, _OBSERVERS)
     occ = _occupancy(obstacles, size_m)
     margin = 0.05 * size_m
+    area = (margin, size_m - margin)
     observers = []
+
+    def far_enough(x, y):
+        return all(math.hypot(x - o["x"], y - o["y"]) >= spacing for o in observers)
+
     for i in range(n):
-        x, y = _free_point(rng, occ, slope, (margin, size_m - margin), (margin, size_m - margin), 30.0)
+        point = _free_point(rng, occ, slope, area, area, 30.0, max_attempts,
+                            accept=far_enough if spacing else None)
+        if point is None:
+            placed = "G1" if i == 1 else f"G1-G{i}"
+            raise ValueError(
+                f"observer G{i + 1}: no free point at least {spacing:g} m from {placed} after {max_attempts} "
+                f"tries in a {size_m:g} m scene; use a smaller min_spacing_m or fewer observers")
+        x, y = point
         observers.append({"id": f"G{i + 1}", "x": x, "y": y, "eye_height_m": eye_height_m,
                           "range_day_m": range_day_m, "range_night_m": range_night_m,
                           "fov_deg": float(fov_choices[rng.integers(len(fov_choices))]),
                           "heading_deg": round(float(rng.uniform(0, 360)), 1)})
+
+    n_towers = math.floor(tower_fraction * n + 0.5)
+    if n_towers:
+        for i in _rng(seed, _TOWERS).choice(n, size=n_towers, replace=False):
+            observers[i]["eye_height_m"] = tower_eye_height_m
     return observers
 
 
@@ -271,10 +334,14 @@ def scene_name(kind, seed, resolution_m):
     return f"synthetic_{kind}_s{seed}_{int(resolution_m)}m"
 
 
-def make_scene(kind, seed, resolution_m=10, building_density=0.10, n_observers=3, n_tasks=10, size_m=SIZE_M):
+def make_scene(kind, seed, resolution_m=10, building_density=0.10, n_observers=3, n_tasks=10, size_m=SIZE_M,
+               min_spacing_m=None, tower_fraction=0.0):
     """A Scene (docs/scene_format.md) for the given kind, seed and resolution.
 
     Obstacles, observers and tasks are generated on the 5 m terrain, so they are the same at every resolution.
+    min_spacing_m and tower_fraction are passed to make_observers, see there:
+        min_spacing_m None (default) = min(1000 m, scene side / 3), 0 = no spacing rule, a number = used as given.
+        tower_fraction 0 (default) = no towers, 0.5 = half of the observers on 10 m towers.
     """
     from guvenli_rota.scene.core import FORMAT_VERSION, Scene
 
@@ -289,6 +356,7 @@ def make_scene(kind, seed, resolution_m=10, building_density=0.10, n_observers=3
               "notes": f"{kind} scene, {n_observers} observers, building density {building_density:.0%}"},
         terrain=terrain,
         obstacles=obstacles,
-        observers=make_observers(base, obstacles, seed, n_observers),
+        observers=make_observers(base, obstacles, seed, n_observers, min_spacing_m=min_spacing_m,
+                                 tower_fraction=tower_fraction),
         tasks=make_tasks(base, obstacles, seed, n_tasks),
     )
