@@ -1,8 +1,8 @@
 """Observer removal demo (extra feature, Task 12b): fastest, unseen and observer-removal route on one figure.
 
 Usage: python scripts/demo_observer_removal.py [--task T3] [--removal-cost-s 0]
-Inputs:  synthetic "hills" scene generated in memory (seed 4, 10 m, building density 0.02, 4 observers),
-         the same scene as the synthetic panel of scripts/demo_unseen_route.py
+Inputs:  synthetic "hills" scene generated in memory (seed 4, 10 m, building density 0.02, 4 observers,
+         make_scene defaults otherwise), task T3 as planned in Task 12 (prompt P15)
 Outputs: reports/figures/demo_observer_removal.png
          reports/checks/demo_observer_removal.csv        (the three routes of the shown task)
          reports/checks/demo_observer_removal_tasks.csv  (unseen vs observer-removal route for every task)
