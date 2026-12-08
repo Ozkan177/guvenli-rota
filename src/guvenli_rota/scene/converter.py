@@ -214,3 +214,71 @@ def make_real_scenes(name_prefix, region_key, dem, transform, buildings, observe
                                f"estimate; OSM buildings added as prisms. {notes}").strip()},
         terrain=ground, obstacles=obstacles, observers=observers, tasks=tasks, landcover=landcover)
     return dem_scene, bld_scene
+
+
+# OSM road raster codes (scripts/build_grid.py) that a car can drive on: motorway/trunk (1), primary (2),
+# secondary (3), tertiary (4), residential/unclassified/living_street/service/road (5).
+# Tracks (6), paths and footways (7) and other ways (8) are left out.
+VEHICLE_ROAD_CODES = (1, 2, 3, 4, 5)
+
+
+def generate_tasks(allowed, road_codes, mix, seed, min_distance_cells, first_id=1, max_tries=1000):
+    """Seeded start/goal cells for tasks on a real-scene grid.
+
+    Rule, applied to the tasks in ``mix`` order with one ``numpy.random.default_rng(seed)``:
+
+    - pedestrian endpoints are drawn uniformly from ``allowed`` cells (the caller passes the cells
+      that are outside buildings and passable in every scene variant);
+    - vehicle endpoints are drawn uniformly from ``allowed`` cells whose ``road_codes`` value is in
+      :data:`VEHICLE_ROAD_CODES`, i.e. on an OSM road a car can use;
+    - the goal lies in the same 4-connected region of ``allowed`` as the start, so a route exists,
+      and at least ``min_distance_cells`` from it in a straight line, so routes cross the region;
+    - if no goal fits, a new start is drawn (at most ``max_tries`` times, then ``ValueError``).
+
+    Args:
+        allowed: (H, W) bool array of cells a task point may use.
+        road_codes: (H, W) integer OSM road raster on the same grid (0 = no road).
+        mix: sequence of ``(mode, time)`` pairs, ``mode`` in {"pedestrian", "vehicle"},
+            ``time`` in {"day", "night"}; one task per pair.
+        seed: integer seed; the same inputs and seed give the same tasks.
+        min_distance_cells: smallest straight-line start-goal distance, in cells.
+        first_id: number of the first task id (``T<first_id>``).
+
+    Returns:
+        list of ``(id, (row, col) start, (row, col) goal, mode, time)``.
+    """
+    from scipy import ndimage
+
+    allowed = np.asarray(allowed, dtype=bool)
+    road_codes = np.asarray(road_codes)
+    if allowed.shape != road_codes.shape:
+        raise ValueError(f"allowed {allowed.shape} and road_codes {road_codes.shape} differ in shape")
+    labels, _ = ndimage.label(allowed)  # 4-connected regions
+    candidates = {
+        "pedestrian": np.argwhere(allowed),
+        "vehicle": np.argwhere(allowed & np.isin(road_codes, VEHICLE_ROAD_CODES)),
+    }
+    rng = np.random.default_rng(seed)
+    tasks = []
+    for i, (mode, time) in enumerate(mix):
+        if mode not in candidates:
+            raise ValueError(f"unknown mode {mode!r}")
+        if time not in ("day", "night"):
+            raise ValueError(f"unknown time {time!r}")
+        cells = candidates[mode]
+        if len(cells) == 0:
+            raise ValueError(f"no candidate cells for {mode} tasks")
+        cell_labels = labels[cells[:, 0], cells[:, 1]]
+        for _ in range(max_tries):
+            start = cells[rng.integers(len(cells))]
+            dist = np.hypot(*(cells - start).T)
+            ok = np.flatnonzero((cell_labels == labels[tuple(start)]) & (dist >= min_distance_cells))
+            if len(ok):
+                goal = cells[ok[rng.integers(len(ok))]]
+                break
+        else:
+            raise ValueError(f"no {mode} start/goal pair at least {min_distance_cells} cells apart "
+                             f"after {max_tries} tries")
+        tasks.append((f"T{first_id + i}", (int(start[0]), int(start[1])), (int(goal[0]), int(goal[1])),
+                      mode, time))
+    return tasks
