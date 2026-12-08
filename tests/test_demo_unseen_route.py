@@ -39,6 +39,17 @@ def test_unseen_route_trades_length_for_visibility(small_scene):
         assert fastest["length_increase_pct"] == 0.0
 
 
+def test_evaluate_skips_vehicle_tasks(small_scene):
+    scene, layers = small_scene
+    scene.tasks[1] = {**scene.tasks[1], "mode": "vehicle"}
+    try:
+        ids = [c["task"]["id"] for c in demo.evaluate(scene, layers)]
+        assert scene.tasks[1]["id"] not in ids and scene.tasks[0]["id"] in ids
+        assert scene.tasks[1]["id"] in [c["task"]["id"] for c in demo.evaluate(scene, layers, modes=("vehicle",))]
+    finally:
+        scene.tasks[1] = {**scene.tasks[1], "mode": "pedestrian"}
+
+
 def candidate(fastest_visible, increase):
     return {"pair": {"fastest": {"visible_pct": fastest_visible},
                      "unseen": {"length_increase_pct": increase}}}

@@ -1,5 +1,5 @@
 scene,task,route,w_vis,length_m,length_increase_pct,visible_pct,astar_s,visibility_s
-synthetic_hills_s4_10m,T3,fastest,0.0,2503.0,0.0,83.0,0.141,1.379
-synthetic_hills_s4_10m,T3,unseen,5.0,2942.6,17.6,9.8,0.256,1.379
-antalya_dem_buildings,T2,fastest,0.0,9986.5,0.0,3.1,0.165,0.273
-antalya_dem_buildings,T2,unseen,5.0,9914.9,-0.7,0.0,0.286,0.273
+synthetic_hills_s2_10m,T8,fastest,0.0,2760.4,0.0,60.1,0.239,1.139
+synthetic_hills_s2_10m,T8,unseen,5.0,2876.9,4.2,10.6,0.307,1.139
+antalya_dem_buildings,T6,fastest,0.0,8612.3,0.0,60.3,0.116,0.299
+antalya_dem_buildings,T6,unseen,5.0,11362.1,31.9,0.0,0.23,0.299

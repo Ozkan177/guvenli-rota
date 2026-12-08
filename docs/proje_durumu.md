@@ -1,6 +1,6 @@
 # Güvenli Rota: proje durumu ve devam notu
 
-**Tarih:** 08.12.2026 · **main:** `a9f6219` (PR #34 sonrası) · **CI:** main'de yeşil
+**Tarih:** 08.12.2026 · **main:** `54d8b7b` (PR #36 sonrası) · **CI:** main'de yeşil
 
 Bu dosya projeye yeni bir bilgisayarda ya da yeni bir Claude Code oturumunda kaldığı yerden devam etmek için
 yazıldı. Genel proje rehberi `CLAUDE.md`, görev sırası ve ekip promptları `docs/gorev_sirasi_ve_promptlar.md`.
@@ -19,17 +19,16 @@ ilgili satırı burada da güncelle.
   o noktadan sonra onun görüşü hesaba katılmaz. Bu İş 12 oldu; ek özellik olarak ekleniyor, ana akıştan
   bağımsız ve gerekirse çıkarılabilir (bölüm 6). Notlar `CLAUDE.md`'de, "Toplantı 5 notları".
 - Kalan işler:
-  - **İş 8, ilk deney** (Özkan + Furkan, hedef 6 Aralık): ilk çalıştırma main'de (PR #19). Asıl sonuçlar İş 11a
-    main'e girince `--building-density 0.02 0.1 --n-observers 4 --raycast` ile yeniden üretilecek. Işın izlemeli
-    zemin gerçeği seçeneği (`--raycast`) eklendi. Furkan'ın kısmı H4 yorumu.
-  - **İş 11a** senaryo ayarları (İkbal): PR #35 açık, inceleme bekliyor. `tests/test_integration.py` henüz yok.
-    İş 11b (Antalya gözlemcileri, Feyiz) bitti, PR #31.
+  - **İş 8** (Özkan + Furkan): İş 11'den sonra `--building-density 0.02 0.1 --n-observers 4 --raycast` ile
+    yeniden çalıştırıldı (08.12, bölüm 5). Furkan'ın kısmı H4 yorumu, raporda 8. bölüm.
+  - İş 11 bitti: 11a senaryo ayarları ve entegrasyon testleri (İkbal, PR #35), 11b Antalya gözlemcileri
+    (Feyiz, PR #31). Gözlemci kaldırma demosunun çıktıları yeni sentetik gözlemcilerle yeniden üretilmeli (Feyiz).
   - İş 9 (PR #22), İş 10 ışın izleme (PR #24), İş 12b gözlemci kaldırma demosu (PR #32), İş 13 adlandırma
     (PR #21) ve P5b Antalya görev üreteci (PR #33) bitti.
   - **İş 14** final rapor bölümleri ve sunum (herkes, 18 Aralık). main'de: 2, 4, 5.1, 11, 12 (Özkan, PR #27-#29),
     5.4, 6, 7, 9'un veri kısmı (Feyiz, PR #30, #34). 1 ve 8 deney yeniden çalıştırılınca yazılacak.
-- Testler: `pytest -q` sonucu yerelde 243 geçen (PR #34 sonrası, trimesh, rtree ve güncel Antalya sahneleri
-  kuruluyken). Antalya sahneleri `data/scenes/` altında yoksa ya da eskiyse ilgili testler atlanır ya da
+- Testler: `pytest -q` sonucu yerelde 281 geçen (trimesh, rtree ve güncel Antalya sahneleri kuruluyken); CI'da
+  Antalya sahnesi isteyen 5 test atlanır. Antalya sahneleri `data/scenes/` altında yoksa ya da eskiyse ilgili testler atlanır ya da
   düşer: önce `python scripts/build_real_scene.py`.
 
 ## 2. İş tablosu (CLAUDE.md'deki işler)
@@ -43,10 +42,10 @@ ilgili satırı burada da güncelle.
 | 5 | Gerçek veriden sahne (`scene/converter.py`, `scripts/build_real_scene.py`) | Feyiz | Bitti, PR #12 |
 | 6 | Görünürlük maliyetli A* (`routing/astar.py`, `routing/scene_route.py`) | İkbal | Bitti, PR #10 ve #16 |
 | 7 | Uçtan uca demo (`scripts/demo_unseen_route.py`) | Özkan | Bitti, PR #15 |
-| 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | **İlk çalıştırma main'de (PR #19):** betik, testler, sonuç CSV'leri ve README'deki Experiments bölümü. Işın izlemeli zemin gerçeği `--raycast` ile eklendi (PR #26). Asıl sonuçlar İş 11a'dan sonra `--building-density 0.02 0.1 --n-observers 4 --raycast` ile yeniden üretilecek. Sonuç bölüm 5'te. Furkan'ın kısmı H4 yorumu (PR #26'daki yorumu) |
+| 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | Bitti. İlk çalıştırma PR #19, ışın izlemeli zemin gerçeği PR #26, İş 11'den sonraki asıl çalıştırma (%2 ve %10 bina, 4 gözlemci, `--raycast`) bu PR'da. Sonuç bölüm 5'te ve README'de. Furkan'ın kısmı H4 yorumu (PR #26'daki yorumu) |
 | 9 | CI, README, rapor taslağı, sunum planı | Özkan | Bitti. CI yeşil (PR #22; CI'da Antalya sahnesi isteyen 4 test atlanır); CI trimesh ve rtree'yi de kuruyor (PR #25). README Status ve katkı tablosu, rapor taslağı ve sunum planı PR #26'ya kadar güncel. Taslakta "planned" kalanlar İş 11 ve 12b |
 | 10 | Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) | Furkan | Bitti, PR #24. trimesh ile üçgen ağ; küçük 5 m sahnede ızgara hesabıyla %98,6 uyum; Embree olmadan 10 km rota yaklaşık 104 s. İş 8'e H4 referansı olarak bağlandı (PR #26) |
-| 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | İş 11b bitti, PR #31: Antalya gözlemcileri en hızlı rotaları görecek şekilde taşındı (hücrelerin %19,7'si, en hızlı rotaların %45,5'i görünüyor; eskiden %3,9 ve %0,7), uyarı filtresi kaldırıldı. Bu bilinçli bir senaryo seçimi; raporda öyle yazılmalı. İş 11a İkbal'in PR #35'inde (açık): `min_spacing_m` (varsayılan None = min(1000 m, kenar/3)), `tower_fraction`, "fastest" adı. `tests/test_integration.py` PR #35'te yok; İkbal'in, inceleme Feyiz'in. Prompt P16 |
+| 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | İş 11b bitti, PR #31: Antalya gözlemcileri en hızlı rotaları görecek şekilde taşındı (hücrelerin %19,7'si, en hızlı rotaların %45,5'i görünüyor; eskiden %3,9 ve %0,7), uyarı filtresi kaldırıldı. Bu bilinçli bir senaryo seçimi; raporda öyle yazılmalı. İş 11a bitti, PR #35 (İkbal): `min_spacing_m` (varsayılan None = min(1000 m, kenar/3)), `tower_fraction`, "fastest" adı, `tests/test_integration.py` (16 test). |
 | 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Çekirdek bitti (İş 12a, PR #23). Demo (İş 12b, Feyiz) bitti, PR #32: `scripts/demo_observer_removal.py`, T3'te G3 kaldırılınca uzunluk aynı, görünürlük %9,8'den %3,8'e iniyor; 10 görevin 7'sinde bir gözlemci kaldırılıyor (`reports/checks/demo_observer_removal_tasks.csv`). Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Rapordaki 5.4 PR #34'te. Prompt P15 |
 | 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | Özkan | Bitti: demo betiği, testi, demo çıktıları, README, sunum planı. `scene_route.py` docstring'i ve `test_scene_route.py` İkbal'in, onlara dokunulmadı |
 | 14 | Final rapor bölümleri ve sunum (`docs/final_report/`) | Herkes | Başladı. main'de: 2, 4, 5.1 (PR #27), 11 (PR #28), 12 (PR #29), 6, 7, 9'un veri kısmı (Feyiz, PR #30), 5.4 (Feyiz, PR #34). 11.4'te üç üyenin beyanı ve 12'de Furkan'ın viewshed kaynakları bekleniyor. 1 ve 8 İş 8'in yeniden çalıştırılmasından sonra. Diğer bölümler sahiplerinde (`docs/final_report_outline.md`). Hedef 18 Aralık |
@@ -145,35 +144,34 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
 
 - **Faz 0 ve H1 ön denemesi:** `reports/veri_fizibilite_raporu.md`. Antalya'da site yoğunluğu ile Ookla hızı
   arasındaki ilişki zayıf ama pozitif. Sayılar raporda ve `reports/checks/h1.csv` içinde.
-- **Demo** (`reports/checks/demo_unseen.csv`, şekiller `reports/figures/demo_unseen_*.png`):
+- **Demo** (`reports/checks/demo_unseen.csv`, şekiller `reports/figures/demo_unseen_*.png`; İş 11'den sonra,
+  08.12; yalnız yaya görevleri, çünkü planlayıcı araç modunu kullanmıyor ve Antalya araç görevleri yerel yol
+  rasterine bağlı):
 
   | Sahne | Görev | Rota | Uzunluk (m) | Uzama | Görünür |
   |---|---|---|---|---|---|
-  | synthetic_hills_s4_10m | T3 | en hızlı (fastest) | 2503 | %0 | %83,0 |
-  | synthetic_hills_s4_10m | T3 | görünmeyen (w_vis = 5) | 2943 | %17,6 | %9,8 |
-  | antalya_dem_buildings | T2 | en hızlı (fastest) | 9987 | %0 | %3,1 |
-  | antalya_dem_buildings | T2 | görünmeyen (w_vis = 5) | 9915 | −%0,7 | %0,0 |
+  | synthetic_hills_s2_10m | T8 | en hızlı (fastest) | 2760 | %0 | %60,1 |
+  | synthetic_hills_s2_10m | T8 | görünmeyen (w_vis = 5) | 2877 | %4,2 | %10,6 |
+  | antalya_dem_buildings | T6 | en hızlı (fastest) | 8612 | %0 | %60,3 |
+  | antalya_dem_buildings | T6 | görünmeyen (w_vis = 5) | 11362 | %31,9 | %0,0 |
 
-- **Antalya demosu zayıf, sebebi gözlemcilerin yeri.** Üç gözlemci sahne hücrelerinin sadece %3,2'sini görüyor.
-  - Görünürlük kodunda sorun yok: G1 (10 m kule) düz bir yüzeyde 3 km menzilinin tamamını görüyor, bu sahnenin %28'i.
-  - Gerçek arazide, binalar olmadan bile G1 sahnenin %2,9'unu görüyor. Plato üstü aşağıdaki şehri kapatıyor.
-  - Çözüm: gözlemcileri platonun kenarına taşımak (bölüm 6, Feyiz).
-- **İş 8, ilk deney** (`reports/checks/exp_visibility.csv` ve `exp_visibility_summary.csv`, README'de
-  Experiments bölümü): hills, seed 0-4, 5/10/30 m, `make_scene` varsayılanları (%10 bina, 3 gözlemci,
-  10 görev), w_vis = 5. 300 rotanın hiçbiri atlanmadı. Görünürlük değerleri 5 m referans ızgarasından.
-  - Sonuç zayıf, çünkü rotalar zaten pek görünmüyor: en hızlı rotanın görünür kalınan yol oranı medyan
-    %0,19 (5 m), en yüksek %13. 50 görevin 23-24'ünde iki rota da tamamen görünmez.
-  - H5: en hızlı rotası görünen görevlerde görünmeyen rota 5 m'de 26 görevin 26'sında, 10 m'de 27'nin
-    22'sinde, 30 m'de 26'nın 19'unda daha az görünür. Wilcoxon p: 3e-08 (5 m), 0,00014 (10 m), 0,014 (30 m).
-  - H4: tahmin ile 5 m referans arasında ortalama mutlak fark 10 m'de 0,78, 30 m'de 4,33 yüzde puan;
-    Spearman rho 0,84 ve 0,73.
-  - H4, ışın izlemeli zemin gerçeğine göre (`--raycast`, 5 m ağ, 1 m örnekleme): ortalama mutlak fark 5 m'de
-    0,31, 10 m'de 0,89, 30 m'de 4,38 yüzde puan; Spearman rho 0,82, 0,79, 0,69. 30 m ızgara görünürlüğü
-    abartıyor (ortalama hata +4,09 puan; 100 rotanın 43'ünde fazla, 15'inde az). 5 m ızgara zemin gerçeğine
-    yakın. Işın izleme Embree (`embreex`) ile tohum başına yaklaşık 30 s; Embree olmadan bir tohum bir saatte
-    bitmedi. 20 rotada Embree ile trimesh'in kendi arka ucu birebir aynı sonucu verdi.
-  - Demo ayarlarıyla (%2 bina, 4 gözlemci) yeniden çalıştırmak için:
-    `python scripts/exp_visibility.py --building-density 0.02 --n-observers 4`.
+  Antalya gözlemcileri elle seçilen görevlerin en hızlı rotalarını izleyecek şekilde konduğu için (İş 11b)
+  oradaki yüksek görünürlük kısmen senaryo seçimi. T6 üreteçten gelen bir görev. 5. görüşmede gösterilen eski
+  demo: sentetikte %83'e karşı %9,8 (%17,6 uzun); Antalya'da %3,1, çünkü eski gözlemciler şehri görmüyordu.
+- **İş 8** (`reports/checks/exp_visibility.csv` ve `exp_visibility_summary.csv`, README'de Experiments):
+  hills, seed 0-4, 5/10/30 m, %2 ve %10 bina, 4 gözlemci (en az 1000 m arayla), 10 görev, w_vis = 5,
+  `--raycast` (5 m ağ, 1 m örnekleme). 600 rotanın hiçbiri atlanmadı. Süre 333 s. Görünürlük değerleri 5 m
+  referans ızgarasından.
+  - H5, %2 bina: en hızlı rota medyan %20 görünür (en çok %50); görünmeyen rota 5 m'de %1,5, medyan %4,7 uzun.
+    Görünmeyen rota 50 görevin 49'unda (5 m), 47'sinde (10 m), 46'sında (30 m) daha az görünür; Wilcoxon
+    p 4e-13'ün altında.
+  - H5, %10 bina: rotalar az görünüyor (en hızlı rota medyan %1,3; 13-14 görevde iki rota da tamamen
+    görünmez). Etki tutarlı ama zayıf: 36/28/24 görevde daha az, 30 m'de 10 görevde daha çok görünür;
+    p 3e-11, 1e-05, 0,013.
+  - H4, zemin gerçeğine göre ortalama mutlak hata: %2 binada 1,41 / 2,59 / 7,07, %10 binada 0,45 / 1,12 /
+    5,04 yüzde puan (5/10/30 m); Spearman rho 0,97 → 0,84 ve 0,88 → 0,61. 30 m ızgara görünürlüğü abartıyor
+    (ortalama hata +2,45 ve +3,84 puan), 5 ve 10 m biraz eksik gösteriyor. H4'ü destekliyor.
+  - İlk çalıştırma (%10 bina, 3 gözlemci, PR #19 ve #26) bu sonuçlarla değiştirildi.
 
 ## 6. Kararlar ve bilinen sorunlar
 
@@ -219,14 +217,15 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
 
 **Açık işler (sahipleriyle):**
 - **Feyiz:** İş 11b (PR #31), İş 12b demosu (PR #32), P5b görev üreteci (PR #33), piksel karşılaştırması ve
-  rapordaki 5.4, 6, 7, 9'un veri kısmı (PR #30, #34) bitti. Sırada İkbal'in PR #35'ini ve entegrasyon testlerini
-  incelemek.
-- **İkbal:** İş 11a PR #35'te (açık, inceleme bekliyor). `tests/test_integration.py` eksik. Rapor: 3 (rota),
+  rapordaki 5.4, 6, 7, 9'un veri kısmı (PR #30, #34) bitti. Sırada gözlemci kaldırma demosunun çıktılarını
+  İş 11a'nın yeni gözlemcileriyle yeniden üretmek ve 5.4'teki sayıları güncellemek; `roads.tif` karşılaştırması.
+- **İkbal:** İş 11a bitti (PR #35, entegrasyon testleriyle). Rapor: 3 (rota),
   5.3, 7 (Feyiz'in 7'sine rota kısmı).
 - **Furkan:** İş 8'de ortaklık (H4 yorumu). İş 12a ve İş 10 bitti (PR #23, #24). Rapor: 3 (görünürlük),
   5.2, 5.4 (Feyiz'le), 8 (Özkan'la), 9 (görünürlük modeli); viewshed kaynakları 12'ye.
-- **Özkan:** İş 8'in ve demonun yeniden çalıştırılması (İş 11'den sonra), README; rapor 8 (Furkan'la) ve en
-  son 1; 10'un birleştirilmesi; final raporunun birleştirilmesi.
+- **Özkan:** İş 8 ve demo yeniden çalıştırıldı (08.12). Sırada rapor 8 (Furkan'la) ve en son 1; 10'un
+  birleştirilmesi; 11.2'deki inceleme cümlesinin düzeltilmesi (#30-#34 incelemesiz birleşti); final raporunun
+  birleştirilmesi.
 - **Herkes:** İş 14, kendi final rapor bölümü ve sunum; 11.4 için 1-2 cümlelik yapay zekâ beyanı; 10 için kendi
   kısmının Senior Design II notu; kullandığı kaynakları 12'ye ekleme.
 
