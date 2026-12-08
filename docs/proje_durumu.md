@@ -45,7 +45,7 @@ ilgili satırı burada da güncelle.
 | 8 | İlk deney (`scripts/exp_visibility.py`) | Özkan, Furkan | **İlk çalıştırma main'de (PR #19):** betik, testler, sonuç CSV'leri ve README'deki Experiments bölümü. Işın izlemeli zemin gerçeği `--raycast` ile eklendi (PR #26). Asıl sonuçlar İş 11a'dan sonra `--building-density 0.02 0.1 --n-observers 4 --raycast` ile yeniden üretilecek. Sonuç bölüm 5'te. Furkan'ın kısmı H4 yorumu (PR #26'daki yorumu) |
 | 9 | CI, README, rapor taslağı, sunum planı | Özkan | Bitti. CI yeşil (PR #22; CI'da Antalya sahnesi isteyen 4 test atlanır); CI trimesh ve rtree'yi de kuruyor (PR #25). README Status ve katkı tablosu, rapor taslağı ve sunum planı PR #26'ya kadar güncel. Taslakta "planned" kalanlar İş 11 ve 12b |
 | 10 | Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) | Furkan | Bitti, PR #24. trimesh ile üçgen ağ; küçük 5 m sahnede ızgara hesabıyla %98,6 uyum; Embree olmadan 10 km rota yaklaşık 104 s. İş 8'e H4 referansı olarak bağlandı (PR #26) |
-| 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | GitHub'da dalı yok (08.12). İkbal'in `min_spacing_m` önerisi onaylandı, İş 11a PR'ı bekleniyor. Hedef 4 Aralık, prompt P16. `tests/test_scene_route.py` entegrasyon testlerinin bir kısmını karşılıyor |
+| 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | İş 11a: GitHub'da dalı yok (08.12); İkbal'in `min_spacing_m` önerisi onaylandı, PR bekleniyor. `tests/test_integration.py` İş 11a'da İkbal'in, inceleme Feyiz'in. İş 11b: Feyiz'in `feature/antalya-observers` dalı push edildi, PR'ı Feyiz açacak (yeni gözlemcilerle hücrelerin %19,7'si, en hızlı rotaların %45,5'i görünüyor; eskiden %3,9 ve %0,7). Hedef 4 Aralık, prompt P16. `tests/test_scene_route.py` entegrasyon testlerinin bir kısmını karşılıyor |
 | 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Çekirdek bitti (İş 12a, PR #23); demo (İş 12b, Feyiz) açık. Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Hedef 9 Aralık, prompt P15 |
 | 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | Özkan | Bitti: demo betiği, testi, demo çıktıları, README, sunum planı. `scene_route.py` docstring'i ve `test_scene_route.py` İkbal'in, onlara dokunulmadı |
 | 14 | Final rapor bölümleri ve sunum (`docs/final_report/`) | Herkes | Başladı. main'de: 2, 4, 5.1 (PR #27), 11 (PR #28), 12 (PR #29). 11.4'te üç üyenin beyanı ve 12'de Furkan'ın viewshed kaynakları bekleniyor. 1 ve 8 İş 8'in yeniden çalıştırılmasından sonra. Diğer bölümler sahiplerinde (`docs/final_report_outline.md`). Hedef 18 Aralık |
@@ -173,7 +173,8 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
 - `data/data_manifest.csv`'de her dosya için tek satır var (PR #5) ve bunlar 28.10.2026 indirmeleri.
   Feyiz'in 06.11.2026'da yeniden indirdiği DEM ve WorldCover dosyaları farklı dosya hash'i veriyor.
   Pikseller aynı mı diye `scripts/check_data_pixels.py` yazıldı (referans: `reports/checks/data_pixels.csv`).
-  Feyiz'in karşılaştırma sonucu bilinmiyor.
+  Feyiz'in karşılaştırması (08.12): DEM ve WorldCover pikselleri iki kontrolde de referansla aynı; farklı olan
+  yalnız dosya kodlaması.
 - OpenCelliD `286.csv.gz` bir anlık görüntü: yeniden indirilirse farklı bir dosya gelir ve günlük indirme limiti
   2. **Asla yeniden indirme, kopyala.**
 
@@ -205,10 +206,10 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
 - İş 12 bir ek özellik: varsayılan kapalı, yalnız kendi dosyalarında (`routing/observer_removal.py`, `tests/test_observer_removal.py`, `scripts/demo_observer_removal.py` ve çıktıları, rapordaki 5.4). Ana akıştaki modüller (sahne, görünürlük, A*, `scene_route`, demo, İş 8 deneyi) onu import etmez ve onun için değiştirilmez; `routing/__init__.py` de onu dışa açmaz. Gerekirse bu dosyalar silinip rapordaki 5.4 çıkarılarak geri alınır, başka hiçbir test ya da betik bozulmaz. Önceliği İş 8, 11 ve 13'ün arkasında; final teslimine yetişmezse raporda "ek özellik, sıradaki iş" olarak geçer. (Karar 03.12.2026.)
 
 **Açık işler (sahipleriyle):**
-- **Feyiz:** İş 11'de Antalya gözlemcileri: G1'i platonun güney kenarına, şehri ve görev rotalarını görebileceği
-  bir noktaya taşı; G2 ve G3'ü görevlerin geçtiği yolların yakınına koy. `build_real_scene.py`'deki uyarı
-  filtresini kaldır. Entegrasyon testlerinde İkbal'le ortak. Gözlemci kaldırma demosu (İş 12b; Furkan'ın
-  `plan_with_removal`'ını kullanır). Ayrıca piksel karşılaştırma sonucu ve P5b görev üreteci. Rapor: 5.4
+- **Feyiz:** İş 11b dalda (`feature/antalya-observers`), PR'ı açılacak. Gözlemciler en hızlı rotalara bakacak
+  şekilde seçildi; raporda bunun bilinçli bir senaryo seçimi olduğu yazılmalı. İkbal'in İş 11a PR'ındaki
+  entegrasyon testlerini inceler. Gözlemci kaldırma demosu (İş 12b; Furkan'ın `plan_with_removal`'ını kullanır,
+  İş 11a'yı bekliyor). Piksel karşılaştırması bitti. P5b görev üreteci açık. Rapor: 5.4
   (Furkan'la), 6, 7 (İkbal'le), 9 (veri).
 - **İkbal:** İş 11'de senaryo ayarları (`make_observers`'a `min_spacing_m`, `make_scene`'e `tower_fraction`) ve
   entegrasyon testleri (Feyiz'le ortak). Ayrı bir commitle `scene_route.py` docstring'i ve
