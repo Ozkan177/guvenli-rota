@@ -2,7 +2,8 @@
 
 <!-- Owner: Özkan Damdelen. Sources: README "AI use" section, AI statement in reports/veri_fizibilite_raporu.md,
 docs/gorev_sirasi_ve_promptlar.md and docs/proje_durumu.md section 7 (the prompts), .claude/settings.json,
-PR #26 description. Member paragraphs in 11.3 are filled in from each member's note (prompt P12-H). -->
+PR #26 description. Review counts from GitHub (gh pr list/view: reviews, mergedBy, comments), checked
+08.12.2026 after PR #37. Member paragraphs in 11.3 are filled in from each member's note (prompt P12-H). -->
 
 The course asks every group to state how AI tools were used. This section covers the whole repository and
 this report.
@@ -35,11 +36,18 @@ Every change went through a team member before it reached `main`:
 
 - **Ownership.** Each member worked on their own branch and committed under their own GitHub account. The commit
   history is the record of individual contributions.
-- **Review.** Members' pull requests were reviewed before the team lead merged them. The lead's own pull
-  requests (mostly documents, the demo and the experiment) were merged without a second reviewer; their
-  results are checked by the members whose modules they use (for example, Furkan Şenol's review comment on
-  PR #26).
-- **Tests.** The test suite ran on every pull request (GitHub Actions).
+- **Review.** The plan was that every pull request is reviewed by a second member and merged by the team
+  lead. The GitHub record shows that this was only partly followed:
+  - Of the 16 pull requests by members other than the lead, 5 have a recorded approving review (#2, #3, #23,
+    #24, #35), all by the lead.
+  - Five more were merged by the lead without a recorded review (#9, #10, #11, #13, #16).
+  - Six were merged by their author without review (#12, #30-#34).
+  - The lead's own pull requests (mostly documents, the demo and the experiment) were merged without a second
+    reviewer. Their results were checked afterwards by the members whose modules they use; for example,
+    Furkan Şenol's review comment on PR #26.
+- **Tests.** The test suite ran on every pull request from PR #4 on (GitHub Actions, added 19.11.2026). After
+  the unreviewed merges of #30-#34, the full suite was run again on `main` and the Antalya scenes were rebuilt
+  from the merged code.
 - **Numbers.** Every number in this report was taken from a script output under `reports/`, and the source
   file is noted next to it. The prompts told the tool not to write a number it could not trace to a file and
   to report weak results as weak.
