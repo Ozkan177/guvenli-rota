@@ -44,10 +44,10 @@ ilgili satırı burada da güncelle.
 | 9 | CI, README, rapor taslağı, sunum planı | Özkan | Bitti. CI yeşil (PR #22; CI'da Antalya sahnesi isteyen 4 test atlanır); README Status ve katkı tablosu, rapor taslağı ve sunum planı PR #21'e kadar güncel. Taslakta "planned" kalanlar İş 10, 11 ve 12 |
 | 10 | Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`) | Furkan | Bitti, PR #24. trimesh ile üçgen ağ; küçük 5 m sahnede ızgara hesabıyla %98,6 uyum; Embree olmadan 10 km rota yaklaşık 104 s. İş 8'e H4 referansı olarak bağlanması açık |
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | GitHub'da dalı yok. Hedef 4 Aralık, prompt P16. `tests/test_scene_route.py` entegrasyon testlerinin bir kısmını karşılıyor |
-| 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Çekirdek bitti (İş 12a, PR #23). Demo (İş 12b, Feyiz) `feature/observer-removal-demo` dalında: `scripts/demo_observer_removal.py`, T3'te G3 kaldırılınca uzunluk aynı, görünürlük %9,8'den %3,8'e iniyor; 10 görevin 7'sinde bir gözlemci kaldırılıyor (`reports/checks/demo_observer_removal_tasks.csv`). Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Hedef 9 Aralık, prompt P15 |
+| 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Çekirdek bitti (İş 12a, PR #23). Demo (İş 12b, Feyiz) bitti, PR #32: `scripts/demo_observer_removal.py`, T3'te G3 kaldırılınca uzunluk aynı, görünürlük %9,8'den %3,8'e iniyor; 10 görevin 7'sinde bir gözlemci kaldırılıyor (`reports/checks/demo_observer_removal_tasks.csv`). Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Hedef 9 Aralık, prompt P15 |
 | 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | Özkan | Bitti: demo betiği, testi, demo çıktıları, README, sunum planı. `scene_route.py` docstring'i ve `test_scene_route.py` İkbal'in, onlara dokunulmadı |
 | 14 | Final rapor bölümleri ve sunum (`docs/final_report/`) | Herkes | Başlamadı. Hedef 18 Aralık |
-| P5b | Antalya için tohumlu görev üreteci (20 görev, yaya/araç, gündüz/gece) | Feyiz | GitHub'da dalı yok |
+| P5b | Antalya için tohumlu görev üreteci (20 görev, yaya/araç, gündüz/gece) | Feyiz | `feature/real-scene-tasks` dalında: `converter.generate_tasks` (seed 0). T1-T5 elle seçilmiş hâliyle kaldı, çünkü gözlemciler bunlara göre yerleştirildi; T6-T20 üreteçten. Her yaya/araç x gündüz/gece için 5 görev, araç uçları araç yolunda; 20 görevin hepsi iki sahnede de rota buluyor. Planlayıcı modu henüz kullanmıyor (araç görevleri yaya gibi planlanıyor). Antalya demosu yeniden çalıştırılırsa 20 görev arasından seçer |
 
 ## 3. Birleşen PR'lar
 
@@ -194,8 +194,8 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
 
 **Açık işler (sahipleriyle):**
 - **Feyiz:** İş 11'de Antalya gözlemcilerinin taşınması ve uyarı filtresinin kaldırılması bitti (PR #31);
-  entegrasyon testlerinde İkbal'le ortak. Gözlemci kaldırma demosu (İş 12b) `feature/observer-removal-demo`
-  dalında. Ayrıca piksel karşılaştırma sonucu, P5b görev üreteci ve rapordaki 5.4.
+  entegrasyon testlerinde İkbal'le ortak. Gözlemci kaldırma demosu (İş 12b) bitti (PR #32);
+  rapordaki 5.4 ayrı PR bekliyor. P5b görev üreteci `feature/real-scene-tasks` dalında. Ayrıca piksel karşılaştırma sonucu.
 - **İkbal:** İş 11'de senaryo ayarları (`make_observers`'a `min_spacing_m`, `make_scene`'e `tower_fraction`) ve
   entegrasyon testleri (Feyiz'le ortak).
 - **Furkan:** İş 8'de ortaklık (H4 yorumu). İş 12a ve İş 10 bitti (PR #23, #24).
