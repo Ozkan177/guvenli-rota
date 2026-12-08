@@ -12,7 +12,9 @@ Visible fraction = share of 1 m samples along the route that fall in a cell seen
 Task shown per scene:
 - synthetic: over seeds 0-4, the task whose fastest route is the most visible, among tasks where the unseen
   route is at most 30 % longer than the fastest one;
-- Antalya: of the 5 tasks in tasks.json, the one whose fastest route is the most visible.
+- Antalya: of the tasks in tasks.json, the one whose fastest route is the most visible.
+Only pedestrian tasks are used: the planner does not use the vehicle mode yet (vehicle tasks would be routed
+like pedestrian ones), and the Antalya vehicle endpoints depend on the local OSM road raster.
 All tasks are evaluated with day-time visibility, including tasks marked "night".
 "Fastest" means least slope-weighted cost (w_vis = 0), not least length, so on uneven ground the unseen route
 can come out slightly shorter in metres.
@@ -31,6 +33,7 @@ SEEDS = range(5)
 BUILDING_DENSITY = 0.02
 N_OBSERVERS = 4
 MAX_LENGTH_INCREASE_PCT = 30.0
+MODES = ("pedestrian",)
 ANTALYA = DATA / "scenes" / "antalya_dem_buildings"
 
 
@@ -80,10 +83,12 @@ def pick(candidates, max_increase_pct=None):
     return max(ok, key=lambda c: c["pair"]["fastest"]["visible_pct"])
 
 
-def evaluate(scene, layers):
-    """One candidate per task that can be routed."""
+def evaluate(scene, layers, modes=MODES):
+    """One candidate per task in one of `modes` that can be routed."""
     out = []
     for task in scene.tasks:
+        if task.get("mode", "pedestrian") not in modes:
+            continue
         pair = route_pair(scene, layers, task)
         if pair is not None:
             out.append({"scene": scene, "layers": layers, "task": task, "pair": pair})
