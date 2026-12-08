@@ -1,15 +1,21 @@
 """Build the two Antalya real-data scenes and the building height report.
 
 Usage: PYTHONPATH=src python scripts/build_real_scene.py
-Inputs:  data/raw/osm/turkey-261001.osm.pbf, data/processed/antalya_periurban/{dem,landcover}.tif
+Inputs:  data/raw/osm/turkey-261001.osm.pbf, data/processed/antalya_periurban/{dem,landcover,roads}.tif
 Outputs: data/scenes/antalya_dem/, data/scenes/antalya_dem_buildings/
+         reports/checks/real_scene_antalya_tasks.csv  (the 20 tasks, cells and source)
          reports/checks/real_scene_antalya.csv        (buildings per height source)
          reports/checks/real_scene_antalya_scene.csv  (building cell share, ground estimate)
          reports/figures/real_scene_antalya.png
 
-Task points are hand-picked cells (row, col) on the 30 m grid: start and goal lie near opposite
-edges of the region, so every route crosses the city, and none is a building cell.
-P5b (feature/real-scene-tasks) would replace them with a seeded generator.
+Tasks (20): T1-T5 are hand-picked cells (row, col) on the 30 m grid: start and goal lie near
+opposite edges of the region, so every route crosses the city, and none is a building cell. The
+observers below were placed for these five tasks, so they are kept as they are.
+T6-T20 come from converter.generate_tasks with TASK_SEED (P5b): endpoints outside buildings and
+passable (slope <= 30 deg) in both scene variants, vehicle endpoints on an OSM car road (road codes
+1-5 of scripts/build_grid.py), start and goal in the same connected region and at least
+MIN_TASK_DISTANCE_M apart. TASK_MIX makes 5 tasks for each of pedestrian/vehicle x day/night over
+all 20. The planner does not use the mode yet: vehicle tasks are routed like pedestrian ones.
 
 Observer cells were chosen from the fastest routes (w_vis = 0, scene_route.plan_task) of these tasks
 on antalya_dem_buildings, with observer_viewshed in daylight (Task 11b, 08.12.2026):
@@ -31,8 +37,10 @@ import pandas as pd
 import rasterio
 
 from guvenli_rota.common import DATA, PROCESSED, RAW, REPORTS, load_regions
-from guvenli_rota.scene.converter import (buildings_to_grid, height_source_counts, make_real_scenes,
-                                          read_osm_buildings)
+from guvenli_rota.routing.astar import passable_mask
+from guvenli_rota.scene.converter import (VEHICLE_ROAD_CODES, buildings_to_grid, generate_tasks,
+                                          height_source_counts, make_real_scenes, read_osm_buildings)
+from guvenli_rota.scene.synthetic import slope_deg
 
 REGION = "antalya_periurban"
 PREFIX = "antalya"
@@ -53,6 +61,11 @@ TASKS = [
     ("T4", (318, 21), (15, 320), "day"),      # south-west -> north-east diagonal
     ("T5", (150, 5), (200, 325), "night"),    # west -> east below the plateau, at night
 ]
+# generated tasks T6-T20 (P5b): with T1-T5 this gives 5 tasks per mode x time
+TASK_SEED = 0
+MIN_TASK_DISTANCE_M = 3000.0
+TASK_MIX = ([("pedestrian", "day")] + [("pedestrian", "night")] * 4
+            + [("vehicle", "day")] * 5 + [("vehicle", "night")] * 5)
 
 
 def cell_xy(transform, rc):
@@ -61,12 +74,20 @@ def cell_xy(transform, rc):
     return round(float(x), 2), round(float(y), 2)
 
 
-def check_points(mask):
+def check_points(mask, tasks, roads):
+    """Stop if an observer or task point is in a building, or a vehicle point is off a car road."""
     for oid, rc, *_ in OBSERVERS:
         assert not mask[rc], f"observer {oid} at cell {rc} is inside a building"
-    for tid, start, goal, _ in TASKS:
+    for tid, start, goal, mode, _ in tasks:
         for name, rc in (("start", start), ("goal", goal)):
             assert not mask[rc], f"task {tid} {name} at cell {rc} is inside a building"
+            if mode == "vehicle":
+                assert roads[rc] in VEHICLE_ROAD_CODES, f"vehicle task {tid} {name} at cell {rc} is off road"
+
+
+def scene_tasks(transform, tasks):
+    return [{"id": tid, "start": list(cell_xy(transform, s)), "goal": list(cell_xy(transform, g)),
+             "mode": mode, "time": time} for tid, s, g, mode, time in tasks]
 
 
 def plot(dem_scene, bld_scene, path):
@@ -92,11 +113,12 @@ def plot(dem_scene, bld_scene, path):
         ax.annotate(o["id"], (o["x"], o["y"]), xytext=(5, 5), textcoords="offset points", weight="bold")
     for t in dem_scene.tasks:
         (sx, sy), (gx, gy) = t["start"], t["goal"]
-        ax.annotate("", (gx, gy), (sx, sy), arrowprops=dict(arrowstyle="->", color="blue",
+        color = "magenta" if t["mode"] == "vehicle" else "blue"
+        ax.annotate("", (gx, gy), (sx, sy), arrowprops=dict(arrowstyle="->", color=color,
                                                             ls="--" if t["time"] == "night" else "-"))
-        ax.annotate(t["id"], (sx, sy), xytext=(3, 3), textcoords="offset points", color="blue")
-    ax.set_title("antalya: DEM hillshade, OSM building cells (orange),\n"
-                 "observers (cyan = 10 m tower, green = 1.7 m), tasks (dashed = night)")
+        ax.annotate(t["id"], (sx, sy), xytext=(3, 3), textcoords="offset points", color=color, fontsize=7)
+    ax.set_title("antalya: DEM hillshade, OSM building cells (orange), observers (cyan = 10 m tower,\n"
+                 "green = 1.7 m), tasks (blue = pedestrian, magenta = vehicle, dashed = night)")
     ax = axes[1]
     im = ax.imshow(np.ma.masked_where(~mask, lowered), cmap="viridis", extent=extent)
     fig.colorbar(im, ax=ax, label="DEM - estimated ground (m)")
@@ -137,14 +159,33 @@ def main():
         x, y = cell_xy(transform, rc)
         observers.append({"id": oid, "x": x, "y": y, "eye_height_m": eye, "range_day_m": day,
                           "range_night_m": night, "fov_deg": 360.0, "heading_deg": 0.0})
-    tasks = [{"id": tid, "start": list(cell_xy(transform, s)), "goal": list(cell_xy(transform, g)),
-              "mode": "pedestrian", "time": time} for tid, s, g, time in TASKS]
+    with rasterio.open(PROCESSED / REGION / "roads.tif") as src:
+        assert src.transform == transform and src.shape == dem.shape, "roads grid differs from DEM grid"
+        roads = src.read(1)
+    hand = [(tid, s, g, "pedestrian", time) for tid, s, g, time in TASKS]
 
     dem_scene, bld_scene = make_real_scenes(
-        PREFIX, REGION, dem, transform, buildings, observers, tasks, landcover=landcover,
+        PREFIX, REGION, dem, transform, buildings, observers, scene_tasks(transform, hand), landcover=landcover,
         notes="OSM Geofabrik turkey-261001; building height from OSM height, building:levels x 3 m, else 6 m.")
     mask = dem_scene.obstacle_mask()
-    check_points(mask)
+    res = float(transform.a)
+    allowed = ~mask
+    for scene in (dem_scene, bld_scene):
+        allowed &= passable_mask(slope_deg(scene.terrain, res))
+    generated = generate_tasks(allowed, roads, TASK_MIX, TASK_SEED, MIN_TASK_DISTANCE_M / res,
+                               first_id=len(hand) + 1)
+    tasks = hand + generated
+    check_points(mask, tasks, roads)
+    dem_scene.tasks = scene_tasks(transform, tasks)
+    bld_scene.tasks = scene_tasks(transform, tasks)
+    hand_ids = {t[0] for t in TASKS}
+    task_rows = [{"id": tid, "mode": mode, "time": time, "start_row": s[0], "start_col": s[1],
+                  "goal_row": g[0], "goal_col": g[1],
+                  "distance_m": round(res * float(np.hypot(g[0] - s[0], g[1] - s[1])), 1),
+                  "source": "hand-picked" if tid in hand_ids else f"generate_tasks seed {TASK_SEED}"}
+                 for tid, s, g, mode, time in tasks]
+    pd.DataFrame(task_rows).to_csv(REPORTS / "checks" / "real_scene_antalya_tasks.csv", index=False,
+                                   lineterminator="\n")
     for scene in (dem_scene, bld_scene):
         scene.save(OUT / scene.meta["name"])
         print(f"wrote {OUT / scene.meta['name']}")

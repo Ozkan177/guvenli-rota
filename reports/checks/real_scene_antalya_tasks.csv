@@ -1,0 +1,21 @@
+id,mode,time,start_row,start_col,goal_row,goal_col,distance_m,source
+T1,pedestrian,day,290,10,290,323,9390.0,hand-picked
+T2,pedestrian,day,10,250,323,250,9390.0,hand-picked
+T3,pedestrian,day,60,60,300,200,8335.5,hand-picked
+T4,pedestrian,day,318,21,15,320,12770.6,hand-picked
+T5,pedestrian,night,150,5,200,325,9716.5,hand-picked
+T6,pedestrian,day,280,301,171,64,7825.9,generate_tasks seed 0
+T7,pedestrian,night,161,272,64,21,8072.7,generate_tasks seed 0
+T8,pedestrian,night,96,308,12,232,3398.4,generate_tasks seed 0
+T9,pedestrian,night,23,264,8,98,5000.3,generate_tasks seed 0
+T10,pedestrian,night,55,142,284,5,8005.6,generate_tasks seed 0
+T11,vehicle,day,235,246,308,66,5827.2,generate_tasks seed 0
+T12,vehicle,day,191,97,227,300,6185.0,generate_tasks seed 0
+T13,vehicle,day,325,104,221,146,3364.8,generate_tasks seed 0
+T14,vehicle,day,230,196,149,304,4050.0,generate_tasks seed 0
+T15,vehicle,day,208,16,315,290,8824.5,generate_tasks seed 0
+T16,vehicle,night,116,139,292,77,5598.0,generate_tasks seed 0
+T17,vehicle,night,242,64,1,21,7344.2,generate_tasks seed 0
+T18,vehicle,night,155,111,300,119,4356.6,generate_tasks seed 0
+T19,vehicle,night,206,116,10,256,7226.0,generate_tasks seed 0
+T20,vehicle,night,268,270,213,49,6832.2,generate_tasks seed 0
