@@ -5,7 +5,7 @@ Sources: section 2 (problem and hypotheses), sections 5.1 and 5.4, section 8 (al
 reports/checks/exp_visibility_summary.csv (H5 2 % / 5 m row: median 20.385 -> 1.5 %, length +4.665 %,
 49 of 50, Wilcoxon p 3.55e-15; h4gt_mean_abs_diff_pp 5 m 1.41 / 0.448, 30 m 7.071 / 5.04),
 reports/checks/demo_unseen.csv (Antalya: visibility 0.299 s, routes 0.116 and 0.23 s), reports/checks/h1.csv.
-About 290 words. -->
+About 330 words without the keywords. -->
 
 A field team or vehicle moving from A to B may need a route that observers cannot see. This project builds a
 planner for such routes and measures how far its visibility estimate can be trusted.
