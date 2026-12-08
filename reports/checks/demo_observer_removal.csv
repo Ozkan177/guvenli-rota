@@ -1,0 +1,4 @@
+scene,task,route,w_vis,removal_cost_s,removed_observer,removal_step,length_m,length_increase_pct,visible_pct,visible_all_pct,astar_s,visibility_s
+synthetic_hills_s4_10m,T3,fastest,0.0,,,,2503.0,0.0,83.0,83.0,0.163,1.349
+synthetic_hills_s4_10m,T3,unseen,5.0,,,,2942.6,17.6,9.8,9.8,,1.349
+synthetic_hills_s4_10m,T3,removal,5.0,0.0,G3,137,2941.6,17.5,3.8,26.8,0.558,1.349
