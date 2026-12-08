@@ -104,7 +104,7 @@ The Antalya observers were placed on purpose so that they watch the fastest rout
 T6 itself is one of the generated tasks, not a hand-picked one. Before Task 11 the Antalya observers saw only
 3.2 % of the scene, and the most visible fastest route was in view for 3.1 % of its length.
 
-<!-- before Task 11: reports/checks/demo_unseen.csv as of PR #22 (git show 54d8b7b~:reports/checks/demo_unseen.csv), T2 fastest 3.1 %; 3.2 % of cells from docs/proje_durumu.md section 5 before PR #37 -->
+<!-- before Task 11: reports/checks/demo_unseen.csv before PR #37 (git show 54d8b7b:reports/checks/demo_unseen.csv), T2 fastest 3.1 %; 3.2 % of cells from docs/proje_durumu.md section 5 before PR #37 -->
 
 The planner is fast enough for interactive use on this scene. On the Antalya scene (334 x 334 cells, about
 10 km x 10 km):
