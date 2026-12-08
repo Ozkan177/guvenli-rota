@@ -141,3 +141,141 @@ def test_scene_save_load_round_trip(scenes, tmp_path):
     assert loaded.obstacles == scene.obstacles
     assert loaded.observers == scene.observers
     assert loaded.tasks == scene.tasks
+
+
+
+# --- Scenario settings (task 11a): minimum distance between observers and tower observers ---
+# New tests only; the tests above are unchanged and still use the default spacing.
+
+import itertools
+import math
+
+from guvenli_rota.scene.synthetic import (
+    PERSON_EYE_HEIGHT_M, TOWER_EYE_HEIGHT_M, default_min_spacing_m,
+)
+
+
+def min_distance(observers):
+    return min(math.hypot(a["x"] - b["x"], a["y"] - b["y"]) for a, b in itertools.combinations(observers, 2))
+
+
+def observers_of(kind, seed, size=SIZE, n=3, **kwargs):
+    terrain = make_terrain(kind, seed, size)
+    return make_observers(terrain, make_obstacles(terrain, seed, 0.10), seed, n, **kwargs)
+
+
+# min_spacing_m = None (default): min(1000 m, scene side / 3)
+
+def test_none_is_1000_m_in_a_3_km_scene_and_a_third_of_the_side_in_smaller_scenes():
+    assert default_min_spacing_m(3000) == 1000
+    assert default_min_spacing_m(6000) == 1000
+    assert default_min_spacing_m(600) == pytest.approx(200)
+
+
+@pytest.mark.parametrize("kind", ["flat", "hills"])
+def test_none_keeps_observers_200_m_apart_in_a_600_m_scene(kind):
+    for seed in range(4):
+        assert min_distance(observers_of(kind, seed, n=3)) >= 200
+
+
+def test_none_keeps_observers_1000_m_apart_in_a_3_km_scene():
+    scene = make_scene("hills", 0, 30, n_observers=4, n_tasks=1)  # full 3 km scene
+    assert min_distance(scene.observers) >= 1000
+
+
+# min_spacing_m = a number: used exactly as given
+
+@pytest.mark.parametrize("spacing", [250, 350])
+def test_given_spacing_above_the_default_is_kept(spacing):
+    for seed in range(3):  # 250 and 350 m are both above the 200 m default of a 600 m scene
+        assert min_distance(observers_of("hills", seed, n=3, min_spacing_m=spacing)) >= spacing
+
+
+def test_given_spacing_below_the_default_is_not_raised_to_it():
+    # with 100 m, two observers of this seed end up 120 m apart: closer than the 200 m default
+    assert 100 <= min_distance(observers_of("flat", 4, n=3, min_spacing_m=100)) < 200
+
+
+def test_given_spacing_equal_to_the_default_gives_the_same_observers_as_none():
+    assert observers_of("hills", 2, n=3, min_spacing_m=200) == observers_of("hills", 2, n=3)
+
+
+# min_spacing_m = 0: no spacing rule
+
+def test_zero_turns_the_rule_off():
+    for seed in (0, 2):  # observers of these seeds come closer than 200 m when the rule is off
+        assert min_distance(observers_of("hills", seed, n=3, min_spacing_m=0)) < 200
+        assert min_distance(observers_of("hills", seed, n=3)) >= 200
+    assert len(observers_of("hills", 1, n=6, min_spacing_m=0)) == 6
+
+
+# a spacing that does not fit: ValueError naming the observer
+
+def test_error_names_the_observer_that_does_not_fit():
+    # observers stay 30 m inside the 600 m scene, so no two can be 800 m apart: G2 is the first that fails
+    with pytest.raises(ValueError, match=r"observer G2: no free point at least 800 m from G1 after"):
+        observers_of("flat", 0, n=3, min_spacing_m=800)
+    # with 500 m two observers fit, the third does not
+    with pytest.raises(ValueError, match=r"observer G3: no free point at least 500 m from G1-G2 after"):
+        observers_of("flat", 0, n=3, min_spacing_m=500)
+    with pytest.raises(ValueError, match=r"observer G2"):
+        make_scene("flat", 0, 30, size_m=SIZE, n_observers=2, n_tasks=1, min_spacing_m=800)
+
+
+def test_spacing_only_moves_observers():
+    a = make_scene("hills", 2, 30, size_m=SIZE, n_tasks=4, min_spacing_m=0)
+    b = make_scene("hills", 2, 30, size_m=SIZE, n_tasks=4, min_spacing_m=300)
+    np.testing.assert_array_equal(a.terrain, b.terrain)
+    assert a.obstacles == b.obstacles
+    assert a.tasks == b.tasks
+    assert a.observers != b.observers
+    assert min_distance(b.observers) >= 300
+
+
+# tower_fraction
+
+@pytest.mark.parametrize("fraction, n_towers", [(0.0, 0), (0.5, 2), (0.25, 1), (1.0, 4)])
+def test_tower_fraction_sets_that_share_of_observers_to_10_m(fraction, n_towers):
+    scene = make_scene("hills", 0, 30, size_m=SIZE, n_observers=4, n_tasks=1, tower_fraction=fraction)
+    heights = sorted(o["eye_height_m"] for o in scene.observers)
+    assert heights == [PERSON_EYE_HEIGHT_M] * (4 - n_towers) + [TOWER_EYE_HEIGHT_M] * n_towers
+    assert TOWER_EYE_HEIGHT_M == 10.0 and PERSON_EYE_HEIGHT_M == 1.7
+
+
+def test_towers_come_from_the_seed_and_do_not_move_observers():
+    ground = observers_of("flat", 5, n=4, tower_fraction=0.0)
+    towers = observers_of("flat", 5, n=4, tower_fraction=0.5)
+    assert towers == observers_of("flat", 5, n=4, tower_fraction=0.5)
+    strip = [{k: v for k, v in o.items() if k != "eye_height_m"} for o in towers]
+    assert strip == [{k: v for k, v in o.items() if k != "eye_height_m"} for o in ground]
+    picked = [o["id"] for o in towers if o["eye_height_m"] == TOWER_EYE_HEIGHT_M]
+    others = {tuple(o["id"] for o in observers_of("flat", s, n=4, tower_fraction=0.5)
+                    if o["eye_height_m"] == TOWER_EYE_HEIGHT_M) for s in range(6)}
+    assert len(picked) == 2 and len(others) > 1  # which observers are towers depends on the seed
+
+
+# both settings together
+
+def test_same_seed_gives_same_observers_with_settings():
+    kwargs = dict(n=4, min_spacing_m=150, tower_fraction=0.5)
+    assert observers_of("hills", 3, **kwargs) == observers_of("hills", 3, **kwargs)
+    assert observers_of("hills", 3, **kwargs) != observers_of("hills", 4, **kwargs)
+
+
+def test_same_settings_give_the_same_scene_at_every_resolution():
+    scenes = [make_scene("hills", 1, res, size_m=SIZE, n_observers=4, n_tasks=2, min_spacing_m=150,
+                         tower_fraction=0.5) for res in (5, 10, 30)]
+    for scene in scenes[1:]:
+        assert scene.observers == scenes[0].observers
+        assert scene.obstacles == scenes[0].obstacles
+        assert scene.tasks == scenes[0].tasks
+
+
+@pytest.mark.parametrize("kwargs, match", [
+    ({"min_spacing_m": -1}, "min_spacing_m"),
+    ({"tower_fraction": 1.5}, "tower_fraction"),
+    ({"tower_fraction": -0.1}, "tower_fraction"),
+])
+def test_invalid_settings(kwargs, match):
+    with pytest.raises(ValueError, match=match):
+        observers_of("flat", 0, **kwargs)
