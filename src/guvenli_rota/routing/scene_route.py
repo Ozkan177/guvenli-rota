@@ -40,7 +40,7 @@ def plan_route(scene, start_xy, goal_xy, w_vis=0.0, time="day", visibility=None,
                max_slope_deg=DEFAULT_MAX_SLOPE_DEG):
     """A* route between two world points (x, y) of the scene. Returns an AStarResult (path in cells).
 
-    w_vis = 0 gives the shortest slope-weighted route that avoids obstacles; a larger w_vis trades length
+    w_vis = 0 gives the fastest slope-weighted route that avoids obstacles; a larger w_vis trades length
     for staying out of sight. `visibility` is an optional precomputed scene_visibility(scene, time); when it
     is not given it is computed here, also for w_vis = 0, so the result's visibility_cost and visible_cells
     always describe how visible the route is.

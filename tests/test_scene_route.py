@@ -38,20 +38,20 @@ def test_scene_visibility_on_the_wall_scene():
     assert (vis[11:] == 0).all()      # the wall hides everything south of it
 
 
-def test_shortest_route_is_seen_and_hidden_route_goes_behind_the_wall():
+def test_fastest_route_is_seen_and_hidden_route_goes_behind_the_wall():
     scene = wall_scene()
     vis = scene_visibility(scene)
-    shortest = plan_task(scene, scene.tasks[0], w_vis=0, visibility=vis)
-    assert shortest.path == [(5, c) for c in range(30)]  # straight along row 5, all in sight
-    assert shortest.visible_cells == 30
-    assert shortest.visibility_cost == pytest.approx(290)
+    fastest = plan_task(scene, scene.tasks[0], w_vis=0, visibility=vis)
+    assert fastest.path == [(5, c) for c in range(30)]  # straight along row 5, all in sight
+    assert fastest.visible_cells == 30
+    assert fastest.visibility_cost == pytest.approx(290)
 
     hidden = plan_task(scene, scene.tasks[0], w_vis=1, visibility=vis)
     assert hidden.path[0] == (5, 0) and hidden.path[-1] == (5, 29)
     assert max(r for r, _ in hidden.path) >= 11            # goes round to the far side of the wall
     assert not any(scene.obstacle_mask()[p] for p in hidden.path)
-    assert hidden.visible_cells < shortest.visible_cells
-    assert hidden.visibility_cost < shortest.visibility_cost
+    assert hidden.visible_cells < fastest.visible_cells
+    assert hidden.visibility_cost < fastest.visibility_cost
 
 
 def test_visibility_is_computed_when_not_given():
