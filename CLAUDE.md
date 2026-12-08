@@ -22,7 +22,7 @@ Ayrıntılı proje metni `docs/` klasöründe. Kararsız kaldığında oraya bak
 
 ## Şu anki aşama: final teslimine hazırlık (5. görüşme 24.11.2026'da yapıldı)
 
-Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 7.12.2026 itibarıyla aşağıdaki 1-7, 9, 10 ve 13. işler, İş 8'in ilk çalıştırması ve İş 12'nin çekirdeği main'de (PR #1-#24, 231 test); açık işler 8 (yeniden çalıştırma), 11, 12b (demo) ve 14. Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
+Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 8.12.2026 itibarıyla aşağıdaki 1-7, 9, 10 ve 13. işler, İş 8'in ışın izlemeli ilk çalıştırması, İş 12'nin çekirdeği ve final raporun 2, 4, 5.1, 11 ve 12. bölümleri main'de (PR #1-#29, CI'da 231 test); açık işler 8 (yeniden çalıştırma), 11, 12b (demo) ve 14'ün kalanı. Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
 
 Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 
@@ -41,7 +41,7 @@ Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri | `scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py` | Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt | 4 Aralık |
 | 12 | Gözlemci kaldırma seçeneği (danışmanın önerisi; ek özellik, ana akıştan bağımsız, gerekirse çıkarılır) | `routing/observer_removal.py` | Furkan Şenol, Feyiz Ali Bozkurt | 9 Aralık; çekirdek tamamlandı (PR #23), demo Feyiz'de |
 | 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | `scripts/demo_unseen_route.py`, `README.md` | Özkan Damdelen | 6 Aralık, tamamlandı |
-| 14 | Final rapor bölümleri ve sunum | `docs/final_report/` | Herkes | 18 Aralık |
+| 14 | Final rapor bölümleri ve sunum | `docs/final_report/` | Herkes | 18 Aralık; 2, 4, 5.1, 11, 12 main'de (PR #27-#29) |
 
 Işın izlemeyle zemin gerçeği (`visibility/ground_truth.py`, trimesh) main'de (PR #24). İş 8 deneyi `--raycast` ile her rotayı ona göre de ölçüyor (5 m ağ, 1 m örnekleme). Bunun için Embree (`embreex`, `requirements.txt`) gerekli: onunla tüm deney yaklaşık 2,5 dakika, onsuz saatler sürüyor. NAMOA*, NSGA-II, dil modeli ve arayüz Senior Design II'ye kalıyor.
 
