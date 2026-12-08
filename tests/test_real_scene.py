@@ -7,10 +7,11 @@ import pytest
 from rasterio.transform import from_origin
 from shapely.geometry import box
 
-from guvenli_rota.common import DATA, REPORTS
+from guvenli_rota.common import DATA, PROCESSED, REPORTS
 from guvenli_rota.scene import Scene
-from guvenli_rota.scene.converter import (building_height, buildings_to_grid, ground_under_buildings,
-                                          height_source_counts, make_real_scenes, parse_height, parse_levels)
+from guvenli_rota.scene.converter import (VEHICLE_ROAD_CODES, building_height, buildings_to_grid,
+                                          generate_tasks, ground_under_buildings, height_source_counts,
+                                          make_real_scenes, parse_height, parse_levels)
 
 SCENES = DATA / "scenes"
 
@@ -108,6 +109,51 @@ def test_make_real_scenes_two_variants(tmp_path):
 
 # ---- the built Antalya scenes (need data/, skipped in CI) ----
 
+def _task_grid():
+    """30 x 40 grid: a building block, a wall that cuts off the east, a car road and a footway."""
+    allowed = np.ones((30, 40), dtype=bool)
+    allowed[10:15, 5:10] = False         # building block
+    allowed[:, 30] = False               # wall: columns 31-39 are a separate region
+    roads = np.zeros((30, 40), dtype=np.uint8)
+    roads[20, :] = 5                     # residential road along row 20
+    roads[:, 2] = 7                      # footway along column 2
+    return allowed, roads
+
+
+MIX = [("pedestrian", "day"), ("pedestrian", "night"), ("vehicle", "day"), ("vehicle", "night")] * 3
+
+
+def test_generate_tasks_same_seed_same_tasks():
+    allowed, roads = _task_grid()
+    a = generate_tasks(allowed, roads, MIX, seed=3, min_distance_cells=10)
+    assert a == generate_tasks(allowed, roads, MIX, seed=3, min_distance_cells=10)
+    assert a != generate_tasks(allowed, roads, MIX, seed=4, min_distance_cells=10)
+    assert [t[0] for t in a] == [f"T{i}" for i in range(1, len(MIX) + 1)]
+    assert [(t[3], t[4]) for t in a] == MIX
+    assert generate_tasks(allowed, roads, MIX[:2], seed=3, min_distance_cells=10, first_id=6)[0][0] == "T6"
+
+
+def test_generate_tasks_rules():
+    allowed, roads = _task_grid()
+    for tid, start, goal, mode, _ in generate_tasks(allowed, roads, MIX, seed=0, min_distance_cells=10):
+        for rc in (start, goal):
+            assert allowed[rc], (tid, rc)                       # outside buildings and walls
+            if mode == "vehicle":
+                assert roads[rc] in VEHICLE_ROAD_CODES, (tid, rc)  # on a car road, not the footway
+        assert np.hypot(start[0] - goal[0], start[1] - goal[1]) >= 10
+        assert (start[1] < 30) == (goal[1] < 30), tid          # same side of the wall
+
+
+def test_generate_tasks_impossible_raises():
+    allowed, roads = _task_grid()
+    with pytest.raises(ValueError, match="apart"):
+        generate_tasks(allowed, roads, [("vehicle", "day")], seed=0, min_distance_cells=100, max_tries=20)
+    with pytest.raises(ValueError, match="no candidate"):
+        generate_tasks(allowed, np.zeros_like(roads), [("vehicle", "day")], seed=0, min_distance_cells=1)
+    with pytest.raises(ValueError, match="mode"):
+        generate_tasks(allowed, roads, [("drone", "day")], seed=0, min_distance_cells=1)
+
+
 def _load(name):
     path = SCENES / name
     if not (path / "scene.json").exists():
@@ -126,7 +172,7 @@ def test_antalya_scenes_load(antalya):
     dem_scene, bld_scene = antalya
     for s in antalya:
         assert s.meta["region"] == "antalya_periurban" and s.shape == (334, 334)
-        assert s.landcover is not None and len(s.observers) == 3 and len(s.tasks) == 5
+        assert s.landcover is not None and len(s.observers) == 3 and len(s.tasks) == 20
     assert dem_scene.meta["terrain_is_surface"] and not bld_scene.meta["terrain_is_surface"]
 
 
@@ -154,3 +200,23 @@ def test_antalya_points_outside_buildings(antalya):
     for t in dem_scene.tasks:
         for end in ("start", "goal"):
             assert not mask[dem_scene.world_to_cell(*t[end])], (t["id"], end)
+
+
+def test_antalya_task_mix_and_vehicle_points_on_roads(antalya):
+    dem_scene, bld_scene = antalya
+    assert dem_scene.tasks == bld_scene.tasks
+    counts = {}
+    for t in dem_scene.tasks:
+        counts[(t["mode"], t["time"])] = counts.get((t["mode"], t["time"]), 0) + 1
+    assert counts == {(m, d): 5 for m in ("pedestrian", "vehicle") for d in ("day", "night")}
+    roads_tif = PROCESSED / "antalya_periurban" / "roads.tif"
+    if not roads_tif.exists():
+        pytest.skip(f"{roads_tif} not built, run scripts/build_grid.py")
+    import rasterio
+
+    with rasterio.open(roads_tif) as src:
+        roads = src.read(1)
+    for t in dem_scene.tasks:
+        if t["mode"] == "vehicle":
+            for end in ("start", "goal"):
+                assert roads[dem_scene.world_to_cell(*t[end])] in VEHICLE_ROAD_CODES, (t["id"], end)
