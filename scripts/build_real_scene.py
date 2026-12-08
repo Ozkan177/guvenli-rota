@@ -15,8 +15,6 @@ DEM, the OSM building mask and the road raster (scripts/build_grid.py). Rules us
 - task start and goal lie near opposite edges of the region, so every route crosses the city.
 P5b (feature/real-scene-tasks) replaces the hand-picked tasks with a seeded generator.
 """
-import warnings
-
 import numpy as np
 import pandas as pd
 import rasterio
@@ -29,10 +27,6 @@ REGION = "antalya_periurban"
 PREFIX = "antalya"
 PBF = RAW / "osm" / "turkey-261001.osm.pbf"
 OUT = DATA / "scenes"
-
-# Footprints are already clipped to the grid in buildings_to_grid; Scene's area check still flags
-# ~1e-13 m2 of float noise on thousands of them, so that one warning is silenced here.
-warnings.filterwarnings("ignore", message=".*footprint extends outside the scene.*")
 
 # id, (row, col), eye height, day range, night range, note
 OBSERVERS = [
