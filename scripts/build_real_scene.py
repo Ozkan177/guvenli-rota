@@ -7,16 +7,25 @@ Outputs: data/scenes/antalya_dem/, data/scenes/antalya_dem_buildings/
          reports/checks/real_scene_antalya_scene.csv  (building cell share, ground estimate)
          reports/figures/real_scene_antalya.png
 
-Observer and task points are hand-picked cells (row, col) on the 30 m grid, chosen by looking at the
-DEM, the OSM building mask and the road raster (scripts/build_grid.py). Rules used when picking:
-- every point is a non-building cell (checked below, the script stops otherwise);
-- the tower stands on the southern tip of the travertine plateau (about 240 m), where it overlooks
-  the city below; the two ground observers stand on streets inside the built-up area;
-- task start and goal lie near opposite edges of the region, so every route crosses the city.
-P5b (feature/real-scene-tasks) replaces the hand-picked tasks with a seeded generator.
-"""
-import warnings
+Task points are hand-picked cells (row, col) on the 30 m grid: start and goal lie near opposite
+edges of the region, so every route crosses the city, and none is a building cell.
+P5b (feature/real-scene-tasks) would replace them with a seeded generator.
 
+Observer cells were chosen from the fastest routes (w_vis = 0, scene_route.plan_task) of these tasks
+on antalya_dem_buildings, with observer_viewshed in daylight (Task 11b, 08.12.2026):
+- G1 candidates (10 m tower, 3000 m day range): non-building cells on the southern rim of the
+  travertine plateau, i.e. DEM >= 150 m with a cell at least 40 m lower within 10 cells to the
+  south/east (rows 100-214, cols 90-229, every 3rd cell; 496 candidates).
+- G2/G3 candidates (1.7 m, 1500 m day range): non-building OSM road cells below 150 m that lie
+  within 3 cells of a fastest route (306 candidates).
+- Each candidate was ranked by the share of the fastest routes (1 m samples) it sees; the best
+  combinations of the top candidates were then compared as a trio, and the trio that sees the most
+  of the routes was kept: 19.7 % of the cells and 45.5 % of the fastest routes together, with at
+  least 21 % of every task's route visible. The previous trio (G1 on the plateau tip at (185, 170),
+  G2/G3 in the city centre) saw 3.9 % of the cells and 0.7 % of the routes, because the plateau
+  hides the city from the old tower position and streets inside dense blocks see little.
+- Every point is a non-building cell (checked below, the script stops otherwise).
+"""
 import numpy as np
 import pandas as pd
 import rasterio
@@ -30,15 +39,11 @@ PREFIX = "antalya"
 PBF = RAW / "osm" / "turkey-261001.osm.pbf"
 OUT = DATA / "scenes"
 
-# Footprints are already clipped to the grid in buildings_to_grid; Scene's area check still flags
-# ~1e-13 m2 of float noise on thousands of them, so that one warning is silenced here.
-warnings.filterwarnings("ignore", message=".*footprint extends outside the scene.*")
-
 # id, (row, col), eye height, day range, night range, note
 OBSERVERS = [
-    ("G1", (185, 170), 10.0, 3000.0, 600.0, "10 m tower on the plateau tip above the city, 243 m DEM"),
-    ("G2", (255, 175), 1.7, 1500.0, 300.0, "on a street in the central built-up area"),
-    ("G3", (232, 280), 1.7, 1500.0, 300.0, "on a street in the eastern built-up area"),
+    ("G1", (202, 183), 10.0, 3000.0, 600.0, "10 m tower on the southern plateau rim above the city, 201 m DEM"),
+    ("G2", (215, 106), 1.7, 1500.0, 300.0, "on a road at the western foot of the plateau, near T3 and T5"),
+    ("G3", (69, 262), 1.7, 1500.0, 300.0, "on a road in the north-east, near T2 and T4"),
 ]
 # id, start (row, col), goal (row, col), time
 TASKS = [
