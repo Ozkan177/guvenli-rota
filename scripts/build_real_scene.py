@@ -1,9 +1,9 @@
 """Build the two Antalya real-data scenes and the building height report.
 
-Usage: PYTHONPATH=src python scripts/build_real_scene.py
+Usage: PYTHONPATH=src python scripts/build_real_scene.py [--regenerate-tasks]
 Inputs:  data/raw/osm/turkey-261001.osm.pbf, data/processed/antalya_periurban/{dem,landcover,roads}.tif
 Outputs: data/scenes/antalya_dem/, data/scenes/antalya_dem_buildings/
-         reports/checks/real_scene_antalya_tasks.csv  (the 20 tasks, cells and source)
+         reports/checks/real_scene_antalya_tasks.csv  (the 20 tasks; read if present, see below)
          reports/checks/real_scene_antalya.csv        (buildings per height source)
          reports/checks/real_scene_antalya_scene.csv  (building cell share, ground estimate)
          reports/figures/real_scene_antalya.png
@@ -16,6 +16,12 @@ passable (slope <= 30 deg) in both scene variants, vehicle endpoints on an OSM c
 1-5 of scripts/build_grid.py), start and goal in the same connected region and at least
 MIN_TASK_DISTANCE_M apart. TASK_MIX makes 5 tasks for each of pedestrian/vehicle x day/night over
 all 20. The planner does not use the mode yet: vehicle tasks are routed like pedestrian ones.
+The task cells are kept in the committed table reports/checks/real_scene_antalya_tasks.csv. If it
+exists, the tasks are read from it and the generator is not run, so every machine builds the same
+tasks.json. This matters because the generator draws from the local roads.tif, which can differ by a
+few cells between machines (built with other library versions), and one changed candidate cell moves
+every later draw. --regenerate-tasks runs the generator and rewrites the table. When the tasks are
+read from the table, a vehicle point that is off a car road in the local roads.tif is only reported.
 
 Observer cells were chosen from the fastest routes (w_vis = 0, scene_route.plan_task) of these tasks
 on antalya_dem_buildings, with observer_viewshed in daylight (Task 11b, 08.12.2026):
@@ -39,13 +45,15 @@ import rasterio
 from guvenli_rota.common import DATA, PROCESSED, RAW, REPORTS, load_regions
 from guvenli_rota.routing.astar import passable_mask
 from guvenli_rota.scene.converter import (VEHICLE_ROAD_CODES, buildings_to_grid, generate_tasks,
-                                          height_source_counts, make_real_scenes, read_osm_buildings)
+                                          height_source_counts, make_real_scenes, read_osm_buildings,
+                                          read_task_table, write_task_table)
 from guvenli_rota.scene.synthetic import slope_deg
 
 REGION = "antalya_periurban"
 PREFIX = "antalya"
 PBF = RAW / "osm" / "turkey-261001.osm.pbf"
 OUT = DATA / "scenes"
+TASKS_CSV = REPORTS / "checks" / "real_scene_antalya_tasks.csv"
 
 # id, (row, col), eye height, day range, night range, note
 OBSERVERS = [
@@ -74,15 +82,21 @@ def cell_xy(transform, rc):
     return round(float(x), 2), round(float(y), 2)
 
 
-def check_points(mask, tasks, roads):
-    """Stop if an observer or task point is in a building, or a vehicle point is off a car road."""
+def check_points(mask, allowed, tasks, roads, strict_roads=True):
+    """Stop if an observer is in a building, or a task point is in a building or impassable.
+
+    A vehicle point off a car road in the local roads.tif stops the build with ``strict_roads`` (freshly
+    generated tasks) and is only reported otherwise (tasks read from the committed table)."""
     for oid, rc, *_ in OBSERVERS:
         assert not mask[rc], f"observer {oid} at cell {rc} is inside a building"
     for tid, start, goal, mode, _ in tasks:
         for name, rc in (("start", start), ("goal", goal)):
             assert not mask[rc], f"task {tid} {name} at cell {rc} is inside a building"
-            if mode == "vehicle":
-                assert roads[rc] in VEHICLE_ROAD_CODES, f"vehicle task {tid} {name} at cell {rc} is off road"
+            assert allowed[rc], f"task {tid} {name} at cell {rc} is impassable"
+            if mode == "vehicle" and roads[rc] not in VEHICLE_ROAD_CODES:
+                msg = f"vehicle task {tid} {name} at cell {rc} is off a car road in the local roads.tif"
+                assert not strict_roads, msg
+                print(f"note: {msg} (road code {int(roads[rc])}); kept from {TASKS_CSV.name}")
 
 
 def scene_tasks(transform, tasks):
@@ -132,7 +146,35 @@ def plot(dem_scene, bld_scene, path):
     plt.close(fig)
 
 
+def load_tasks(allowed, roads, res, regenerate=False):
+    """The 20 tasks: from TASKS_CSV if it exists (unless ``regenerate``), else hand-picked + generated.
+
+    Returns ``(tasks, from_table)``."""
+    hand = [(tid, s, g, "pedestrian", time) for tid, s, g, time in TASKS]
+    if TASKS_CSV.exists() and not regenerate:
+        tasks = read_task_table(TASKS_CSV, shape=allowed.shape)
+        if tasks[:len(hand)] != hand:
+            raise SystemExit(f"{TASKS_CSV}: T1-T{len(hand)} differ from TASKS in this script; "
+                             "fix one of them or run with --regenerate-tasks")
+        print(f"tasks: {len(tasks)} read from {TASKS_CSV}")
+        return tasks, True
+    generated = generate_tasks(allowed, roads, TASK_MIX, TASK_SEED, MIN_TASK_DISTANCE_M / res,
+                               first_id=len(hand) + 1)
+    tasks = hand + generated
+    sources = {t[0]: "hand-picked" for t in hand} | {t[0]: f"generate_tasks seed {TASK_SEED}" for t in generated}
+    TASKS_CSV.parent.mkdir(parents=True, exist_ok=True)
+    write_task_table(TASKS_CSV, tasks, res, sources)
+    print(f"tasks: {len(hand)} hand-picked + {len(generated)} generated (seed {TASK_SEED}), wrote {TASKS_CSV}")
+    return tasks, False
+
+
 def main():
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--regenerate-tasks", action="store_true",
+                    help=f"run the task generator and rewrite {TASKS_CSV.name} instead of reading it")
+    args = ap.parse_args()
     if not PBF.exists():
         raise FileNotFoundError(f"Missing Geofabrik extract: {PBF}. Run scripts/download_osm.py first.")
     region = load_regions()[REGION]
@@ -172,20 +214,10 @@ def main():
     allowed = ~mask
     for scene in (dem_scene, bld_scene):
         allowed &= passable_mask(slope_deg(scene.terrain, res))
-    generated = generate_tasks(allowed, roads, TASK_MIX, TASK_SEED, MIN_TASK_DISTANCE_M / res,
-                               first_id=len(hand) + 1)
-    tasks = hand + generated
-    check_points(mask, tasks, roads)
+    tasks, from_table = load_tasks(allowed, roads, res, regenerate=args.regenerate_tasks)
+    check_points(mask, allowed, tasks, roads, strict_roads=not from_table)
     dem_scene.tasks = scene_tasks(transform, tasks)
     bld_scene.tasks = scene_tasks(transform, tasks)
-    hand_ids = {t[0] for t in TASKS}
-    task_rows = [{"id": tid, "mode": mode, "time": time, "start_row": s[0], "start_col": s[1],
-                  "goal_row": g[0], "goal_col": g[1],
-                  "distance_m": round(res * float(np.hypot(g[0] - s[0], g[1] - s[1])), 1),
-                  "source": "hand-picked" if tid in hand_ids else f"generate_tasks seed {TASK_SEED}"}
-                 for tid, s, g, mode, time in tasks]
-    pd.DataFrame(task_rows).to_csv(REPORTS / "checks" / "real_scene_antalya_tasks.csv", index=False,
-                                   lineterminator="\n")
     for scene in (dem_scene, bld_scene):
         scene.save(OUT / scene.meta["name"])
         print(f"wrote {OUT / scene.meta['name']}")
