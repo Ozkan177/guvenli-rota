@@ -40,11 +40,20 @@ both times with an empty git diff -->
 resolution and density (section 6.3); every part of a scene draws from its own random generator seeded with the
 scene seed, and no global random state is used. A test checks that the same seed gives the same scene and that
 different seeds give different scenes. The real-data scenes are also not committed. `scripts/build_real_scene.py`
-rebuilds them from the dated OSM extract and the common grid. The observer and task cells are fixed in the
-script, and the report tables (`reports/checks/real_scene_antalya*.csv`) and the overview figure are regenerated
-with the scenes.
+rebuilds them from the dated OSM extract and the common grid. The observer cells are fixed in the script, and
+the report tables (`reports/checks/real_scene_antalya.csv`, `real_scene_antalya_scene.csv`) and the overview
+figure are regenerated with the scenes. The task cells are read from a committed table
+(`reports/checks/real_scene_antalya_tasks.csv`). The table was first written by the seeded task generator, but
+the generator draws vehicle endpoints from the local road raster, and the road rasters on two of our machines
+differed by 73 of about 46,600 car-road cells (built on different dates, probably with different library
+versions). One changed candidate cell moves every later draw, so the two machines built the same pedestrian
+tasks but different vehicle tasks. Reading the table makes every machine build the same `tasks.json`; a test
+checks that the built scenes match it, and the generator only runs again when asked
+(`--regenerate-tasks`).
 <!-- src/guvenli_rota/scene/synthetic.py (module docstring, _rng); tests/test_synthetic.py;
-scripts/build_real_scene.py -->
+scripts/build_real_scene.py (module docstring, load_tasks); tests/test_real_scene.py
+(test_antalya_tasks_match_the_committed_table); road cell counts 46,688 and 46,615 from docs/proje_durumu.md
+section 6 -->
 
 **What is not fixed.** Two things can still differ between runs. First, the OpenCelliD and Ookla services may
 change or remove data over time; Ookla removed some regions from its open data in April 2026 without saying
