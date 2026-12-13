@@ -22,7 +22,8 @@ ilgili satırı burada da güncelle.
   - **İş 8** (Özkan + Furkan): İş 11'den sonra `--building-density 0.02 0.1 --n-observers 4 --raycast` ile
     yeniden çalıştırıldı (08.12, bölüm 5). Furkan'ın kısmı H4 yorumu, raporda 8. bölüm.
   - İş 11 bitti: 11a senaryo ayarları ve entegrasyon testleri (İkbal, PR #35), 11b Antalya gözlemcileri
-    (Feyiz, PR #31). Gözlemci kaldırma demosunun çıktıları yeni sentetik gözlemcilerle yeniden üretilmeli (Feyiz).
+    (Feyiz, PR #31). Gözlemci kaldırma demosunun çıktıları yeni sentetik gözlemcilerle yeniden üretildi, 5.4 güncellendi
+    (Feyiz, `feature/observer-removal-rerun`).
   - İş 9 (PR #22), İş 10 ışın izleme (PR #24), İş 12b gözlemci kaldırma demosu (PR #32), İş 13 adlandırma
     (PR #21) ve P5b Antalya görev üreteci (PR #33) bitti.
   - **İş 14** final rapor bölümleri ve sunum (herkes, 18 Aralık). main'de: 2, 4, 5.1, 11, 12 (Özkan, PR #27-#29),
@@ -227,8 +228,9 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
 
 **Açık işler (sahipleriyle):**
 - **Feyiz:** İş 11b (PR #31), İş 12b demosu (PR #32), P5b görev üreteci (PR #33), piksel karşılaştırması ve
-  rapordaki 5.4, 6, 7, 9'un veri kısmı (PR #30, #34) bitti. Sırada: görevlerin CSV'den okunması (yukarıdaki
-  karar) ve gözlemci kaldırma demosunun çıktılarını İş 11a'nın yeni gözlemcileriyle yeniden üretip 5.4'ü güncellemek.
+  rapordaki 5.4, 6, 7, 9'un veri kısmı (PR #30, #34) bitti. Gözlemci kaldırma demosu İş 11a'nın yeni
+  gözlemcileriyle yeniden üretildi ve 5.4 güncellendi (`feature/observer-removal-rerun`). Görevlerin CSV'den okunması
+  `feature/antalya-tasks-csv` dalında; rapordaki 6 ve 7 de orada güncellendi.
 - **İkbal:** İş 11a bitti (PR #35, entegrasyon testleriyle). Rapor: 3 (rota),
   5.3, 7 (Feyiz'in 7'sine rota kısmı).
 - **Furkan:** İş 8'de ortaklık (H4 yorumu). İş 12a ve İş 10 bitti (PR #23, #24). Rapor: 3 (görünürlük),

@@ -20,7 +20,7 @@ Rules:
 | 6 | Routing | 1:00 | Muhammed İkbal Ceyhan | A* with slope and visibility cost. Fastest route (`w_vis = 0`) vs unseen route. |
 | 7 | Demo | 1:30 | Özkan Damdelen | See "Demo" below. |
 | 8 | First experiment | 1:30 | Furkan Şenol | 600 routes, two building settings. H5 and H4 tables (report section 8.5-8.6); see "Numbers to quote" below. |
-| 9 | Observer removal, limitations and Senior Design II | 1:30 | Feyiz Ali Bozkurt | Extra feature in 20 s: observer removal (advisor's suggestion), figure `reports/figures/demo_observer_removal.png` after it is regenerated. Data and grid limitations (no ground truth for real scenes, 30 m overstates visibility, vehicle mode not used yet). Plan: NAMOA*, NSGA-II, connectivity cost, Turkish justification with a verifier, map interface. |
+| 9 | Observer removal, limitations and Senior Design II | 1:30 | Feyiz Ali Bozkurt | Extra feature in 20 s: observer removal (advisor's suggestion), figure `reports/figures/demo_observer_removal.png` (T3: removing G2 lowers the visible share from 4.3 % to 1.5 % for a 0.5 % longer route). Data and grid limitations (no ground truth for real scenes, 30 m overstates visibility, vehicle mode not used yet). Plan: NAMOA*, NSGA-II, connectivity cost, Turkish justification with a verifier, map interface. |
 |   | **Total** | **11:30** | | |
 
 Time per member: Özkan 3:30, Feyiz 3:00, İkbal 2:00, Furkan 3:00. (08.12.2026: the demo went from 2:00 to 1:30 and part 9 from 1:00 to 1:30, to fit the observer removal feature without changing the total.)
