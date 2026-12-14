@@ -18,3 +18,7 @@ __pycache__/
 # project documents (kept local)
 docs/*.docx
 *.egg-info/
+
+# Assembled report (scripts/build_report.py); the final copy is handed in, not committed
+reports/final_report.md
+reports/final_report.docx
