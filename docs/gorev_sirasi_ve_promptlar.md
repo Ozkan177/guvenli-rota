@@ -2,6 +2,7 @@ GÜVENLİ ROTA: GÖREV SIRASI VE CLAUDE CODE PROMPTLARI
 (5. görüşme ve dönem sonu teslimleri için, 19.11.2026)
 
 NOT (30.11.2026): 5. görüşme 24.11.2026'da yapıldı. Aşama 0-4'ün çoğu bitti; güncel durum docs/proje_durumu.md'de. Yeni işler P15 ve P16.
+NOT (14.12.2026): Final teslimi için yeni promptlar dosyanın sonunda: P17-İ, P18-F, P19-Fe, P20-H, P21-H.
 
 ======================================================================
 A. GÖREV SIRASI
@@ -279,3 +280,114 @@ Feyiz (scripts/build_real_scene.py):
 - Sahneleri yeniden üret, real_scene_antalya.png şeklini güncelle.
 Birlikte (tests/test_integration.py): küçük bir sentetik sahne üret, scene_visibility ile görünürlüğü hesapla, plan_task ile en hızlı ve görünmeyen rotayı bul. İki rota da başlangıcı hedefe bağlıyor, bina hücresine girmiyor, görünmeyen rotanın görünür hücre sayısı en hızlınınkinden fazla değil, sahne kaydet-yükle sonrası aynı rota çıkıyor. CI'da 30 saniyeden kısa sürsün.
 Küçük commitler at, pytest geçsin, push etmeden önce bana sor. PR açıklamasında Claude satırı olmasın.
+
+======================================================================
+FİNAL TESLİMİ İÇİN YENİ PROMPTLAR (14.12.2026)
+======================================================================
+İş dağılımı ve sıra: ekip klasöründeki 00_genel_durum.txt ve docs/proje_durumu.md. P14-H aynen geçerli;
+her üyenin kısımları docs/presentation_plan.md'de (İkbal 4 ve 6, Furkan 5 ve 8, Feyiz 3 ve 9, Özkan 1, 2 ve 7).
+
+----------------------------------------------------------------------
+P17-İ  İKBAL: RAPOR 3.1, 5.3 VE 7.1-7.2
+----------------------------------------------------------------------
+CLAUDE.md, docs/proje_durumu.md ve docs/final_report_outline.md'yi oku. Yazım biçimi için docs/final_report/05_0_architecture.md, 05_1_scene_format.md ve 08_experiments.md'ye bak: kısa cümleler, abartı yok, her sayının ve iddianın altında hangi dosyadan geldiğini söyleyen bir <!-- kaynak --> yorumu. Rapor İngilizce. git checkout main, git pull, sonra feature/report-routing dalını aç.
+
+1) docs/final_report/05_3_routing.md dosyasını yaz. İlk satır tam olarak "## 5.3 Routing" olsun. src/guvenli_rota/routing/astar.py, routing/scene_route.py, tests/test_astar.py, tests/test_astar_visibility.py ve tests/test_scene_route.py'yi oku ve yalnız koddan anlat:
+   - 8 komşulu ızgara, çaprazda köşe kesme yasağı, en büyük eğim (DEFAULT_MAX_SLOPE_DEG = 30), geçilmez hücreler.
+   - Maliyet modeli: multiplier = 1 + slope/SLOPE_SCALE_DEG + w_vis * visibility, kenar maliyeti = mesafe * (m_a + m_b) / 2. SLOPE_SCALE_DEG = 10'un anlamını bir cümleyle söyle (10° eğim maliyeti iki katına çıkarır).
+   - Sezgisel fonksiyon: Öklid mesafesi x en küçük çarpan; neden kabul edilebilir (admissible) olduğu, astar.py docstring'indeki gerekçeyle.
+   - w_vis = 0 en hızlı rota (fastest, "shortest" deme), w_vis = 5 görünmeyen rota. 5'in nereden geldiğini kodda ya da docs/proje_durumu.md'de ara; gerekçe yazılı değilse "chosen by hand" de, gerekçe uydurma.
+   - AStarResult alanları (path, cost, visibility_cost, visible_cells, expanded) ve neyi ölçtükleri.
+   - scene_route: eğim zemin araziden hesaplanıyor, binalar geçilmez, görünürlük katmanı bir kez hesaplanıp tüm görevlerde kullanılıyor; sentetik ve gerçek sahne aynı fonksiyondan geçiyor (RQ3).
+   - Bir tablo: parametre | değer | koddaki yeri.
+   - Sınırlılıklar: araç modu planlayıcıda henüz kullanılmıyor (Antalya'daki araç görevleri yaya gibi planlanıyor); tek ağırlıklı toplam, Pareto kümesi Senior Design II'de (bölüm 10).
+   - 5.0'da genel mimari var; tekrar etme, gerekirse "section 5.0" diye atıf yap.
+
+2) docs/final_report/03_1_routing.md dosyasını yaz. İlk satırlar: "# 3. Related work", bir iki cümlelik giriş (bu bölüm rota planlama ve görünürlük üzerine iki kısımdan oluşuyor), sonra "## 3.1 Route planning and comparable route planners".
+   - A* (Hart et al., 1968), NAMOA* (Mandow & Pérez de la Cruz, 2005), NSGA-II (Deb et al., 2002), Taşar & Karakaya (2025): künyeleri docs/final_report/12_references.md'de zaten var, oradan al.
+   - Benzer sistemler (dersin istediği "review of comparable systems"):
+     a) yol ağı rota planlayıcıları: OSRM, GraphHopper, Valhalla;
+     b) GIS'te en düşük maliyetli yol araçları: GRASS GIS r.cost ve r.walk, ArcGIS Pro Cost Distance / Optimal Path;
+     c) görünmeden hareket üzerine çalışmalar (covert / stealth / visibility-aware path planning).
+     Her biri için: ne yapıyor, bizim problem için neyi eksik (örneğin gözlemci modeli yok, görünürlük rotanın maliyetine girmiyor, zemin gerçeğiyle sınanmıyor), biz ondan ne aldık ya da neden kullanmadık. Yalnız resmi belgede gördüğün özellikleri ve eksikleri yaz; her aracın belge bağlantısını kaynak yorumuna koy.
+     c) için 2-4 aday yayın bul, künyelerini DOI/Crossref ile doğrula ve önce bana göster; hangilerinin girdiğine birlikte karar verelim. Doğrulayamadığın yayını kullanma.
+   - Sonda küçük bir karşılaştırma tablosu: sistem | ne üzerinde arar | maliyet | gözlemci görünürlüğü | birden çok ölçüt / Pareto | açık kaynak. Son satır "This project".
+
+3) Yalnız PR #42 main'e girdiyse (git log origin/main --oneline | grep -i task ile ya da GitHub'dan bak), değilse bu adımı atla ve PR açıklamasına yaz:
+   - git mv docs/final_report/07_reproducibility.md docs/final_report/07_3_reproducibility.md. İlk satırı "## 7.3 Reproducibility" yap; içeriğe dokunma (Feyiz'in yazısı).
+   - docs/final_report/07_1_implementation.md: "# 7. Implementation", sonra "## 7.1 Package layout and scripts" (paket klasörleri ve her modülün bir cümlelik görevi; betiklerin grupları: Phase 0 indirme ve kontrol, ızgara ve sahne üretimi, demo ve deney, rapor birleştirme) ve "## 7.2 Testing" (test dosyaları ve neyi sınadıkları, tests/test_integration.py, CI'da hangi paketlerin kurulduğu (.github/workflows/tests.yml), pandas ve matplotlib'in fonksiyon içinde import edilme kuralı ve nedeni, Antalya sahnesi yoksa atlanan testler, güncel "pytest -q" sayısı ve tarihi).
+
+4) 12_references.md'ye dokunma. Kullandığın her yayını, dosyanın sonuna şu biçimde bir yorum olarak tam APA künyesiyle yaz: <!-- REFERENCES for section 12: ... -->. Taşımayı ben yapacağım; böylece aynı dosyada çakışma olmaz.
+
+5) python scripts/build_report.py çalıştır. "sections without a file yet" listesinde 3 ve 5.3 kalmamalı, senin başlıkların doğru düzeyde görünmeli (# 3., ## 3.1, ## 5.3). pytest -q geçsin.
+
+Küçük commitler at, mesajlar İngilizce ve kısa. Push etmeden önce bana sor. PR açıklamasında Claude, "Generated with" ya da Co-Authored-By satırı olmasın. PR'a reviewer olarak Furkan'ı ekle; kendi PR'ını birleştirme, Özkan birleştirecek.
+
+----------------------------------------------------------------------
+P18-F  FURKAN: RAPOR 5.2, 8.6, 9.2 VE 3.2
+----------------------------------------------------------------------
+CLAUDE.md, docs/proje_durumu.md ve docs/final_report_outline.md'yi oku. Yazım biçimi için docs/final_report/05_0_architecture.md, 05_1_scene_format.md ve 08_experiments.md'ye bak: kısa cümleler, abartı yok, her sayının ve iddianın altında hangi dosyadan geldiğini söyleyen bir <!-- kaynak --> yorumu. Rapor İngilizce. git checkout main, git pull, sonra feature/report-visibility dalını aç.
+
+1) docs/final_report/05_2_visibility.md dosyasını yaz. İlk satır tam olarak "## 5.2 Visibility" olsun. src/guvenli_rota/connectivity/line_of_sight.py, visibility/observer.py, visibility/ground_truth.py, routing/scene_route.py (scene_visibility) ve testlerini oku, yalnız koddan anlat:
+   - Görüş hattı: yüzey rasteri üzerinde profil, örnekleme yöntemi (bilinear), yer eğriliği ve kırılma düzeltmesi varsa değeri, göz ve hedef yüksekliği (DEFAULT_TARGET_HEIGHT_M = 1.7).
+   - Gözlemci modeli: gündüz ve gece menzili, görüş açısı ve yönü, göz yüksekliği, kule gözlemcisi (10 m).
+   - Görünürlük maliyet katmanı: gözlemcilerden nasıl toplandığı (sayı mı, ağırlıklı toplam mı, weights parametresi), bina hücrelerinin nasıl ele alındığı.
+   - Hız: docstring'lerde ölçülmüş süreler varsa, ölçüldükleri koşulla birlikte.
+   - "### Ray-traced ground truth" alt başlığı: arazi mesh'i, her bina tam prizma, Embree (embreex) ve yedek arka uç, rota boyunca 1 m örnekleme, bir örnek noktası en az bir gözlemciden açık ışın varsa görünür. Neden ızgaradan bağımsız bir referans sayıldığı ve sınırı (arazisi 5 m ızgara). Embree'li ve Embree'siz süre: scripts/exp_visibility.py ve ground_truth.py docstring'lerindeki ölçümler.
+   - 5.0'da genel mimari var; tekrar etme, gerekirse "section 5.0" diye atıf yap.
+
+2) docs/final_report/08_experiments.md, 8.6'daki "<!-- TBD (Furkan Şenol): ... -->" yorumu: 5 ve 10 m ızgaranın zemin gerçeğine göre görünürlüğü neden biraz az gösterdiğini bir paragrafta açıkla. Yorumdaki adaylar: hedef hücre merkezinde mi yoksa tam örnek noktasında mı, ızgara katmanında bina hücrelerinin 0 yapılması, prizma ile rasterleştirilmiş bina tabanı farkı. Önce koddan hangisinin gerçekten geçerli olduğunu bul ve yalnız onları yaz.
+   - Kanıtın kod okumasıysa öyle yaz ("the grid layer sets ... to 0, which can only lower ..."), sayı uydurma.
+   - Ölçerek göstermek istersen küçük bir betik yaz, çıktısını reports/checks/ altına koy, betiği de commit et ve sayının altına kaynak yorumu ekle.
+   - Aynı bölümdeki "The cause has not been analysed yet." cümlesini yeni paragrafa atıf yapacak biçimde değiştir ve TBD yorumunu sil. 08_experiments.md'nin başka yerine dokunma (Özkan'ın bölümü).
+
+3) Bölüm 9:
+   - git mv docs/final_report/09_data_limitations.md docs/final_report/09_1_data.md. İlk satırı şu iki başlıkla değiştir: "# 9. Discussion and limitations", boş satır, "## 9.1 Data". İçeriğe dokunma (Feyiz'in yazısı).
+   - docs/final_report/09_2_visibility_model.md: ilk satır "## 9.2 Visibility model and grid effects". Konular: sentetik sahnede zemin gerçeği var, gerçek sahnede yok, bu yüzden gerçek veride görünürlük açık veriyle doğrulanamıyor; 30 m'de küçük binaların kaybolması ve görünürlüğün abartılması (8.6'daki sayılar, kaynak yorumuyla); ışın izlemenin arazisinin 5 m ızgara olması; ağaç yok, görünürlük ikili (algılama olasılığı yok), gece yalnız menzil kısalıyor. Sayıları 08_experiments.md ve reports/checks/exp_visibility_summary.csv'den al.
+
+4) docs/final_report/03_2_visibility.md: ilk satır "## 3.2 Visibility, viewshed and comparable GIS tools". (3. bölümün "# 3. Related work" başlığı İkbal'in 03_1 dosyasında; sen yazma.)
+   - DEM üzerinde viewshed hesaplama yöntemleri (R3, R2, XDraw; tarama/sweep tabanlı yöntemler), DEM çözünürlüğünün ve DEM hatasının viewshed'e etkisi (H4'ün arka planı), olasılıksal viewshed.
+   - Benzer araçlar: GRASS GIS r.viewshed, QGIS Visibility Analysis eklentisi, ArcGIS Pro Viewshed / Viewshed 2 / Geodesic Viewshed. Her biri ne yapıyor, bizim için neyi eksik, neden kendi uygulamamızı yazdık. Gerekçe 5.0'daki "Technology choices" tablosuyla çelişmesin, ona atıf yap. Yalnız resmi belgede gördüğün özellikleri yaz, belge bağlantısını kaynak yorumuna koy.
+   - Sonda küçük bir karşılaştırma tablosu: araç ya da yöntem | girdi | gözlemci ayarları (menzil, açı, yükseklik) | çıktı | rota planlamaya bağlı mı | açık kaynak. Son satır "This project".
+   - Her yayının künyesini DOI/Crossref ile doğrula; doğrulayamadığını kullanma. Aday listeni yazmadan önce bana göster.
+
+5) 12_references.md'ye dokunma. Kullandığın her yayını, kendi dosyanın sonuna şu biçimde bir yorum olarak tam APA künyesiyle yaz: <!-- REFERENCES for section 12: ... -->. Taşımayı ve 12'deki senin TBD'ni kapatmayı ben yapacağım; böylece aynı dosyada çakışma olmaz.
+
+6) python scripts/build_report.py çalıştır. "sections without a file yet" listesinde 5.2 kalmamalı (3, İkbal'in dosyası da girince kalkar), 08_experiments.md'deki TBD satırı listeden çıkmalı, başlıklar doğru düzeyde görünmeli. pytest -q geçsin.
+
+Küçük commitler at, mesajlar İngilizce ve kısa. Push etmeden önce bana sor. PR açıklamasında Claude, "Generated with" ya da Co-Authored-By satırı olmasın. PR'a reviewer olarak İkbal'i ekle; kendi PR'ını birleştirme, Özkan birleştirecek.
+
+----------------------------------------------------------------------
+P19-Fe  FEYİZ: TEMİZ KLON KONTROLÜ VE SAYI KONTROLÜ
+----------------------------------------------------------------------
+CLAUDE.md, docs/proje_durumu.md ve README.md'yi oku. Bu iş dosya değiştirmez ve commit gerektirmez; sonuçları bana göster.
+
+1) Temiz klon kontrolü:
+   - OneDrive dışında yeni bir klasöre (örneğin C:\temp\gr-clone) repoyu git clone ile klonla. Mevcut çalışma klasörüme ve onun .venv'ine dokunma.
+   - README'nin "Setup" adımlarını yazıldığı gibi izle: yeni bir sanal ortam, pip install -r requirements.txt, pip install -e . . .env.example'ı .env'e kopyala ama içine token koyma.
+   - Sonra sırayla çalıştır ve her birinin süresini ölç:
+       pytest -q
+       python scripts/make_synthetic_scenes.py
+       python scripts/exp_visibility.py --seeds 0 --resolutions 30      (ışın izlemesiz, kısa)
+       python scripts/build_report.py
+       python scripts/demo_unseen_route.py                               (Antalya sahnesi olmadan ne diyor?)
+   - Hiçbir veriyi indirme (özellikle OpenCelliD: günde 2 indirme sınırı var), data/ klasörünü kopyalama. Veri gerektiren adımlar çalışmazsa bu beklenen bir durum; verdiği mesajı not et.
+   - Sonuç tablosu: README'deki komut | sonuç (çalıştı / hata / veri gerekiyor) | süre | not. Hata varsa tam hata metnini ve nasıl tekrarlandığını yaz. README'de eksik ya da yanlış bir adım görürsen (örneğin Windows'ta farklı çalışan bir komut) ayrıca listele.
+   - Düzeltme yapma. README düzeltmelerini Özkan kendi PR'ında yapacak. İş bitince klon klasörünü silebilirsin.
+
+2) Sayı kontrolü: git pull'dan sonra docs/final_report/ altındaki kendi bölümlerinde (06_data.md, 07_reproducibility.md ya da yeniden adlandırıldıysa 07_3_reproducibility.md, 09_data_limitations.md ya da 09_1_data.md, 05_4_observer_removal.md) geçen her sayıyı, kaynak yorumunda adı geçen reports/checks/ dosyasıyla karşılaştır. Tutmayanları listele: dosya | satır | rapordaki değer | CSV'deki değer | hangisi doğru. Dosyaya yazma, bana göster. Tutmayan varsa düzeltmeyi kendi dalında küçük bir PR ile yapabiliriz; önce bana sor.
+
+----------------------------------------------------------------------
+P20-H  HERKES: SAVUNMA HAZIRLIĞI
+----------------------------------------------------------------------
+CLAUDE.md'yi oku. Ders kuralı: sunumda her öğrenci kendi commit ettiği her satırı açıklayabilmeli. Yapay zekâ kullanımını beyan ettik, bu yüzden "onu Claude yazdı" cevabı kabul edilmez.
+1) git log --author="<GitHub kullanıcı adım>" --name-only --oneline ile commit ettiğim dosyaları listele.
+2) Her kod dosyası için en fazla yarım sayfa: ne işe yarıyor, ana fonksiyonlar, girdi ve çıktı, neden bu yöntem seçildi, alternatifi ne olurdu, testi neyi sınıyor.
+3) Sonra bana sözlü sınav gibi, tek tek, 10 soru sor. En az biri bir kod satırını gösterip "bu satır ne yapıyor" olsun, biri "bunu değiştirsek ne olur", biri testlerle ilgili. Her sorudan sonra cevabımı bekle, değerlendir ve eksiğimi söyle.
+4) Jürinin projeye genel sorabileceği 5 soru ve kısa cevaplar: neden sentetik sahne, neden 30 m yetmiyor, H4 ve H5 ne çıktı, gerçek veride doğruluğu nasıl biliyoruz, yapay zekâyı nasıl kullandık.
+Dosyaya yazma, commit etme.
+
+----------------------------------------------------------------------
+P21-H  HERKES: 11.4 YAPAY ZEKÂ BEYANI (sonuç Özkan'a gönderilir, 11.4'e o ekler)
+----------------------------------------------------------------------
+CLAUDE.md'yi ve docs/final_report/11_ai_use.md'deki 11.4'ü oku. git log --author="<GitHub kullanıcı adım>" --oneline ile benim commitlerime bak. Özkan'ın beyanıyla aynı biçimde, benim için 1-2 cümlelik İngilizce bir taslak yaz: Claude Code'u ne için kullandım, neye kendim karar verdim, neyi kendim kontrol ettim. Yalnız commitlerde görünen işleri yaz, abartma. Ayrıca bu dönem Claude'un yanlış bir şey önerdiği ve benim yakaladığım bir örnek varsa (11.3 için), onu da bir cümleyle yaz. Dosyaya yazma, bana göster.

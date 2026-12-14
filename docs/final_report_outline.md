@@ -2,7 +2,13 @@
 
 Working outline for the end-of-semester report. Owners follow the task table in `CLAUDE.md`. Each owner writes
 their section as `docs/final_report/<section>.md` (prompt P12-H in `docs/gorev_sirasi_ve_promptlar.md`), and Özkan
-merges them into `docs/final_report.md` (P13-Ö).
+merges them (P13-Ö). `python scripts/build_report.py` joins the files in number order into
+`reports/final_report.md` and, with `--docx`, into a Word file if pandoc is installed. It also lists the planned
+sections that have no file yet and every line that still says TBD.
+
+File names: `NN_name.md` for a whole section, `NN_M_name.md` for subsection N.M (sorted by number). The first
+heading of a file is its section number (`# 8. Experiments and results` or `## 5.2 Visibility`). The script
+removes the `<!-- source -->` comments and sets the heading levels, so keep a source comment under every number.
 
 Rules for every section:
 - Use only what is in the repository code and under `reports/`. Do not invent numbers; write **TBD** until a
@@ -41,8 +47,16 @@ Rules for every section:
   (background for H4).
 - Explainable planning, kept short because it moves to Senior Design II: Krarup et al. (2021), Kambhampati et
   al. (2024), Chakraborti et al. (2020).
+- **Comparable systems and tools** (the syllabus asks for a review of comparable systems): GIS viewshed tools
+  (GRASS GIS `r.viewshed`, the QGIS Visibility Analysis plugin, ArcGIS Pro Viewshed / Visibility), road route
+  planners (OSRM, GraphHopper, Valhalla) and terrain route planners. For each one: what it does, what it
+  does not do for our problem (no visibility cost in the route, no observer model, no ground truth, not
+  testable inside our CI), and what we take from it.
+- Files: `03_1_routing.md` (İkbal: starts with `# 3. Related work`, then `## 3.1 Route planning and comparable
+  route planners`) and `03_2_visibility.md` (Furkan: `## 3.2 Visibility, viewshed and comparable GIS tools`).
 
-**Sources:** reference list of the CSE 491 proposal; new viewshed references collected by Furkan.
+**Sources:** reference list of the CSE 491 proposal; new viewshed references collected by Furkan; tool
+documentation (cite the manual page or paper of each tool in section 12).
 
 ## 4. Requirements
 **Owner:** Özkan Damdelen
@@ -56,6 +70,14 @@ Rules for every section:
 **Sources:** CSE 491 proposal section 5, `CLAUDE.md` (meeting 3 and 4 notes), `docs/scene_format.md`.
 
 ## 5. System design
+### 5.0 Architecture, data model and technology choices
+**Owner:** Özkan Damdelen. **Status:** draft in `05_0_architecture.md`.
+- Pipeline (scene, visibility, routing, evaluation, output) and the module that does each step.
+- Data model: scene, derived grids, route (`AStarResult`), result tables.
+- Technology choices with the reason and the alternative considered; interface approach now and in Senior Design II.
+
+**Sources:** `src/guvenli_rota/` docstrings, `scripts/`, `tests/`, `pyproject.toml`, `.github/workflows/tests.yml`.
+
 ### 5.1 Scene format
 **Owner:** Özkan Damdelen
 - Folder layout and fields (`scene.json`, `terrain.tif`, `obstacles.geojson`, `observers.json`, `tasks.json`, optional `landcover.tif`).
@@ -65,7 +87,7 @@ Rules for every section:
 **Sources:** `docs/scene_format.md`, `src/guvenli_rota/scene/core.py`, `tests/test_scene.py`.
 
 ### 5.2 Visibility
-**Owner:** Furkan Şenol
+**Owner:** Furkan Şenol. **File:** `05_2_visibility.md`, starting with `## 5.2 Visibility`.
 - Line of sight over the surface raster.
 - Observer model: range by day and by night, field of view, heading, eye height.
 - Visibility cost layer used by the router.
@@ -74,7 +96,7 @@ Rules for every section:
 `tests/test_line_of_sight.py`, `tests/test_observer_visibility.py`, `reports/figures/los_antalya.png`.
 
 ### 5.3 Routing
-**Owner:** Muhammed İkbal Ceyhan
+**Owner:** Muhammed İkbal Ceyhan. **File:** `05_3_routing.md`, starting with `## 5.3 Routing`.
 - Weighted A* on an 8-connected grid. Cost model: slope multiplier and impassable cells. Admissible heuristic.
 - Visibility term with weight `w_vis`: `w_vis = 0` gives the fastest route, `w_vis > 0` the unseen route.
 - How synthetic and real scenes go through the same code path.
@@ -115,9 +137,12 @@ Rules for every section:
 **Owner:** Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt
 - Package layout (`scene/`, `routing/`, `visibility/`, `evaluation/`), scripts and configuration.
 - Testing: unit tests per module, integration test from scene to visibility to route, and CI on every pull
-  request. Give the number of tests from `pytest -q` at the time of writing (213 on 03.12.2026; 4 of them
-  need the Antalya scenes and are skipped in CI).
+  request. Give the number of tests from `pytest -q` at the time of writing (281 on 08.12.2026; the tests
+  that need the Antalya scenes are skipped in CI).
 - Reproducibility: download manifest with SHA256, pixel-level data check, synthetic scenes regenerated from seeds.
+- Files: after PR #42 is merged, İkbal renames `07_reproducibility.md` to `07_3_reproducibility.md` (`git mv`,
+  heading `## 7.3 Reproducibility`) and writes `07_1_implementation.md` with `# 7. Implementation`,
+  `## 7.1 Package layout and scripts` and `## 7.2 Testing`.
 
 **Sources:** `src/guvenli_rota/`, `tests/`, `.github/workflows/tests.yml`, `data/data_manifest.csv`,
 `scripts/check_data_pixels.py`, `tests/test_integration.py` *(planned, Task 11)*.
@@ -148,12 +173,15 @@ Rules for every section:
 - Grid effects: a 30 m cell hides small obstacles, and the size of that error is measured by H4.
   Ray-traced ground truth (Task 10) is the H4 reference; it needs Embree, and its terrain is the 5 m grid.
 - Data limitations carried over from Phase 0, and the vehicle and night-time assumptions.
+- Files: Furkan renames `09_data_limitations.md` to `09_1_data.md` (`git mv`; first lines `# 9. Discussion and
+  limitations` and `## 9.1 Data`) and writes `09_2_visibility_model.md` (`## 9.2 Visibility model and grid effects`).
 
 **Sources:** sections 6 and 8, `reports/veri_fizibilite_raporu.md` (section 6), `src/guvenli_rota/visibility/ground_truth.py`,
 `tests/test_ground_truth.py` (agreement with the grid viewshed on a small 5 m scene, and run time per route).
 
 ## 10. Plan for Senior Design II
-**Owner:** all members, merged by Özkan Damdelen
+**Owner:** all members, merged by Özkan Damdelen. **Status:** draft in `10_senior_design_2.md` from the
+proposal's work plan; members send their notes (P14-H) to Özkan.
 - NAMOA* and NSGA-II on time, risk/visibility and connectivity costs, compared with weighted A* (run time, memory, hypervolume).
 - Turkish justification with a language model, checked against planner evidence (evidence schema, verifier,
   contrastive "why not" questions).
