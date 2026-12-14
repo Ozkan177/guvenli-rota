@@ -22,7 +22,7 @@ Ayrıntılı proje metni `docs/` klasöründe. Kararsız kaldığında oraya bak
 
 ## Şu anki aşama: final teslimine hazırlık (5. görüşme 24.11.2026'da yapıldı)
 
-Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 8.12.2026 itibarıyla aşağıdaki 1-13. işler ve final raporun 1, 2, 4, 5.1, 5.4, 6, 7, 8, 9 (veri), 11 ve 12. bölümleri main'de (PR #1-#39, yerelde 281 test). 14.12.2026'da 5.0 (mimari ve teknoloji seçimleri), 10 (Senior Design II planı, taslak) ve raporu birleştiren `scripts/build_report.py` eklendi; kalan bölümler (3, 5.2, 5.3, 7.1-7.2, 9.2) ve sunum için promptlar P17-P21. İş 8, İş 11'den sonra %2 ve %10 binayla, 4 gözlemciyle ve ışın izlemeyle yeniden çalıştırıldı. Açık iş 14'ün kalanı (rapor ve sunum). Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
+Faz 0 (veri fizibilitesi) bitti, sonuçlar `reports/veri_fizibilite_raporu.md` içinde. 14.12.2026 itibarıyla aşağıdaki 1-13. işler ve final raporun 1, 2, 4, 5.0, 5.1, 5.4, 6, 7, 8, 9 (veri), 10 (taslak), 11 ve 12. bölümleri main'de (PR #1-#43, yerelde 298 test). Raporu `scripts/build_report.py` birleştiriyor; kalan bölümler (3, 5.2, 5.3, 7.1-7.2, 9.2) ve sunum için promptlar P17-P21. İş 8, İş 11'den sonra %2 ve %10 binayla, 4 gözlemciyle ve ışın izlemeyle yeniden çalıştırıldı. Açık iş 14'ün kalanı (rapor ve sunum). Güncel durum, kararlar, açık işler, yeni bilgisayar kurulumu ve hazır promptlar `docs/proje_durumu.md` içinde. Her oturumun başında onu da oku ve bir iş bitince güncelle.
 
 Final teslimine kadar main'de şunlar çalışır durumda olmalı:
 
