@@ -49,6 +49,21 @@ def test_missing_sections(tmp_path):
     assert br.missing_sections(files, expected=("1", "3", "5.0", "5.1", "5.2", "7")) == ["3", "5.1"]
 
 
+def test_to_docx_looks_for_figures_next_to_the_markdown(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(br.shutil, "which", lambda name: "pandoc")
+    monkeypatch.setattr(br.subprocess, "run", lambda cmd, check: calls.append(cmd))
+    md = tmp_path / "out" / "report.md"
+    assert br.to_docx(md, md.with_suffix(".docx"))
+    cmd = calls[0]
+    assert cmd[cmd.index("--resource-path") + 1] == str(md.parent.resolve())
+
+
+def test_to_docx_without_pandoc(monkeypatch, tmp_path):
+    monkeypatch.setattr(br.shutil, "which", lambda name: None)
+    assert br.to_docx(tmp_path / "r.md", tmp_path / "r.docx") is False
+
+
 def test_assemble_real_sections_in_order():
     text = br.assemble()
     assert "<!--" not in text

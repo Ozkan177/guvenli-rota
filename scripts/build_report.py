@@ -135,8 +135,9 @@ def to_docx(md_path, docx_path):
     pandoc = shutil.which("pandoc")
     if pandoc is None:
         return False
-    subprocess.run([pandoc, str(md_path), "-o", str(docx_path), "--toc", "--resource-path", str(ROOT)],
-                   check=True)
+    # Figure links in the assembled file are relative to its own folder (rebase_links), so pandoc looks there.
+    subprocess.run([pandoc, str(md_path), "-o", str(docx_path), "--toc",
+                    "--resource-path", str(Path(md_path).resolve().parent)], check=True)
     return True
 
 
