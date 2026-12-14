@@ -7,11 +7,14 @@ import pytest
 from rasterio.transform import from_origin
 from shapely.geometry import box
 
-from guvenli_rota.common import DATA, PROCESSED, REPORTS
+from guvenli_rota.common import DATA, REPORTS
 from guvenli_rota.scene import Scene
 from guvenli_rota.scene.converter import (VEHICLE_ROAD_CODES, building_height, buildings_to_grid,
                                           generate_tasks, ground_under_buildings, height_source_counts,
-                                          make_real_scenes, parse_height, parse_levels)
+                                          make_real_scenes, parse_height, parse_levels, read_task_table,
+                                          write_task_table)
+
+TASKS_CSV = REPORTS / "checks" / "real_scene_antalya_tasks.csv"
 
 SCENES = DATA / "scenes"
 
@@ -154,6 +157,45 @@ def test_generate_tasks_impossible_raises():
         generate_tasks(allowed, roads, [("drone", "day")], seed=0, min_distance_cells=1)
 
 
+def test_task_table_round_trip(tmp_path):
+    allowed, roads = _task_grid()
+    tasks = generate_tasks(allowed, roads, MIX, seed=1, min_distance_cells=10)
+    path = tmp_path / "tasks.csv"
+    write_task_table(path, tasks, 30.0, {t[0]: "test" for t in tasks})
+    assert read_task_table(path, shape=allowed.shape) == tasks
+    first = path.read_text(encoding="utf-8").splitlines()[1].split(",")
+    s, g = tasks[0][1], tasks[0][2]
+    assert float(first[7]) == pytest.approx(30.0 * np.hypot(g[0] - s[0], g[1] - s[1]), abs=0.05)
+
+
+@pytest.mark.parametrize("edit, match", [
+    (lambda rows: rows.__setitem__(1, rows[1].replace("pedestrian", "drone", 1)), "unknown mode"),
+    (lambda rows: rows.__setitem__(1, rows[1].replace(",day,", ",dusk,", 1)), "unknown time"),
+    (lambda rows: rows.append(rows[1]), "duplicate task id"),
+    (lambda rows: rows.__setitem__(0, rows[0].replace("goal_col", "goal_c")), "missing columns"),
+    (lambda rows: rows.__setitem__(1, "T1,pedestrian,day,0,0,99,0,0,x"), "outside"),
+    (lambda rows: rows.__setitem__(1, "T1,pedestrian,day,a,0,1,0,0,x"), "not an integer"),
+    (lambda rows: rows.__delitem__(slice(1, None)), "no tasks"),
+])
+def test_task_table_rejects_bad_rows(tmp_path, edit, match):
+    path = tmp_path / "tasks.csv"
+    write_task_table(path, [("T1", (0, 0), (5, 5), "pedestrian", "day")], 30.0, {"T1": "test"})
+    rows = path.read_text(encoding="utf-8").splitlines()
+    edit(rows)
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=match):
+        read_task_table(path, shape=(30, 40))
+
+
+def test_committed_antalya_task_table():
+    tasks = read_task_table(TASKS_CSV, shape=(334, 334))
+    assert [t[0] for t in tasks] == [f"T{i}" for i in range(1, 21)]
+    counts = {}
+    for _, _, _, mode, time in tasks:
+        counts[(mode, time)] = counts.get((mode, time), 0) + 1
+    assert counts == {(m, d): 5 for m in ("pedestrian", "vehicle") for d in ("day", "night")}
+
+
 def _load(name):
     path = SCENES / name
     if not (path / "scene.json").exists():
@@ -202,21 +244,12 @@ def test_antalya_points_outside_buildings(antalya):
             assert not mask[dem_scene.world_to_cell(*t[end])], (t["id"], end)
 
 
-def test_antalya_task_mix_and_vehicle_points_on_roads(antalya):
+def test_antalya_tasks_match_the_committed_table(antalya):
+    """tasks.json is built from reports/checks/real_scene_antalya_tasks.csv, so it does not depend on the
+    local roads.tif (vehicle points on car roads are checked when the table is generated)."""
     dem_scene, bld_scene = antalya
     assert dem_scene.tasks == bld_scene.tasks
-    counts = {}
-    for t in dem_scene.tasks:
-        counts[(t["mode"], t["time"])] = counts.get((t["mode"], t["time"]), 0) + 1
-    assert counts == {(m, d): 5 for m in ("pedestrian", "vehicle") for d in ("day", "night")}
-    roads_tif = PROCESSED / "antalya_periurban" / "roads.tif"
-    if not roads_tif.exists():
-        pytest.skip(f"{roads_tif} not built, run scripts/build_grid.py")
-    import rasterio
-
-    with rasterio.open(roads_tif) as src:
-        roads = src.read(1)
-    for t in dem_scene.tasks:
-        if t["mode"] == "vehicle":
-            for end in ("start", "goal"):
-                assert roads[dem_scene.world_to_cell(*t[end])] in VEHICLE_ROAD_CODES, (t["id"], end)
+    table = read_task_table(TASKS_CSV, shape=dem_scene.shape)
+    built = [(t["id"], dem_scene.world_to_cell(*t["start"]), dem_scene.world_to_cell(*t["goal"]), t["mode"],
+              t["time"]) for t in dem_scene.tasks]
+    assert built == table

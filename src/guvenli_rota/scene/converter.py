@@ -282,3 +282,63 @@ def generate_tasks(allowed, road_codes, mix, seed, min_distance_cells, first_id=
         tasks.append((f"T{first_id + i}", (int(start[0]), int(start[1])), (int(goal[0]), int(goal[1])),
                       mode, time))
     return tasks
+
+
+TASK_TABLE_FIELDS = ("id", "mode", "time", "start_row", "start_col", "goal_row", "goal_col", "distance_m",
+                     "source")
+
+
+def write_task_table(path, tasks, resolution_m, sources):
+    """Write tasks ``(id, (row, col) start, (row, col) goal, mode, time)`` as a CSV task table.
+
+    ``sources`` maps each task id to a short note on where its cells came from (e.g. "hand-picked").
+    The table is committed, so every machine builds the scenes with the same task cells.
+    """
+    import csv
+
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=TASK_TABLE_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        for tid, (sr, sc), (gr, gc), mode, time in tasks:
+            writer.writerow({"id": tid, "mode": mode, "time": time, "start_row": sr, "start_col": sc,
+                             "goal_row": gr, "goal_col": gc,
+                             "distance_m": round(resolution_m * float(np.hypot(gr - sr, gc - sc)), 1),
+                             "source": sources[tid]})
+
+
+def read_task_table(path, shape=None):
+    """Tasks ``(id, (row, col) start, (row, col) goal, mode, time)`` from a table written by
+    :func:`write_task_table`. Raises ``ValueError`` naming the row and column of the first problem:
+    missing columns, unknown mode or time, duplicate id, or (with ``shape``) a cell outside the grid."""
+    import csv
+
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        missing = [c for c in TASK_TABLE_FIELDS[:7] if c not in (reader.fieldnames or [])]
+        if missing:
+            raise ValueError(f"{path}: missing columns {missing}")
+        rows = list(reader)
+    tasks, seen = [], set()
+    for i, row in enumerate(rows, start=2):  # line 1 is the header
+        where = f"{path}, line {i}"
+        tid = row["id"]
+        if tid in seen:
+            raise ValueError(f"{where}: duplicate task id {tid!r}")
+        seen.add(tid)
+        if row["mode"] not in ("pedestrian", "vehicle"):
+            raise ValueError(f"{where}: unknown mode {row['mode']!r}")
+        if row["time"] not in ("day", "night"):
+            raise ValueError(f"{where}: unknown time {row['time']!r}")
+        try:
+            start = (int(row["start_row"]), int(row["start_col"]))
+            goal = (int(row["goal_row"]), int(row["goal_col"]))
+        except ValueError as err:
+            raise ValueError(f"{where}: cell is not an integer ({err})") from None
+        if shape is not None:
+            for name, (r, c) in (("start", start), ("goal", goal)):
+                if not (0 <= r < shape[0] and 0 <= c < shape[1]):
+                    raise ValueError(f"{where}: {name} cell {(r, c)} is outside the {shape} grid")
+        tasks.append((tid, start, goal, row["mode"], row["time"]))
+    if not tasks:
+        raise ValueError(f"{path}: no tasks")
+    return tasks

@@ -90,7 +90,10 @@ truth (sections 5.2 and 8). They are produced by `src/guvenli_rota/scene/synthet
   apart and only on ground with a slope of at most 20°. They are added until their footprints reach the target
   building density (default 10% of the area). Ten vehicles (2 x 5 m, 1.5 m high) are placed on free ground.
 - **Observers and tasks:** observers stand at free points with an eye height of 1.7 m, a day range of 1500 m and
-  a night range of 300 m; their field of view (360°, 180° or 120°) and heading are drawn from the seed. Each task
+  a night range of 300 m; their field of view (360°, 180° or 120°) and heading are drawn from the seed. Since
+  Task 11a, any two observers are at least 1000 m apart in a 3 km scene (`min_spacing_m`; a third of the scene
+  side in smaller scenes), and an optional share of them stand on 10 m towers (`tower_fraction`, default 0).
+  Both settings only move or raise the observers; terrain, obstacles and tasks of a seed stay the same. Each task
   has its start and goal in bands near opposite edges of the scene, so every route crosses it.
 - **Resolutions:** the terrain is always generated at 5 m. The 10 m and 30 m grids are block means of the 5 m
   grid, and obstacles, observers and tasks are generated once in world coordinates. The three resolutions of
@@ -105,8 +108,8 @@ kept in `reports/figures/synthetic/`.
 <!-- src/guvenli_rota/scene/synthetic.py (module docstring, make_terrain, make_obstacles, make_observers,
 make_tasks); scripts/make_synthetic_scenes.py (usage line: kinds flat hills, seeds 0-4, resolutions 5 10 30) -->
 
-<!-- TBD after Task 11a is merged: minimum observer spacing (min_spacing_m) and tower observers (tower_fraction)
-change the synthetic scenes; update this list and the scene count if needed. -->
+<!-- min_spacing_m and tower_fraction: make_observers docstring and default_min_spacing_m in
+src/guvenli_rota/scene/synthetic.py (Task 11a, PR #35). The scene count does not change. -->
 
 ![Synthetic hills scene, seed 0, at 5, 10 and 30 m](../../reports/figures/synthetic/synthetic_hills_s0.png)
 
@@ -122,9 +125,16 @@ Antalya region in the same scene format, on the common 30 m grid (334 x 334 cell
 - **Obstacles:** OSM building footprints, projected to EPSG:32636 and clipped to the region. Of the 29,888
   buildings that intersect the region's longitude/latitude box, 29,347 remain inside the UTM grid.
 - **Land cover:** WorldCover classes on the same grid (`landcover.tif`).
-- **Observers and tasks:** three hand-placed observers (one 10 m tower and two people at 1.7 m) and five
-  pedestrian tasks (four by day, one at night), with start and goal near opposite edges of the region.
-<!-- real_scene_antalya_scene.csv (n_buildings 29347); scripts/build_real_scene.py (OBSERVERS, TASKS);
+- **Observers:** three hand-placed observers, one 10 m tower and two people at 1.7 m (placement below).
+- **Tasks:** 20 tasks, five for each combination of pedestrian or vehicle and day or night. T1-T5 are
+  hand-picked pedestrian tasks with start and goal near opposite edges of the region; the observers were
+  placed for these five. T6-T20 come from a seeded generator (`converter.generate_tasks`, seed 0): endpoints
+  lie outside buildings on passable ground in both variants, vehicle endpoints lie on an OSM road a car can use
+  (motorway to residential and service roads, no tracks or footways), and start and goal are in the same
+  connected region and at least 3 km apart. The planner does not use the mode yet, so vehicle tasks are routed
+  like pedestrian ones.
+<!-- real_scene_antalya_scene.csv (n_buildings 29347); scripts/build_real_scene.py (OBSERVERS, TASKS, TASK_MIX,
+module docstring); reports/checks/real_scene_antalya_tasks.csv; P5b, PR #33;
 29,888 from reports/checks/buildings.csv (building_count) -->
 
 **Building heights.** OSM rarely records how tall a building is. The converter uses the `height` tag when it is
@@ -168,11 +178,10 @@ rule. The tower candidates were non-building cells on the southern rim of the pl
 were non-building road cells within three cells of a fastest route. Each candidate was ranked by the share of
 the fastest routes it sees by day, and the best trio was kept. The new observers together see 19.7% of the cells
 and 45.5% of the fastest routes, and at least 21% of each task's route.
-<!-- scripts/build_real_scene.py module docstring on branch feature/antalya-observers (Task 11b, PR pending at the
-time of writing). Visibility measured with visibility/observer.py observer_viewshed by day on antalya_dem_buildings;
+<!-- scripts/build_real_scene.py module docstring (Task 11b, PR #31). Visibility measured with visibility/observer.py observer_viewshed by day on antalya_dem_buildings;
 route shares on 1 m samples (evaluation/metrics.py visible_fraction). -->
 
 ![Antalya real-data scene](../../reports/figures/real_scene_antalya.png)
 
-*Figure 6.2. Antalya real-data scene. Left: DEM hillshade, OSM building cells, observers and tasks (dashed = night
-task). Right: how much the ground estimate lowers the DEM in building cells of `antalya_dem_buildings`.*
+*Figure 6.2. Antalya real-data scene. Left: DEM hillshade, OSM building cells, observers and tasks (blue =
+pedestrian, magenta = vehicle, dashed = night). Right: how much the ground estimate lowers the DEM in building cells of `antalya_dem_buildings`.*

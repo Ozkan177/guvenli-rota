@@ -194,8 +194,9 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
   `osm_roads.osm` iki makinede aynı (SHA256 `e320fd7e…`), bugünkü sürümler de aynı (osmnx 2.2.0, rasterio
   1.5.2, shapely 2.2.0); fark büyük olasılıkla 28.10'daki kütüphane sürümlerinden. Asıl sorun üretecin bu farka
   duyarlı olması. Karar (08.12): `build_real_scene.py` görevleri commit edilmiş
-  `reports/checks/real_scene_antalya_tasks.csv`'den okuyacak, üreteç yalnız dosya yokken çalışacak (Feyiz, ayrı
-  PR). O zamana kadar demo yalnız yaya görevlerini kullanıyor (PR #37).
+  `reports/checks/real_scene_antalya_tasks.csv`'den okuyor, üreteç yalnız dosya yokken ya da `--regenerate-tasks`
+  ile çalışıyor (Feyiz, `feature/antalya-tasks-csv`). Sahneler bununla bayt bayt aynı çıktı. Demo şimdilik yalnız
+  yaya görevlerini kullanıyor (PR #37); bu birleşince araç görevleri de makineden bağımsız.
 - OpenCelliD `286.csv.gz` bir anlık görüntü: yeniden indirilirse farklı bir dosya gelir ve günlük indirme limiti
   2. **Asla yeniden indirme, kopyala.**
 
