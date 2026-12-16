@@ -56,14 +56,20 @@ Every change went through a team member before it reached `main`:
 
 ## 11.3 Where the tool was wrong
 
-AI output was treated as a draft that can be wrong. One example from this semester:
+AI output was treated as a draft that can be wrong. Two examples from this semester:
 
 - **Run-time estimate.** Before the ray-traced reference was added to the experiment, the tool estimated that
   a full run would take about half an hour. Measured on one seed, it did not finish in an hour. We switched to
   the Embree ray tracer and compared it with trimesh's own ray tracer on 20 routes before using any result. The
   two gave identical values (PR #26).
+- **A claim from stand-in libraries.** The tool first tested the synthetic scenes with simple stand-ins for
+  rasterio and shapely, and from that run it claimed that small buildings vanish at 30 m: the share of obstacle
+  cells fell from 10 % to 8.5 %. Run with the real libraries on a member's machine, the share was about 10 % at
+  all three resolutions, and the claim was dropped before it reached the report.
 
-<!-- TBD: one or two more examples from the member notes, if any -->
+<!-- Second example: Muhammed İkbal Ceyhan's note (16.12.2026). Checked with make_scene("hills", 0) at 5, 10
+and 30 m: obstacle_mask().mean() = 9.98 %, 10.5 %, 10.09 %. The H4 effect in section 8.6 is about visibility,
+not the obstacle share. -->
 
 ## 11.4 Member statements
 
@@ -77,6 +83,14 @@ Collected with prompt P12-H; paste here unchanged. -->
 
   I wrote the prompts, decided the scope and the experiment settings, read every diff before committing, and
   checked the reported numbers against the CSV files.
-- **Muhammed İkbal Ceyhan:** **TBD**
+- **Muhammed İkbal Ceyhan:** Used Claude Code to write and test:
+  - the A* planner with slope and visibility cost, and routing on scenes;
+  - the synthetic scene generator with the observer settings, and the integration tests;
+  - my report sections (3.1, 5.3, 7.1-7.2).
+
+  I made every commit myself after running all tests and scripts on my own machine. Decisions that affect
+  other members' code (the default distance between observers, which pull request the integration tests go
+  into) were made together with the team lead.
+  <!-- Translated from his Turkish note of 16.12.2026; wording to be confirmed by him. -->
 - **Feyiz Ali Bozkurt:** **TBD**
 - **Furkan Şenol:** **TBD**

@@ -3,7 +3,8 @@
 <!-- Owner: all members, merged by Özkan Damdelen. Sources: CSE 491 proposal (local docx, sections 1, 5, 6, 7, 8:
 objectives O1-O5, NFR-2, technology table, work packages WP1-WP6, risks); section 4 of this report (FR/NFR
 status); CLAUDE.md (meeting 4 and 5 notes, open questions); docs/final_report_outline.md section 10.
-TBD: notes from İkbal, Feyiz and Furkan (prompt P14-H) are added here before hand-in. -->
+Muhammed İkbal Ceyhan's notes (16.12.2026) are in WP A, WP D and 10.2.
+TBD: notes from Feyiz and Furkan (prompt P14-H) are added here before hand-in. -->
 
 Senior Design I built the base: a scene format, a visibility model, weighted A* with a visibility cost, and an
 experiment that checks the planner against ray-traced ground truth. Each item below builds on that code. The
@@ -16,10 +17,10 @@ first meeting of CSE 492.
 
 | WP | Work and output | Builds on | Members |
 |---|---|---|---|
-| A | **Multi-objective search.** NAMOA* for the exact Pareto set and NSGA-II (pymoo) for an approximate set, on travel cost, visibility and connectivity. Compared with weighted A* on the same tasks: run time, memory and hypervolume. | `routing/astar.py`, the experiment script and its paired tests | Özkan Damdelen, Muhammed İkbal Ceyhan |
+| A | **Multi-objective search.** NAMOA* for the exact Pareto set and NSGA-II (pymoo) for an approximate set, on travel cost, visibility and connectivity. The baseline is weighted A* run over a sweep of `w_vis` values (for example 0, 0.5, 1, 2, 5, 10), which gives the convex points of the Pareto front cheaply. All three are compared on the same tasks: run time, memory and hypervolume, with the criteria normalised and one fixed reference point. NAMOA* needs a lower bound per criterion: today's heuristic for travel cost, and 0 for visibility and connectivity. | `routing/astar.py`, the experiment script and its paired tests | Özkan Damdelen, Muhammed İkbal Ceyhan |
 | B | **Connectivity cost.** A link-quality layer from line of sight to the cell sites, checked against Ookla tiles where they exist (H1 at tile level). This is the third cost next to travel and visibility. | `connectivity/line_of_sight.py`, Phase 0 data and H1 pre-test (section 8.2) | Feyiz Ali Bozkurt, Furkan Şenol |
 | C | **Evidence record and "why not" questions.** A JSON record with the costs of the chosen route and at least two alternatives, the most visible and weakest-signal segments, and the weights. "Why not through X?" is answered by forcing the route through X and solving again. | A* results (`AStarResult`), route metrics (`evaluation/metrics.py`) | Özkan Damdelen, Feyiz Ali Bozkurt |
-| D | **Turkish justification with a verifier.** A 4-bit open-weight model, run locally on an 8 GB GPU, writes the justification from the evidence record. A rule-based verifier checks every number and comparison. After three failed tries, a template text is shown. Three conditions are compared: template only, model with the evidence record, and model without it. | WP C | Muhammed İkbal Ceyhan, Furkan Şenol |
+| D | **Turkish justification with a verifier.** A 4-bit open-weight model, run locally on an 8 GB GPU, writes the justification from the evidence record. A rule-based verifier checks every number and comparison. After three failed tries, a template text is shown. Three conditions are compared: template only, model with the evidence record, and model without it. The verifier takes its numbers from the same source as the evidence record, and the record states which visibility measure it holds: the router's own grid (`AStarResult`) or the 1 m resampled share of section 8.1. The verifier reads Turkish number formats ("4,2", "%10,6"). | WP C | Muhammed İkbal Ceyhan, Furkan Şenol |
 | E | **Map interface.** A web map (Leaflet with a Python backend). The user picks start and goal, places observers, sets the weights, and sees the Pareto routes with their justification. | Scene format, `scene_route.plan_route` | Furkan Şenol, Özkan Damdelen |
 | F | **Integration, experiments and report.** End-to-end runs on synthetic and real scenes, timing against NFR-1, final report and demo. | All | All members |
 
@@ -34,6 +35,8 @@ These come from the limitations in sections 8 and 9 and from meetings 4 and 5:
 - **A more realistic observer.** The chance of being seen falls with distance, time spent in view is measured in
   seconds, and there are more observer types (tower, patrol, drone). Night and thermal vision are also covered.
   The scope stays visibility and route planning.
+- **A justified `w_vis`.** The unseen route uses `w_vis = 5`, chosen by hand (section 5.3). The `w_vis` sweep
+  of WP A shows how length and visibility change with the weight.
 - **More real-data regions.** Scenes for the mountain (Saklıkent) and plain (Çumra) regions, which already have
   data on the common grid.
 - **Observer removal (extra feature, section 5.4)** stays optional and outside the main pipeline. Whether it
