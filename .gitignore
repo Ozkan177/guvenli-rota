@@ -22,3 +22,6 @@ docs/*.docx
 # Assembled report (scripts/build_report.py); the final copy is handed in, not committed
 reports/final_report.md
 reports/final_report.docx
+reports/final_paper.md
+reports/final_paper.docx
+docs/final_paper/*.local.md
