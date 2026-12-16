@@ -1,4 +1,4 @@
-## 7. Implementation: reproducibility
+## 7.3 Reproducibility
 
 <!-- Owner of this part: Feyiz Ali Bozkurt (section 7 is shared with Muhammed İkbal Ceyhan, who writes the
 package layout and testing parts). Sources: src/guvenli_rota/common.py (log_download), data/data_manifest.csv,
