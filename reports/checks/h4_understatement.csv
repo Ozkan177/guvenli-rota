@@ -1,0 +1,5 @@
+building_density,resolution_m,n_routes,mean_error_gt_pp,n_over,n_under,n_equal,max_samples_in_obstacle_mask_pct,mean_error_gt_cell_centre_pp,n_over_cc,n_under_cc,mean_error_nearest_obs_pp,n_over_nobs,n_under_nobs,mean_error_terrain_only_pp
+0.02,5,100,-0.87,26,69,5,0.0,-0.86,22,66,1.15,64,31,-0.11
+0.02,10,100,-1.36,28,64,8,0.0,-1.35,27,61,1.04,65,27,0.18
+0.1,5,100,-0.21,21,49,30,0.0,-0.21,18,47,0.21,53,17,-0.05
+0.1,10,100,-0.06,28,41,31,0.0,-0.12,26,38,0.56,56,16,0.11
