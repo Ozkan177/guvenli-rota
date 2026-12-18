@@ -85,20 +85,29 @@ as the cost or friction, but it has to be computed elsewhere, the tools do not c
 truth, and they need a GIS installation. We use the same idea, a per-cell cost times the distance moved on
 eight neighbours, but search from one start to one goal with A\*.
 
-**Visibility analysis.** **TBD (Furkan Şenol, condensed from report section 3.2):** viewshed analysis on
-elevation models, GIS viewshed tools, and the error that a coarse grid adds to a viewshed.
+**Visibility analysis.** A viewshed marks the cells of an elevation grid that can be seen from a viewpoint.
+De Floriani and Magillo [13] survey the classic grid algorithms: R3 traces a separate line of sight to every
+cell and is the usual accuracy baseline, while R2, XDraw and sweep-line methods give up some accuracy or memory
+for speed. The external-memory sweep line of Haverkort et al. [14] is the algorithm behind GRASS GIS
+`r.viewshed` [11]. A QGIS plugin computes single and cumulative viewsheds of several observers [15], and
+ArcGIS Pro has Viewshed and Geodesic Viewshed [12]. A viewshed depends on its input. Fisher [16] showed that
+different implementations give different visible areas on the same elevation model, and Riggs and Dean [17]
+and Lagner et al. [18] found that coarse grids and missing buildings and vegetation make digital viewsheds
+overstate the visible area. None of these tools is linked to a route search, and each one needs a GIS
+installation. Our line-of-sight module follows the R3 idea on the scene grid, and the ray-traced reference
+in Section III measures the grid error that [16]–[18] describe.
 
 **Routes that stay out of sight.** Robotics has studied this problem as covert path planning. Marzouqi and
-Jarvis [13] give each free cell of a grid map a cost for the risk of being seen by hostile sentries and use a
+Jarvis [19] give each free cell of a grid map a cost for the risk of being seen by hostile sentries and use a
 distance transform to find a path that is short and rarely seen. Our cost is built in the same way, but our
 scenes have terrain and buildings with heights, our observers have a range, field of view and eye height, and
 we check the grid estimate of each route against ray-traced ground truth.
 
-**Explaining plans.** Explainable planning studies how a planner can justify its choice to a person [14].
-Contrastive explanations answer "why this plan and not that one?" by solving again with a restriction [15],
+**Explaining plans.** Explainable planning studies how a planner can justify its choice to a person [20].
+Contrastive explanations answer "why this plan and not that one?" by solving again with a restriction [21],
 which is how our planned "why not through X?" questions work. Large language models are poor planners on
-their own but useful inside a loop where an external checker verifies their output [16], and an explanation
-is only useful if it is faithful to the model it explains [17]. An et al. [18] combine a language model with a
+their own but useful inside a loop where an external checker verifies their output [22], and an explanation
+is only useful if it is faithful to the model it explains [23]. An et al. [24] combine a language model with a
 logic-based framework to explain the choices of a search algorithm. Our planned justification follows this
 line: the model writes the explanation, and a rule-based verifier checks every number against the planner.
 
@@ -125,16 +134,19 @@ everything that blocks the view. For bare-ground terrain this is the terrain plu
 heights. The Copernicus model already contains roof and tree tops, so for real scenes the terrain itself is
 the surface, and adding the OpenStreetMap buildings on top would count them twice.
 
-**Visibility model.** For each observer, line of sight is traced from its eye to a target 1.7 m above every
-cell within its range and field of view. A cell is seen when no surface sample along the line rises above
-it. Night shortens the range from 1500 m to 300 m. The visibility layer is the sum of the observers' views,
-so a cell seen by two observers costs twice as much as a cell seen by one. Obstacles are polygons, while the
+**Visibility model.** For each observer, line of sight is traced over the surface grid, terrain plus the
+heights of buildings and vehicles, from its eye (1.7 m above the ground, or 10 m on a tower) to a target
+1.7 m above every cell within its range and field of view. The profile is sampled with bilinear
+interpolation, and a cell is seen when no sample rises above the line. Night shortens the range from 1500 m
+to 300 m. The visibility layer is the sum of the observers' views, set to zero on obstacle cells, so a cell
+seen by two observers costs twice as much as a cell seen by one. On a 3 km hill scene at 10 m with five
+observers the layer takes 2.1 s by day and 0.05 s by night, and on the 30 m Antalya scene 0.3 s. Obstacles are
+polygons, while the
 grid works with cells, and a cell counts as covered when its centre lies inside a footprint. A building
 smaller than a cell can therefore miss every cell centre and vanish from a coarse grid. To measure this
 error we built an independent reference: the terrain becomes a triangle mesh, every obstacle becomes an exact
 prism, and one 3D ray is cast from each observer to each 1 m sample of a route, using the Embree ray tracer
-[19]. **TBD (Furkan Şenol, from report section 5.2):** check this paragraph against the visibility model
-section.
+[25]. On a small 5 m scene the reference agreed with the grid viewshed on 98.6 % of passable cells.
 
 **Routing.** The router is A\* on the scene grid with eight neighbours. A diagonal move may not cut between two
 blocked cells, buildings and vehicles are never entered, and slopes above 30° cannot be crossed. Each cell
@@ -175,9 +187,9 @@ installation. The package has 11 modules, and about 300 automated tests run with
 in GitHub Actions. Every member works on a feature branch and merges into main through a pull request.
 
 **Data pipeline.** The first phase downloads five open datasets: the Copernicus elevation model [1],
-OpenStreetMap [2], ESA WorldCover [3], OpenCelliD cell sites [20] and Ookla mobile speed tiles [21]. They are
+OpenStreetMap [2], ESA WorldCover [3], OpenCelliD cell sites [26] and Ookla mobile speed tiles [27]. They are
 clipped to three test regions (peri-urban Antalya, the Saklıkent mountains and the Konya plain) and aligned on
-a common 30 m grid. Road graphs are read with OSMnx [22]. Each downloaded file is logged with its SHA256
+a common 30 m grid. Road graphs are read with OSMnx [28]. Each downloaded file is logged with its SHA256
 checksum. When a second download gave different checksums for identical data, we found that the file bytes
 change with the compression settings, so a script now hashes the decoded pixels instead.
 
@@ -244,12 +256,12 @@ unseen route, and error of the grid estimate against ray-traced ground truth.*
 | 10 % | 30 m | 1.2 % | 0.5 % | 24 / 10 | 0.9 % | 5.04 pp | 0.61 |
 
 With 2 % building cover the scene leaves much open ground, and the unseen route cuts the visible share from a
-median 20.4 % to 1.5 % at 5 m for a median 4.7 % longer path (Wilcoxon signed-rank test [23], p = 3.6 ×
+median 20.4 % to 1.5 % at 5 m for a median 4.7 % longer path (Wilcoxon signed-rank test [29], p = 3.6 ×
 10⁻¹⁵). With 10 % cover the buildings already hide most routes, and the gain is small but still significant at
 every resolution. Hypothesis H5, that a visibility-aware route is in view for a smaller share of its length
 than the fastest route, is supported.
 
-The grid estimate ranks routes by visibility well (all Spearman [24] correlations p < 10⁻¹⁰), but its error
+The grid estimate ranks routes by visibility well (all Spearman [30] correlations p < 10⁻¹⁰), but its error
 grows with cell size, from 1.41 to 7.07 percentage points with 2 % buildings and from 0.45 to 5.04 with 10 %.
 At 30 m the grid overstates visibility (mean signed error +2.45 and +3.84 points), because small buildings
 vanish from the grid and the ground behind them counts as open. A coarse grid also weakens the routing
@@ -284,9 +296,17 @@ Other limits come from the model and the experiment. The synthetic scenes are si
 buildings and no trees. The experiment uses day-time visibility only, and all routes are planned as
 pedestrian routes, although every task carries a mode. The weight w_vis = 5 and the slope scale of 10° were
 set by hand. The Antalya observers and tasks were placed by hand, so the Antalya demo shows one chosen
-setting. At 5 and 10 m the grid slightly understates visibility against ground truth, and the cause has not
-been analysed yet. **TBD (Furkan Şenol, from report sections 8.6 and 9.2):** the cause of this
-understatement and the limits of the visibility model.
+setting.
+
+At 5 and 10 m the grid slightly understates visibility against ground truth (mean signed error −0.87 and
+−1.36 points with 2 % buildings). A check over all 400 routes at these resolutions traced this to the bilinear
+sampling of the line-of-sight profile. A building edge is a vertical step on the grid, bilinear sampling turns
+it into a ramp up to one cell wide, and the building's shadow spreads into the free cell next to it. When
+obstacle heights are sampled at the nearest cell instead, the error turns positive in every setting (+0.21 to
++1.15 points), because buildings and vehicles that miss a cell centre then disappear, the same effect that
+dominates at 30 m. The ray-traced reference has limits of its own: its ground mesh comes from the 5 m terrain
+grid, so terrain detail finer than 5 m is missing from both the planner and the reference. The visibility
+model is binary, with no detection probability and no time in view, and night only shortens the range.
 
 ## VII. Conclusion and Future Work
 
@@ -334,54 +354,76 @@ Dec. 16, 2026).
 [10] Valhalla, "Valhalla routing engine." [Online]. Available: https://valhalla.github.io/valhalla/ (accessed
 Dec. 16, 2026).
 
-[11] GRASS Development Team, "GRASS GIS 8.4 reference manual: r.cost, r.walk, r.path." [Online]. Available:
+[11] GRASS Development Team, "GRASS GIS 8.4 reference manual: r.cost, r.walk, r.path, r.viewshed." [Online]. Available:
 https://grass.osgeo.org/grass84/manuals/ (accessed Dec. 16, 2026).
 
-[12] Esri, "ArcGIS Pro Spatial Analyst tool reference: Distance Accumulation, Optimal Path As Line."
+[12] Esri, "ArcGIS Pro tool reference: Distance Accumulation, Optimal Path As Line, Viewshed, Geodesic
+Viewshed."
 [Online]. Available: https://doc.esri.com/en/arcgis-pro/latest/tool-reference/spatial-analyst/ (accessed
 Dec. 16, 2026).
 
-[13] M. S. Marzouqi and R. A. Jarvis, "New visibility-based path-planning approach for covert robotic
+[13] L. De Floriani and P. Magillo, "Algorithms for visibility computation on terrains: A survey," *Environ.
+Plann. B: Plann. Des.*, vol. 30, no. 5, pp. 709–728, 2003, doi: 10.1068/b12979.
+
+[14] H. Haverkort, L. Toma, and Y. Zhuang, "Computing visibility on terrains in external memory," *ACM J.
+Exp. Algorithmics*, vol. 13, 2009, doi: 10.1145/1412228.1412233.
+
+[15] Z. Čučković, "Advanced viewshed analysis: A Quantum GIS plug-in for the analysis of visual landscapes,"
+*J. Open Source Softw.*, vol. 1, no. 4, p. 32, 2016, doi: 10.21105/joss.00032.
+
+[16] P. F. Fisher, "Algorithm and implementation uncertainty in viewshed analysis," *Int. J. Geogr. Inf.
+Syst.*, vol. 7, no. 4, pp. 331–347, 1993, doi: 10.1080/02693799308901965.
+
+[17] P. D. Riggs and D. J. Dean, "An investigation into the causes of errors and inconsistencies in predicted
+viewsheds," *Trans. GIS*, vol. 11, no. 2, pp. 175–196, 2007, doi: 10.1111/j.1467-9671.2007.01040.x.
+
+[18] O. Lagner, T. Klouček, and P. Šímová, "Impact of input data (in)accuracy on overestimation of visible
+area in digital viewshed models," *PeerJ*, vol. 6, p. e4835, 2018, doi: 10.7717/peerj.4835.
+
+[19] M. S. Marzouqi and R. A. Jarvis, "New visibility-based path-planning approach for covert robotic
 navigation," *Robotica*, vol. 24, no. 6, pp. 759–773, 2006, doi: 10.1017/S0263574706002931.
 
-[14] T. Chakraborti, S. Sreedharan, and S. Kambhampati, "The emerging landscape of explainable automated
+[20] T. Chakraborti, S. Sreedharan, and S. Kambhampati, "The emerging landscape of explainable automated
 planning & decision making," in *Proc. 29th Int. Joint Conf. Artif. Intell. (IJCAI-20), Survey Track*,
 2020, doi: 10.24963/ijcai.2020/669.
 
-[15] B. Krarup, S. Krivic, D. Magazzeni, D. Long, M. Cashmore, and D. E. Smith, "Contrastive explanations of
+[21] B. Krarup, S. Krivic, D. Magazzeni, D. Long, M. Cashmore, and D. E. Smith, "Contrastive explanations of
 plans through model restrictions," *J. Artif. Intell. Res.*, vol. 72, pp. 533–612, 2021, doi:
 10.1613/jair.1.12813.
 
-[16] S. Kambhampati et al., "Position: LLMs can't plan, but can help planning in LLM-modulo frameworks," in
+[22] S. Kambhampati et al., "Position: LLMs can't plan, but can help planning in LLM-modulo frameworks," in
 *Proc. 41st Int. Conf. Mach. Learn. (ICML)*, PMLR 235, 2024, doi: 10.48550/arXiv.2402.01817.
 
-[17] A. Jacovi and Y. Goldberg, "Towards faithfully interpretable NLP systems: How should we define and
+[23] A. Jacovi and Y. Goldberg, "Towards faithfully interpretable NLP systems: How should we define and
 evaluate faithfulness?," in *Proc. 58th Annu. Meeting Assoc. Comput. Linguistics (ACL)*, 2020, doi:
 10.48550/arXiv.2004.03685.
 
-[18] Z. An et al., "Combining LLMs with logic-based framework to explain MCTS," in *Proc. 24th Int. Conf.
+[24] Z. An et al., "Combining LLMs with logic-based framework to explain MCTS," in *Proc. 24th Int. Conf.
 Auton. Agents Multiagent Syst. (AAMAS)*, extended abstract, 2025, doi: 10.48550/arXiv.2505.00610.
 
-[19] I. Wald, S. Woop, C. Benthin, G. S. Johnson, and M. Ernst, "Embree: A kernel framework for efficient CPU
+[25] I. Wald, S. Woop, C. Benthin, G. S. Johnson, and M. Ernst, "Embree: A kernel framework for efficient CPU
 ray tracing," *ACM Trans. Graph.*, vol. 33, no. 4, Art. no. 143, 2014, doi: 10.1145/2601097.2601199.
 
-[20] Unwired Labs, "OpenCelliD: Open database of cell towers," MCC 286 file, dataset, 2026. [Online].
+[26] Unwired Labs, "OpenCelliD: Open database of cell towers," MCC 286 file, dataset, 2026. [Online].
 Available: https://opencellid.org
 
-[21] Ookla, "Speedtest by Ookla global fixed and mobile network performance maps," mobile tiles 2024 Q1–2026
+[27] Ookla, "Speedtest by Ookla global fixed and mobile network performance maps," mobile tiles 2024 Q1–2026
 Q3, dataset, 2026. [Online]. Available: https://github.com/teamookla/ookla-open-data
 
-[22] G. Boeing, "OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street
+[28] G. Boeing, "OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street
 networks," *Comput. Environ. Urban Syst.*, vol. 65, pp. 126–139, 2017, doi:
 10.1016/j.compenvurbsys.2017.05.004.
 
-[23] F. Wilcoxon, "Individual comparisons by ranking methods," *Biometrics Bull.*, vol. 1, no. 6, pp. 80–83,
+[29] F. Wilcoxon, "Individual comparisons by ranking methods," *Biometrics Bull.*, vol. 1, no. 6, pp. 80–83,
 1945, doi: 10.2307/3001968.
 
-[24] C. Spearman, "The proof and measurement of association between two things," *Amer. J. Psychol.*,
+[30] C. Spearman, "The proof and measurement of association between two things," *Amer. J. Psychol.*,
 vol. 15, no. 1, pp. 72–101, 1904, doi: 10.2307/1412159.
 
-<!-- Sources: [1]-[7], [13]-[24] from docs/final_report/12_references.md and the reference note at the end of
+<!-- Sources: [1]-[7], [19]-[30] from docs/final_report/12_references.md and the reference note at the end of
 PR #46's 03_1_routing.md (Marzouqi & Jarvis, checked against Crossref 16.12.2026); [8]-[12] from the
-documentation pages named in PR #46's 03_1_routing.md (read 16.12.2026). The datasets' licence attribution
+documentation pages named in PR #46's 03_1_routing.md (read 16.12.2026), with r.viewshed and the ArcGIS
+viewshed tools from PR #49's 03_2_visibility.md; [13]-[18] from the reference note in PR #49 (DOIs checked
+against Crossref 18.12.2026). Section III's visibility details, 98.6 % and timings come from PR #47's
+05_2_visibility.md; Section VI's understatement analysis from PR #47's 8.6 and reports/checks/h4_understatement.csv. The datasets' licence attribution
 texts are in the README ("Attribution"). -->

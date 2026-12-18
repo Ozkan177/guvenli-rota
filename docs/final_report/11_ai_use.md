@@ -56,7 +56,7 @@ Every change went through a team member before it reached `main`:
 
 ## 11.3 Where the tool was wrong
 
-AI output was treated as a draft that can be wrong. Two examples from this semester:
+AI output was treated as a draft that can be wrong. Three examples from this semester:
 
 - **Run-time estimate.** Before the ray-traced reference was added to the experiment, the tool estimated that
   a full run would take about half an hour. Measured on one seed, it did not finish in an hour. We switched to
@@ -67,9 +67,17 @@ AI output was treated as a draft that can be wrong. Two examples from this semes
   cells fell from 10 % to 8.5 %. Run with the real libraries on a member's machine, the share was about 10 % at
   all three resolutions, and the claim was dropped before it reached the report.
 
+- **Reference data and citations.** During the Antalya line-of-sight demo, entries from an OpenCelliD file
+  other than the reference snapshot were written into `data/data_manifest.csv` as duplicates. The manifest was
+  restored and the demo was run again on the reference file (commits 2147f98, 8cbab9a, 704e7b4). When section
+  3.2 was drafted, two DOIs for classic viewshed papers taken from web summaries were wrong: one did not
+  resolve and one pointed to an unrelated paper. Every citation in that section was then checked against the
+  Crossref API.
+
 <!-- Second example: Muhammed İkbal Ceyhan's note (16.12.2026). Checked with make_scene("hills", 0) at 5, 10
 and 30 m: obstacle_mask().mean() = 9.98 %, 10.5 %, 10.09 %. The H4 effect in section 8.6 is about visibility,
-not the obstacle share. -->
+not the obstacle share. Third example: Furkan Şenol's note (18.12.2026); the three commits exist on main
+(07.11.2026 and 21.11.2026). -->
 
 ## 11.4 Member statements
 
@@ -93,4 +101,13 @@ Collected with prompt P12-H; paste here unchanged. -->
   into) were made together with the team lead.
   <!-- Translated from his Turkish note of 16.12.2026; wording to be confirmed by him. -->
 - **Feyiz Ali Bozkurt:** **TBD**
-- **Furkan Şenol:** **TBD**
+- **Furkan Şenol:** Used Claude Code to draft and test:
+  - the line-of-sight module and the Antalya line-of-sight demo;
+  - the observer viewshed, the visibility cost layer and the ray-traced ground truth;
+  - the optional observer removal router, the H4 understatement check and my report sections (3.2, 5.2, 8.6,
+    9.2).
+
+  I chose the visibility model parameters and the validation checks, reviewed every diff and test before
+  committing, checked the reference OpenCelliD inputs and every DOI against Crossref, and checked the reported
+  numbers against the CSV outputs.
+  <!-- From his note of 18.12.2026, list order changed to match the other statements. -->
