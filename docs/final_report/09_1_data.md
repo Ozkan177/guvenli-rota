@@ -1,4 +1,6 @@
-## 9. Discussion and limitations: data
+# 9. Discussion and limitations
+
+## 9.1 Data
 
 <!-- Owner of this part: Feyiz Ali Bozkurt (section 9 is shared with Furkan Şenol, who writes the visibility model
 part). Sources: reports/veri_fizibilite_raporu.md (sections 4, 6 and 7), reports/checks/grid.csv, needs.csv,
