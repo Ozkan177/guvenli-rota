@@ -88,7 +88,7 @@ src/guvenli_rota/routing/scene_route.py: scene_visibility -->
 In the benchmark recorded in `visibility/observer.py`, computing `visibility_cost` on a 3 km × 3 km synthetic
 `hills` scene at 10 m resolution (300 × 300 cells) with 5 observers took a median of **2.14 s** for
 `time = "day"` (1,500 m range) and **0.05 s** for `time = "night"` (300 m range). On the 30 m Antalya scene
-(334 × 334 cells, 4 observers), the visibility layer took **0.30 s** (section 8.3).
+(334 × 334 cells, 3 observers), the visibility layer took **0.30 s** (section 8.3).
 
 <!-- src/guvenli_rota/visibility/observer.py module docstring; reports/checks/demo_unseen.csv: visibility_s 0.299 -->
 
