@@ -48,6 +48,8 @@ src/guvenli_rota/scene/synthetic.py (make_observers range_night_m); scripts/buil
 **Other limitations.** WorldCover is from 2021, and at 30 m narrow roads and streams disappear. The Copernicus
 copy on AWS is the 2021 release. The three test regions are provisional and were not agreed with the supervisor.
 Only Antalya has been converted into a real-data scene so far; Saklıkent and Konya are on the common grid but
-have no observers or tasks yet. The Antalya observers and tasks were placed by hand (with a stated rule for the
-observers, section 6.4), so the Antalya demo shows one chosen setting, not a sample of settings.
-<!-- reports/veri_fizibilite_raporu.md section 6; CLAUDE.md test regions -->
+have no observers or tasks yet. The three Antalya observers were placed by a stated rule to watch the fastest
+routes of the five hand-picked tasks (T1-T5, section 6.4); the other 15 tasks come from a seeded generator. All 20
+tasks share this one observer setting, so the Antalya demo shows one chosen setting, not a sample of settings.
+<!-- reports/veri_fizibilite_raporu.md section 6; CLAUDE.md test regions;
+reports/checks/real_scene_antalya_tasks.csv (source column) -->
