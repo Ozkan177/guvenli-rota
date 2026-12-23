@@ -52,4 +52,4 @@ with their status at the end of Senior Design I:
 |---|---|---|
 | Every input can be rebuilt from scripts. | Done | Download and check scripts for every dataset, `data/data_manifest.csv` with SHA256, and a pixel-level check of the elevation and land-cover rasters (`scripts/check_data_pixels.py`). |
 | Synthetic scenes are reproducible. | Done | Scenes are regenerated from a seed and are not stored in git. The same seed gives the same scene (tests in `tests/test_synthetic.py`). |
-| Tests run on every pull request. | Done | GitHub Actions runs `pytest` on every pull request and on `main` (`.github/workflows/tests.yml`). On `main` there are 235 tests; 4 need the Antalya scenes and are skipped in CI. <!-- local pytest -q on main after PR #26: 235 passed; CI: 231 passed, 4 skipped --> |
+| Tests run on every pull request. | Done | GitHub Actions runs `pytest` on every pull request and on `main` (`.github/workflows/tests.yml`). On `main` there are 304 tests; 5 need the Antalya scenes and are skipped in CI. <!-- local pytest -q on main after PR #52: 304 passed; CI: 299 passed, 5 skipped --> |

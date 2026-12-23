@@ -38,13 +38,14 @@ Every change went through a team member before it reached `main`:
   history is the record of individual contributions.
 - **Review.** The plan was that every pull request is reviewed by a second member and merged by the team
   lead. The GitHub record shows that this was only partly followed:
-  - Of the 16 pull requests by members other than the lead, 5 have a recorded approving review (#2, #3, #23,
-    #24, #35), all by the lead.
-  - Five more were merged by the lead without a recorded review (#9, #10, #11, #13, #16).
-  - Six were merged by their author without review (#12, #30-#34).
-  - The lead's own pull requests (mostly documents, the demo and the experiment) were merged without a second
-    reviewer. Their results were checked afterwards by the members whose modules they use; for example,
-    Furkan Şenol's review comment on PR #26.
+  - Of the 24 pull requests by members other than the lead (up to #52), 10 have a recorded approving review:
+    seven by the lead (#2, #3, #23, #24, #35, #41, #42), two by Furkan Şenol (#46, #50) and one by Muhammed
+    İkbal Ceyhan (#47).
+  - Seven more were merged by another member without a recorded review (#9, #10, #11, #13, #16, #48, #49).
+  - Seven were merged by their author without a recorded review (#12, #30-#34, #52).
+  - Of the lead's own 28 pull requests (mostly documents, the demo and the experiment), only #51 has a recorded
+    review, by Furkan Şenol. The results of the others were checked afterwards by the
+    members whose modules they use; for example, Furkan Şenol's review comment on PR #26.
 - **Tests.** The test suite ran on every pull request from PR #4 on (GitHub Actions, added 19.11.2026). After
   the unreviewed merges of #30-#34, the full suite was run again on `main` and the Antalya scenes were rebuilt
   from the merged code.

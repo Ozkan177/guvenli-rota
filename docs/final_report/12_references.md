@@ -21,12 +21,31 @@ Chakraborti, T., Sreedharan, S., & Kambhampati, S. (2020). The emerging landscap
 planning & decision making. *Proceedings of the Twenty-Ninth International Joint Conference on Artificial
 Intelligence (IJCAI-20)*, Survey Track. https://doi.org/10.24963/ijcai.2020/669
 
+Čučković, Z. (2016). Advanced viewshed analysis: A Quantum GIS plug-in for the analysis of visual landscapes.
+*The Journal of Open Source Software, 1*(4), 32. https://doi.org/10.21105/joss.00032 <!-- [new] section 3.2 -->
+
+De Floriani, L., & Magillo, P. (2003). Algorithms for visibility computation on terrains: A survey. *Environment
+and Planning B: Planning and Design, 30*(5), 709-728. https://doi.org/10.1068/b12979 <!-- [new] section 3.2 -->
+
 Deb, K., Pratap, A., Agarwal, S., & Meyarivan, T. (2002). A fast and elitist multiobjective genetic algorithm:
 NSGA-II. *IEEE Transactions on Evolutionary Computation, 6*(2), 182-197. https://doi.org/10.1109/4235.996017
+
+Fisher, P. (1996). Propagating effects of database generalization on the viewshed. *Transactions in GIS, 1*(2),
+69-81. https://doi.org/10.1111/j.1467-9671.1996.tb00035.x <!-- [new] section 3.2 -->
+
+Fisher, P. F. (1993). Algorithm and implementation uncertainty in viewshed analysis. *International Journal of
+Geographical Information Systems, 7*(4), 331-347. https://doi.org/10.1080/02693799308901965 <!-- [new] section
+3.2 -->
 
 Hart, P. E., Nilsson, N. J., & Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost
 paths. *IEEE Transactions on Systems Science and Cybernetics, 4*(2), 100-107.
 https://doi.org/10.1109/TSSC.1968.300136
+
+Haverkort, H., Toma, L., & Zhuang, Y. (2009). Computing visibility on terrains in external memory. *ACM Journal
+of Experimental Algorithmics, 13*. https://doi.org/10.1145/1412228.1412233 <!-- [new] section 3.2 -->
+
+Izraelevitz, D. (2003). A fast algorithm for approximate viewshed computation. *Photogrammetric Engineering &
+Remote Sensing, 69*(7), 767-774. https://doi.org/10.14358/PERS.69.7.767 <!-- [new] section 3.2 -->
 
 Jacovi, A., & Goldberg, Y. (2020). Towards faithfully interpretable NLP systems: How should we define and evaluate
 faithfulness? *Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)*.
@@ -36,12 +55,31 @@ Kambhampati, S., Valmeekam, K., Guan, L., Verma, M., Stechly, K., Bhambri, S., S
 Position: LLMs can't plan, but can help planning in LLM-modulo frameworks. *Proceedings of the 41st International
 Conference on Machine Learning (ICML)*, PMLR 235. https://doi.org/10.48550/arXiv.2402.01817
 
+Klouček, T., Lagner, O., & Šímová, P. (2015). How does data accuracy influence the reliability of digital
+viewshed models? A case study with wind turbines. *Applied Geography, 64*, 46-54.
+https://doi.org/10.1016/j.apgeog.2015.09.005 <!-- [new] section 3.2 -->
+
 Krarup, B., Krivic, S., Magazzeni, D., Long, D., Cashmore, M., & Smith, D. E. (2021). Contrastive explanations of
 plans through model restrictions. *Journal of Artificial Intelligence Research, 72*, 533-612.
 https://doi.org/10.1613/jair.1.12813
 
+Lagner, O., Klouček, T., & Šímová, P. (2018). Impact of input data (in)accuracy on overestimation of visible
+area in digital viewshed models. *PeerJ, 6*, e4835. https://doi.org/10.7717/peerj.4835 <!-- [new] section 3.2
+-->
+
+Leenders, N., van Oijen, J., Lindelauf, R., & Cule, B. (2025). Uncertainty in visibility: A scoping review of
+the probable and fuzzy viewshed for observer location optimization. *International Journal of Geographical
+Information Science, 40*(7), 1993-2022. https://doi.org/10.1080/13658816.2025.2581833 <!-- [new] section 3.2 -->
+
 Mandow, L., & Pérez de la Cruz, J. L. (2005). A new approach to multiobjective A* search. *Proceedings of the 19th
 International Joint Conference on Artificial Intelligence (IJCAI)*.
+
+Marzouqi, M. S., & Jarvis, R. A. (2006). New visibility-based path-planning approach for covert robotic
+navigation. *Robotica, 24*(6), 759-773. https://doi.org/10.1017/S0263574706002931 <!-- [new] section 3.1 -->
+
+Riggs, P. D., & Dean, D. J. (2007). An investigation into the causes of errors and inconsistencies in predicted
+viewsheds. *Transactions in GIS, 11*(2), 175-196. https://doi.org/10.1111/j.1467-9671.2007.01040.x <!-- [new]
+section 3.2 -->
 
 Spearman, C. (1904). The proof and measurement of association between two things. *The American Journal of
 Psychology, 15*(1), 72-101. https://doi.org/10.2307/1412159 <!-- [new] H1 and H4, section 8 -->
@@ -56,9 +94,6 @@ ray tracing. *ACM Transactions on Graphics, 33*(4), Article 143. https://doi.org
 
 Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin, 1*(6), 80-83.
 https://doi.org/10.2307/3001968 <!-- [new] H5, section 8 -->
-
-<!-- TBD (Furkan Şenol, section 3): line of sight and viewshed on elevation models, and the error a coarse grid
-adds (background for H4). TBD (other section owners): any further works cited in sections 3, 5, 6, 7, 9, 10. -->
 
 ## 12.2 Datasets
 
@@ -97,3 +132,19 @@ link, not as publications.
 - OSMnx, https://osmnx.readthedocs.io; DuckDB, https://duckdb.org
 - trimesh, https://trimesh.org; Embree through embreex, https://github.com/trimesh/embreex
 - pytest, https://pytest.org
+
+Routing and GIS tools discussed in sections 3.1 and 3.2, cited by their documentation:
+
+- OSRM, https://project-osrm.org; GraphHopper, https://github.com/graphhopper/graphhopper; Valhalla,
+  https://valhalla.github.io/valhalla
+- GRASS GIS 8.4 manual (r.cost, r.walk, r.path), https://grass.osgeo.org/grass84/manuals
+- ArcGIS Pro Spatial Analyst tool reference (Distance Accumulation, Optimal Path As Line, Cost Distance),
+  https://doc.esri.com/en/arcgis-pro/latest/tool-reference/spatial-analyst
+- GRASS Development Team. (2026). *r.viewshed - GRASS GIS manual*.
+  https://grass.osgeo.org/grass-stable/manuals/r.viewshed.html
+- Čučković, Z. (2026). *QGIS Visibility Analysis plugin manual*.
+  https://landscapearchaeology.org/qgis-visibility-analysis-manual/
+- Esri. (2026). *Geodesic Viewshed (3D Analyst Tools) - ArcGIS Pro documentation*.
+  https://doc.esri.com/en/arcgis-pro/latest/tool-reference/3d-analyst/viewshed-2.html
+- Esri. (2026). *Viewshed (Spatial Analyst Tools) - ArcGIS Pro documentation*.
+  https://doc.esri.com/en/arcgis-pro/latest/tool-reference/spatial-analyst/viewshed.html
