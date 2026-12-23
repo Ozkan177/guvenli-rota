@@ -1,6 +1,6 @@
 # Güvenli Rota: proje durumu ve devam notu
 
-**Tarih:** 14.12.2026 · **main:** `5ec1b31` (PR #43 sonrası) · **CI:** main'de yeşil
+**Tarih:** 23.12.2026 · **main:** `39dab10` (PR #52 sonrası) · **CI:** main'de yeşil
 
 Bu dosya projeye yeni bir bilgisayarda ya da yeni bir Claude Code oturumunda kaldığı yerden devam etmek için
 yazıldı. Genel proje rehberi `CLAUDE.md`, görev sırası ve ekip promptları `docs/gorev_sirasi_ve_promptlar.md`.
@@ -26,13 +26,16 @@ ilgili satırı burada da güncelle.
     (Feyiz, PR #41). Antalya görevleri artık commit edilmiş CSV'den okunuyor (Feyiz, PR #42).
   - İş 9 (PR #22), İş 10 ışın izleme (PR #24), İş 12b gözlemci kaldırma demosu (PR #32), İş 13 adlandırma
     (PR #21) ve P5b Antalya görev üreteci (PR #33) bitti.
-  - **İş 14** final rapor bölümleri ve sunum (herkes, 18 Aralık). main'de: 2, 4, 5.1, 11, 12 (Özkan, PR #27-#29),
-    5.4, 6, 7, 9'un veri kısmı (Feyiz, PR #30, #34, #41, #42), 8 (PR #38), 1 (PR #39), 5.0 mimari ve 10 Senior
-    Design II taslağı (PR #43). Kalan: 3, 5.2, 5.3, 7.1-7.2, 9.2, 8.6'daki TBD, 11.4 beyanları, viewshed
-    kaynakları; sunum ve savunma. Promptlar P17-P21 (`docs/gorev_sirasi_ve_promptlar.md`, ekip klasöründe de).
+  - **İş 14** final rapor ve sunum: raporun bütün bölümleri main'de. İki sürüm var:
+    - Teslim edilecek sürüm: `docs/final_paper/` (Teams'teki ders şablonunun yapısı, Part A ve Part B; PR #51).
+      `python scripts/build_paper.py --docx` ile `reports/final_paper.docx` üretilir. Öğrenci numaralı kapak yalnız
+      yerelde: `docs/final_paper/00_cover.local.md` (git'te yok, asla commit edilmez).
+    - Uzun sürüm: `docs/final_report/` (kaynak metin, 12 bölüm).
+    - Sunum repo dışında, `guvenli-rota-sunum/` klasöründe: 15 slayt, hepsi dolu, konuşma notları Türkçe.
+    - Kalan: Word dosyasını Teams'e yüklemek (son tarih 31.12.2026 23:59); demo yapılıp yapılmayacağına dair cevap.
   - Raporu birleştirme: `python scripts/build_report.py` (PR #43) bölümleri `reports/final_report.md`'de
-    birleştirir, eksik bölümleri ve TBD satırlarını listeler; `--docx` pandoc ister (bu bilgisayarda kurulu değil).
-- Testler: `pytest -q` sonucu yerelde 298 geçen (14.12) (trimesh, rtree ve güncel Antalya sahneleri kuruluyken); CI'da
+    birleştirir, eksik bölümleri ve TBD satırlarını listeler; `--docx` pandoc ister.
+- Testler: `pytest -q` sonucu yerelde 304 geçen (23.12) (trimesh, rtree ve güncel Antalya sahneleri kuruluyken); CI'da
   Antalya sahnesi isteyen 5 test atlanır. Antalya sahneleri `data/scenes/` altında yoksa ya da eskiyse ilgili testler atlanır ya da
   düşer: önce `python scripts/build_real_scene.py`.
 
@@ -53,7 +56,7 @@ ilgili satırı burada da güncelle.
 | 11 | Senaryo ayarları (gözlemciler arası en az mesafe, kuledeki gözlemci oranı), Antalya gözlemcilerinin rotaların yakınına taşınması ve entegrasyon testleri (`scene/synthetic.py`, `scripts/build_real_scene.py`, `tests/test_integration.py`) | İkbal, Feyiz | İş 11b bitti, PR #31: Antalya gözlemcileri en hızlı rotaları görecek şekilde taşındı (hücrelerin %19,7'si, en hızlı rotaların %45,5'i görünüyor; eskiden %3,9 ve %0,7), uyarı filtresi kaldırıldı. Bu bilinçli bir senaryo seçimi; raporda öyle yazılmalı. İş 11a bitti, PR #35 (İkbal): `min_spacing_m` (varsayılan None = min(1000 m, kenar/3)), `tower_fraction`, "fastest" adı, `tests/test_integration.py` (16 test). |
 | 12 | Gözlemci kaldırma seçeneği, danışmanın önerisi (`routing/observer_removal.py`) | Furkan, Feyiz | Çekirdek bitti (İş 12a, PR #23). Demo (İş 12b, Feyiz) bitti, PR #32: `scripts/demo_observer_removal.py`, İş 11'den sonra yeniden üretildi: T3'te G2 kaldırılınca rota görünmeyen rotadan %0,5 uzun, görünürlük %4,3'ten %1,5'e iniyor; 10 görevin 7'sinde bir gözlemci kaldırılıyor (`reports/checks/demo_observer_removal_tasks.csv`). Ek özellik: ana akıştan bağımsız, gerekirse çıkarılır (bölüm 6). Rapordaki 5.4 PR #34'te, İş 11 sonrası yeniden üretim ve 5.4 güncellemesi PR #41'de. Prompt P15 |
 | 13 | Adlandırma: w_vis = 0 rotası "shortest" değil "fastest" (demo, deney, README, rapor) | Özkan | Bitti: demo betiği, testi, demo çıktıları, README, sunum planı. `scene_route.py` docstring'i ve `test_scene_route.py` İkbal'in, onlara dokunulmadı |
-| 14 | Final rapor bölümleri ve sunum (`docs/final_report/`) | Herkes | Sürüyor. main'de: 1 (PR #39), 2, 4, 5.1 (PR #27), 5.4 (Feyiz, PR #34), 6, 7, 9'un veri kısmı (Feyiz, PR #30), 8 (PR #38), 11 (PR #28; 11.2 PR #38'de GitHub kaydına göre düzeltildi), 12 (PR #29). 5.0 ve 10 (taslak) PR #43'te. Bekleyen: 3.1, 5.3, 7.1-7.2 (İkbal, P17-İ), 3.2, 5.2, 8.6'daki TBD, 9.2 (Furkan, P18-F), temiz klon ve sayı kontrolü (Feyiz, P19-Fe), 11.4 beyanları (herkes, P21-H), 10'a üye notları (P14-H), kaynakların 12'ye taşınması (Özkan). Sunum planı `docs/presentation_plan.md`. Hedef 18 Aralık |
+| 14 | Final rapor bölümleri ve sunum (`docs/final_report/`, `docs/final_paper/`) | Herkes | Yazım bitti. 3.1, 5.3, 7.1-7.2 (İkbal, PR #46); 5.2 ve 8.6, 9.2, 3.2 (Furkan, PR #47-#49); 5.4 ve 9.1 düzeltmeleri (Feyiz, PR #50); 10, 11 ve ders şablonundaki rapor (Özkan, PR #51); Feyiz'in slayt metinleri (PR #52). Kalan: Teams'e yükleme ve olursa demo |
 | P5b | Antalya için tohumlu görev üreteci (20 görev, yaya/araç, gündüz/gece) | Feyiz | Bitti, PR #33: `converter.generate_tasks` (seed 0). T1-T5 elle seçilmiş hâliyle kaldı, çünkü gözlemciler bunlara göre yerleştirildi; T6-T20 üreteçten. Her yaya/araç x gündüz/gece için 5 görev, araç uçları araç yolunda; 20 görevin hepsi iki sahnede de rota buluyor. Planlayıcı modu henüz kullanmıyor (araç görevleri yaya gibi planlanıyor). Antalya demosu yeniden çalıştırılırsa 20 görev arasından seçer. PR #42'den beri görevler `reports/checks/real_scene_antalya_tasks.csv`'den okunuyor, üreteç yalnız `--regenerate-tasks` ile çalışıyor |
 
 ## 3. Birleşen PR'lar
@@ -103,6 +106,15 @@ ilgili satırı burada da güncelle.
 | #41 | Bozkurt-FeyizAli | Gözlemci kaldırma demosu İş 11 sonrası yeniden üretildi, 5.4 güncellendi (Özkan onayladı) |
 | #42 | Bozkurt-FeyizAli | Antalya görevleri commit edilmiş CSV'den okunuyor, `--regenerate-tasks` (Özkan onayladı) |
 | #43 | Ozkan177 | Final rapor: 5.0 mimari, 10 Senior Design II taslağı, `scripts/build_report.py`, promptlar P17-P21 |
+| #44 | Ozkan177 | PR #41-#43 sonrası durum |
+| #45 | Ozkan177 | Raporu docx'e çevirirken şekil yolu düzeltmesi |
+| #46 | muhammedceyhan | Final rapor: 3.1, 5.3, 7.1-7.2 (Furkan onayladı) |
+| #47 | Nightwolf37 | Final rapor: 5.2 ve 8.6 H4 analizi, `scripts/check_h4_understatement.py` (İkbal onayladı) |
+| #48 | Nightwolf37 | Final rapor: 9.2; `09_data_limitations.md` -> `09_1_data.md` |
+| #49 | Nightwolf37 | Final rapor: 3.2 |
+| #50 | Bozkurt-FeyizAli | Final rapor: 5.4 ve 9.1 düzeltmeleri (Furkan onayladı) |
+| #51 | Ozkan177 | Ders şablonundaki rapor (Part A, Part B), `scripts/build_paper.py`, 10 ve 11 (Furkan onayladı) |
+| #52 | Bozkurt-FeyizAli | Kısım 3 ve 9 için slayt metinleri ve konuşma notları (`docs/presentation_feyiz.md`) |
 
 #30-#34 inceleme olmadan, yazarı tarafından birleştirildi (08.12.2026).
 
@@ -234,25 +246,14 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
   olur. Gözlemciye yaklaşırken o gözlemcinin görüşü hâlâ sayılır.
 - İş 12 bir ek özellik: varsayılan kapalı, yalnız kendi dosyalarında (`routing/observer_removal.py`, `tests/test_observer_removal.py`, `scripts/demo_observer_removal.py` ve çıktıları, rapordaki 5.4). Ana akıştaki modüller (sahne, görünürlük, A*, `scene_route`, demo, İş 8 deneyi) onu import etmez ve onun için değiştirilmez; `routing/__init__.py` de onu dışa açmaz. Gerekirse bu dosyalar silinip rapordaki 5.4 çıkarılarak geri alınır, başka hiçbir test ya da betik bozulmaz. Önceliği İş 8, 11 ve 13'ün arkasında; final teslimine yetişmezse raporda "ek özellik, sıradaki iş" olarak geçer. (Karar 03.12.2026.)
 
-**Açık işler (sahipleriyle, 14.12.2026):** ayrıntılı promptlar `docs/gorev_sirasi_ve_promptlar.md`'nin sonunda (P17-P21)
-ve ekip klasöründeki kişisel dosyalarda.
-- **İkbal (P17-İ):** rapor 5.3 (`05_3_routing.md`), 3.1 rota planlama ve benzer sistemler (`03_1_routing.md`),
-  7.1-7.2 paket yapısı ve testler (`07_1_implementation.md`; `07_reproducibility.md` -> `07_3_reproducibility.md`).
-  Sunumda 4 ve 6.
-- **Furkan (P18-F):** rapor 5.2 (`05_2_visibility.md`), 8.6'daki TBD, 9.2 (`09_2_visibility_model.md`;
-  `09_data_limitations.md` -> `09_1_data.md`), 3.2 görünürlük ve benzer GIS araçları (`03_2_visibility.md`).
-  Sunumda 5 ve 8.
-- **Feyiz (P19-Fe):** temiz klonda README komutlarının kontrolü ve kendi bölümlerindeki sayıların CSV'lerle
-  karşılaştırılması (dosya değiştirmez). Sunumda 3 ve 9.
-- **Herkes:** 11.4 beyanı (P21-H, Özkan'a), slayt içeriği ve 10 için notlar (P14-H, Özkan'a), savunma hazırlığı
-  (P20-H: herkes commit ettiği her satırı açıklayabilmeli). Kaynaklar kendi dosyasının sonundaki
-  `<!-- REFERENCES for section 12: ... -->` yorumuna; 12'ye Özkan taşır. PR'a bir arkadaş reviewer, birleştirmeyi
-  Özkan yapar.
-- **Özkan:** kaynakları 12'ye taşımak, 11.4'ü doldurmak, raporu birleştirip Word/PDF yapmak (pandoc gerekli),
-  slaytları tek dosyada toplamak ve prova, README'nin son hali (test sayısı 298; 5.0'daki sayılar da son
-  birleştirmeden sonra güncellenecek), temiz klon sonuçlarına göre düzeltmeler, `v0.1-cse491` etiketi.
-  Kullanıcının kararı bekleyenler: LICENSE dosyası (kod için; veri lisansları ayrı), Teams'te 5 görüşme formu ve
-  repo bağlantısının yüklü olduğunun kontrolü.
+**Açık işler (23.12.2026):**
+- **Özkan:** `reports/final_paper.docx`'i son kez açıp Teams'teki "Final Report" ödevine yüklemek. Teams'te beş
+  görüşme formunun yüklü olduğunu kontrol etmek.
+- **Demo:** final demosu olup olmayacağı soruldu, cevap bekleniyor. Olursa: sunum dosyasını ekibe göndermek, süre
+  tutarak prova, demoyu sunum yapılacak bilgisayarda denemek, savunma hazırlığı (P20-H: herkes commit ettiği her
+  satırı açıklayabilmeli).
+- **Karar bekleyen:** kod için LICENSE dosyası (veri lisansları ayrı) ve `v0.1-cse491` etiketi.
+- Promptlar P17-P21 tamamlanan işlere ait; P20-H (savunma) hâlâ geçerli.
 
 ## 7. Hazır promptlar
 
