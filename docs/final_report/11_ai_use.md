@@ -100,7 +100,14 @@ Collected with prompt P12-H; paste here unchanged. -->
   other members' code (the default distance between observers, which pull request the integration tests go
   into) were made together with the team lead.
   <!-- Translated from his Turkish note of 16.12.2026; wording to be confirmed by him. -->
-- **Feyiz Ali Bozkurt:** **TBD**
+- **Feyiz Ali Bozkurt:** Used Claude Code to write and test:
+  - the OSM building layer and the real-data scene converter;
+  - the two Antalya scenes with their observers, and the task generator;
+  - the observer removal demo and my report sections (5.4, 6, 7.3 and the data part of 9).
+
+  I read the changes before committing them and approved each push. The tests, the scene builds and the
+  comparison of the report numbers with the CSV files were run with the tool on my own machine.
+  <!-- From docs/presentation_feyiz.md on feature/presentation-feyiz (PR #52), 23.12.2026; unchanged. -->
 - **Furkan Şenol:** Used Claude Code to draft and test:
   - the line-of-sight module and the Antalya line-of-sight demo;
   - the observer viewshed, the visibility cost layer and the ray-traced ground truth;
