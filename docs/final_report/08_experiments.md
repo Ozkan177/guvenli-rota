@@ -196,8 +196,8 @@ All correlations are significant (p < 1e-10). The grid estimate still ranks rout
 its error on a single route can be large: at 30 m it is off by up to 40 pp.
 
 **The error changes sign with cell size.**
-- **At 5 and 10 m** the grid slightly understates visibility: more routes are under ground truth than over it.
-  The cause has not been analysed yet.
+- **At 5 and 10 m** the grid slightly understates visibility: more routes are under ground truth than over it
+  (see the cause below).
 - **At 30 m** the grid overstates visibility (mean error +2.45 and +3.84 pp). A building smaller than a 30 m
   cell often covers no cell centre, so it disappears from the grid and the ground behind it counts as open
   (section 5.1). This is the effect the advisor saw in the first demo (meeting 5).
@@ -211,9 +211,25 @@ error, which ray tracing puts at 0.45 to 1.41 pp.
 
 <!-- reports/checks/exp_visibility_summary.csv: h4_spearman_rho, h4_mean_abs_diff_pp -->
 
-<!-- TBD (Furkan Şenol): one paragraph on why the 5 and 10 m grids understate visibility against ground truth
-(cell-centre target vs exact sample position, obstacle cells zeroed in the grid layer, prisms vs rasterised
-footprints). -->
+**Why the 5 and 10 m grids understate visibility.** The negative bias comes from bilinear interpolation across
+rasterised building walls in `line_of_sight` (`connectivity/line_of_sight.py`, `_bilinear` on `scene.surface()`).
+Because `surface()` adds building height directly to ground elevation, a building edge is a vertical step on the
+grid. Bilinear sampling smooths that step into a ramp that extends up to one cell width (5 or 10 m) into adjacent
+free cells, blocking rays that pass beside a building outside its true vector prism. Two other candidate causes
+do not explain the bias, checked across all 400 routes at 5 and 10 m (`scripts/check_h4_understatement.py`):
+zeroing obstacle cells in `visibility_cost` has no effect on `visible_est_pct` because A* blocks
+`scene.obstacle_mask()` and forbids diagonal corner cutting (0.0 % of 1 m route samples fall inside an obstacle
+cell on the route's own grid), and evaluating ray-traced ground truth at cell centres instead of exact 1 m sample
+points leaves the mean error nearly unchanged (−0.86 and −1.35 pp at 2 % buildings; −0.21 and −0.12 pp at 10 %).
+Without buildings, terrain-only errors stay small (−0.11 to +0.18 pp). When `obstacle_heights` is sampled by
+nearest cell instead of bilinearly while keeping bilinear terrain, the bias flips positive in every setting
+(+1.15 and +1.04 pp at 2 % buildings; +0.21 and +0.56 pp at 10 %), because the remaining cell-centre
+rasterisation rule (`all_touched = False`) drops small vehicles and building edges that miss cell centres—the
+same omission effect that dominates at 30 m.
+
+<!-- scripts/check_h4_understatement.py, reports/checks/h4_understatement.csv (400 routes: hills, seeds 0-4,
+5 and 10 m, 2 % and 10 % buildings); src/guvenli_rota/connectivity/line_of_sight.py (_bilinear);
+src/guvenli_rota/routing/astar.py (blocked cells, no corner cutting) -->
 
 ## 8.7 Summary
 
