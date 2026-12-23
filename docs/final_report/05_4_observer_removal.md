@@ -54,8 +54,14 @@ Task T3:
 Observer G2 stands about 290 m from the start of T3. The removal route makes a small detour to pass next to G2,
 removes it there, and then follows the unseen route to the goal. It is 14 m (0.5 %) longer than the unseen route,
 and its visible fraction falls from 4.3 % to 1.5 %. If G2 stayed, the same route would be visible 8.3 % of the
-way, because the detour runs through G2's view. Figure 5.x (`reports/figures/demo_observer_removal.png`) shows
-the three routes, the removal point and the area that only G2 sees.
+way, because the detour runs through G2's view. Figure 5.1 shows the three routes, the removal point and the area
+that only G2 sees.
+
+![Observer removal demo, synthetic hills scene, seed 4, task T3](../../reports/figures/demo_observer_removal.png)
+
+*Figure 5.1. Observer removal on the synthetic hills scene (seed 4, 10 m, task T3). Orange line: fastest route; blue:
+unseen route; dashed green: removal route. Star: the point where G2 is removed. Orange area: cells seen only by G2,
+not counted after the removal; red area: cells seen by an observer that stays.*
 
 Over all 10 tasks of the same scene an observer is removed in 7 (G2 three times, G3 and G4 twice each)
 <!-- reports/checks/demo_observer_removal_tasks.csv -->. Compared with the unseen route, the removal route is less
