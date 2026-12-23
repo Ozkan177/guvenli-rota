@@ -63,9 +63,9 @@ AI output was treated as a draft that can be wrong. Three examples from this sem
   the Embree ray tracer and compared it with trimesh's own ray tracer on 20 routes before using any result. The
   two gave identical values (PR #26).
 - **A claim from stand-in libraries.** The tool first tested the synthetic scenes with simple stand-ins for
-  rasterio and shapely, and from that run it claimed that small buildings vanish at 30 m: the share of obstacle
-  cells fell from 10 % to 8.5 %. Run with the real libraries on a member's machine, the share was about 10 % at
-  all three resolutions, and the claim was dropped before it reached the report.
+  rasterio and shapely, and from that run it claimed that the share of obstacle cells fell from 10 % at 5 m to
+  8.5 % at 30 m. Run with the real libraries on a member's machine, the share was about 10 % at all three
+  resolutions, and the claim was dropped before it reached the report.
 
 - **Reference data and citations.** During the Antalya line-of-sight demo, entries from an OpenCelliD file
   other than the reference snapshot were written into `data/data_manifest.csv` as duplicates. The manifest was
@@ -99,7 +99,7 @@ Collected with prompt P12-H; paste here unchanged. -->
   I made every commit myself after running all tests and scripts on my own machine. Decisions that affect
   other members' code (the default distance between observers, which pull request the integration tests go
   into) were made together with the team lead.
-  <!-- Translated from his Turkish note of 16.12.2026; wording to be confirmed by him. -->
+  <!-- Translated from his Turkish note of 16.12.2026; confirmed by him on 23.12.2026. -->
 - **Feyiz Ali Bozkurt:** Used Claude Code to write and test:
   - the OSM building layer and the real-data scene converter;
   - the two Antalya scenes with their observers, and the task generator;
