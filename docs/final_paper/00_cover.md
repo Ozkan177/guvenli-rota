@@ -14,4 +14,4 @@ same apart from the numbers. -->
 | **Group members (name, no.)** | Özkan Damdelen; Muhammed İkbal Ceyhan; Furkan Şenol; Feyiz Ali Bozkurt (student numbers in the submitted copy) |
 | **Project supervisor** | Dr. Öğr. Üyesi Taner Danışman |
 | **Repository (URL)** | https://github.com/Ozkan177/guvenli-rota |
-| **Submission date** | TBD (date of upload) |
+| **Submission date** | 23.12.2026 |
