@@ -56,14 +56,28 @@ Every change went through a team member before it reached `main`:
 
 ## 11.3 Where the tool was wrong
 
-AI output was treated as a draft that can be wrong. One example from this semester:
+AI output was treated as a draft that can be wrong. Three examples from this semester:
 
 - **Run-time estimate.** Before the ray-traced reference was added to the experiment, the tool estimated that
   a full run would take about half an hour. Measured on one seed, it did not finish in an hour. We switched to
   the Embree ray tracer and compared it with trimesh's own ray tracer on 20 routes before using any result. The
   two gave identical values (PR #26).
+- **A claim from stand-in libraries.** The tool first tested the synthetic scenes with simple stand-ins for
+  rasterio and shapely, and from that run it claimed that the share of obstacle cells fell from 10 % at 5 m to
+  8.5 % at 30 m. Run with the real libraries on a member's machine, the share was about 10 % at all three
+  resolutions, and the claim was dropped before it reached the report.
 
-<!-- TBD: one or two more examples from the member notes, if any -->
+- **Reference data and citations.** During the Antalya line-of-sight demo, entries from an OpenCelliD file
+  other than the reference snapshot were written into `data/data_manifest.csv` as duplicates. The manifest was
+  restored and the demo was run again on the reference file (commits 2147f98, 8cbab9a, 704e7b4). When section
+  3.2 was drafted, two DOIs for classic viewshed papers taken from web summaries were wrong: one did not
+  resolve and one pointed to an unrelated paper. Every citation in that section was then checked against the
+  Crossref API.
+
+<!-- Second example: Muhammed İkbal Ceyhan's note (16.12.2026). Checked with make_scene("hills", 0) at 5, 10
+and 30 m: obstacle_mask().mean() = 9.98 %, 10.5 %, 10.09 %. The H4 effect in section 8.6 is about visibility,
+not the obstacle share. Third example: Furkan Şenol's note (18.12.2026); the three commits exist on main
+(07.11.2026 and 21.11.2026). -->
 
 ## 11.4 Member statements
 
@@ -77,6 +91,30 @@ Collected with prompt P12-H; paste here unchanged. -->
 
   I wrote the prompts, decided the scope and the experiment settings, read every diff before committing, and
   checked the reported numbers against the CSV files.
-- **Muhammed İkbal Ceyhan:** **TBD**
-- **Feyiz Ali Bozkurt:** **TBD**
-- **Furkan Şenol:** **TBD**
+- **Muhammed İkbal Ceyhan:** Used Claude Code to write and test:
+  - the A* planner with slope and visibility cost, and routing on scenes;
+  - the synthetic scene generator with the observer settings, and the integration tests;
+  - my report sections (3.1, 5.3, 7.1-7.2).
+
+  I made every commit myself after running all tests and scripts on my own machine. Decisions that affect
+  other members' code (the default distance between observers, which pull request the integration tests go
+  into) were made together with the team lead.
+  <!-- Translated from his Turkish note of 16.12.2026; confirmed by him on 23.12.2026. -->
+- **Feyiz Ali Bozkurt:** Used Claude Code to write and test:
+  - the OSM building layer and the real-data scene converter;
+  - the two Antalya scenes with their observers, and the task generator;
+  - the observer removal demo and my report sections (5.4, 6, 7.3 and the data part of 9).
+
+  I read the changes before committing them and approved each push. The tests, the scene builds and the
+  comparison of the report numbers with the CSV files were run with the tool on my own machine.
+  <!-- From docs/presentation_feyiz.md on feature/presentation-feyiz (PR #52), 23.12.2026; unchanged. -->
+- **Furkan Şenol:** Used Claude Code to draft and test:
+  - the line-of-sight module and the Antalya line-of-sight demo;
+  - the observer viewshed, the visibility cost layer and the ray-traced ground truth;
+  - the optional observer removal router, the H4 understatement check and my report sections (3.2, 5.2, 8.6,
+    9.2).
+
+  I chose the visibility model parameters and the validation checks, reviewed every diff and test before
+  committing, checked the reference OpenCelliD inputs and every DOI against Crossref, and checked the reported
+  numbers against the CSV outputs.
+  <!-- From his note of 18.12.2026, list order changed to match the other statements. -->

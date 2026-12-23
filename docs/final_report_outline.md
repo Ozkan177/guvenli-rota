@@ -10,6 +10,18 @@ File names: `NN_name.md` for a whole section, `NN_M_name.md` for subsection N.M 
 heading of a file is its section number (`# 8. Experiments and results` or `## 5.2 Visibility`). The script
 removes the `<!-- source -->` comments and sets the heading levels, so keep a source comment under every number.
 
+**What is handed in (16.12.2026).** The course published a template on Teams (`docs/CSE491_Final_Report_Template.docx`,
+local copy, not in git): Part A is the skeleton of the Senior Design II conference paper (Title and Abstract,
+I Introduction, II Related Work, III Proposed System with an architecture figure, IV Implementation,
+V Preliminary Results, VI Discussion and Limitations, VII Conclusion and Future Work, IEEE references) in 6-10
+pages of prose, and Part B (2-3 pages) records the semester: B.1 prototype and demo scenario, B.2 capability
+status, B.3 repository and how to run it, B.4 individual contributions with evidence, B.5 plan for Senior
+Design II. Single-column Word, deadline 31.12.2026 23:59 on Teams. The handed-in text is in
+`docs/final_paper/` and is built with `python scripts/build_paper.py --docx` (pandoc, the template as style
+reference). It is condensed from the sections below, which stay as the long version with source notes; when a
+section below changes, update the matching paragraph in `docs/final_paper/` too. Student numbers are only in
+the git-ignored `docs/final_paper/00_cover.local.md`, because the repository is public.
+
 Rules for every section:
 - Use only what is in the repository code and under `reports/`. Do not invent numbers; write **TBD** until a
   result exists, and note which file each number comes from.
