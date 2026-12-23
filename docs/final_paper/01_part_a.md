@@ -229,8 +229,9 @@ scene it shows the task whose fastest route is the most visible (Fig. 3 and Fig.
 (seed 2, 10 m, task T8) the fastest route is 2,760 m long and in view on 60.1 % of its length; the unseen route
 is 2,877 m (4.2 % longer) and in view on 10.6 %. In Antalya (task T6) the fastest route is 8,612 m and in
 view on 60.3 %; the unseen route is fully hidden but 11,362 m long (31.9 % longer), because the observers
-cover the centre of the region. The Antalya observers were placed on purpose near the routes of hand-picked
-tasks, so a strongly visible fastest route there is partly a choice of scenario. On this 334 × 334 cell scene
+cover the centre of the region. The Antalya observers were placed by a stated rule to watch the fastest
+routes of five hand-picked tasks (the other 15 tasks come from a seeded generator), so a strongly visible
+fastest route there is partly a choice of scenario. On this 334 × 334 cell scene
 the visibility layer took 0.30 s and the two routes 0.12 s and 0.23 s on one desktop, well within the 10 s
 target for a query on a 10 km × 10 km area.
 
@@ -295,8 +296,8 @@ coverage.
 Other limits come from the model and the experiment. The synthetic scenes are simple, with box-shaped
 buildings and no trees. The experiment uses day-time visibility only, and all routes are planned as
 pedestrian routes, although every task carries a mode. The weight w_vis = 5 and the slope scale of 10° were
-set by hand. The Antalya observers and tasks were placed by hand, so the Antalya demo shows one chosen
-setting.
+set by hand. All 20 Antalya tasks share one observer setting, placed by a rule around five hand-picked tasks,
+so the Antalya demo shows one chosen setting.
 
 At 5 and 10 m the grid slightly understates visibility against ground truth (mean signed error −0.87 and
 −1.36 points with 2 % buildings). A check over all 400 routes at these resolutions traced this to the bilinear
