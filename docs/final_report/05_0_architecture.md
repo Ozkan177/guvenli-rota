@@ -83,9 +83,9 @@ already a library with a small entry point (`scene_route.plan_route`), the backe
 
 ### Code size and tests
 
-The package has 2,687 lines of Python in 11 modules (not counting `__init__.py`), and there are 26 scripts and
-16 test files. On `main`, `pytest -q` runs 281 tests locally. The tests that need the locally built Antalya
+The package has 2,737 lines of Python in 11 modules (not counting `__init__.py`), and there are 30 scripts and
+18 test files. On `main`, `pytest -q` runs 304 tests locally. The tests that need the locally built Antalya
 scenes are skipped when the scenes are missing, as in CI.
 
-<!-- wc -l src/guvenli_rota/**/*.py = 2687 (main at 14.12.2026, before PR #41/#42); ls scripts/*.py = 26;
-ls tests/test_*.py = 16; pytest -q: 281 passed (README, Status). Update after the last merge. -->
+<!-- wc -l of src/guvenli_rota without __init__.py = 2737; ls scripts/*.py = 30; ls tests/test_*.py = 18;
+pytest -q: 304 passed; main at 23.12.2026, after PR #52. -->

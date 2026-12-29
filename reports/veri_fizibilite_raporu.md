@@ -1,7 +1,7 @@
 # Faz 0: Veri Fizibilite Raporu
 
 **Proje:** Görev Kritik Sistemler İçin Güvenli Rota Belirleme ve Rota Tercihinin Gerekçelendirilmesi (CSE 491, Grup 7)
-**Danışman:** Dr. Öğr. Üyesi Taner Danışman
+**Danışman:** Doç. Dr. Taner Danışman
 **Tarih:** 28.10.2026
 **Amaç:** Öneride kullanacağımızı söylediğimiz açık verilerin gerçekten indirilebildiğini, test bölgelerini kapsadığını, beklenen çözünürlükte olduğunu ve projede işe yarayacağını sayılarla göstermek.
 

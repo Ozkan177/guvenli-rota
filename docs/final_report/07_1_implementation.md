@@ -53,7 +53,7 @@ There are 27 scripts in four groups. Each one gives its inputs and outputs in it
 
 ### What the tests check
 
-The tests are in `tests/`, one file per module or script. `pytest -q` collects 300 tests in 17 files.
+The tests are in `tests/`, one file per module or script. `pytest -q` collects 304 tests in 18 files.
 Parametrised tests count once per parameter set.
 
 | Area | Test file (tests) | What is checked |
@@ -69,7 +69,7 @@ Parametrised tests count once per parameter set.
 | Observer removal | `test_observer_removal.py` (11), `test_demo_observer_removal.py` (4) | The optional mode of section 5.4 and its demo. |
 | Evaluation | `test_metrics.py` (18) | Length, resampling, visible share, the same share at 30 m and 5 m for the same route, and the paired statistics on hand-computed cases. |
 | Demo and experiment | `test_demo_unseen_route.py` (5), `test_exp_visibility.py` (14) | Task selection, one row per route, the 5 m estimate equals the 5 m reference, the summary on a hand-computed table, and the ground-truth columns. |
-| Manifest and report | `test_manifest.py` (4), `test_build_report.py` (10) | One manifest row per file. The report sections are joined in order, source comments are removed, and open lines are listed. |
+| Manifest and report | `test_manifest.py` (4), `test_build_report.py` (10), `test_build_paper.py` (4) | One manifest row per file. The sections of both report versions are joined in order, source comments are removed, and open lines are listed. |
 | Integration | `test_integration.py` (16) | The whole main pipeline, see below. |
 
 Three kinds of checks recur:
@@ -78,7 +78,7 @@ Three kinds of checks recur:
   visible than the fastest one.
 - **Independent implementations.** NetworkX's A\* for the router, and ray tracing for the grid viewshed.
 
-<!-- pytest --collect-only -q: per-file counts above, 300 collected (16.12.2026); test names in each file;
+<!-- pytest --collect-only -q: per-file counts above, 304 collected (23.12.2026); test names in each file;
 test_astar.py::test_matches_networkx_astar (25 seeds) and test_astar_visibility.py::test_matches_networkx_with_visibility_and_blocked
 (20 seeds) = 45 random grids. -->
 
@@ -132,9 +132,8 @@ tests/test_exp_visibility.py (pytest.importorskip("trimesh"), ("rtree")). -->
 Five tests in `test_real_scene.py` check the built Antalya scenes in `data/scenes/`. These scenes are not in git
 (section 7.3), so the tests are skipped when the scenes have not been built. This is always the case in CI.
 
-On 16.12.2026, `pytest -q` gave **295 passed, 5 skipped** in about 5 s. The run was on a machine without the
-Antalya scenes, on a branch from `main` (commit `48417ac`). On a machine with the scenes built, all 300 run.
+On 23.12.2026, on `main` after PR #52, `pytest -q` gave **304 passed** in about 10 s on a machine with the
+Antalya scenes built. The CI run of the same commit gave **299 passed, 5 skipped**.
 
-<!-- pytest -q -rs on 16.12.2026: "295 passed, 5 skipped in 5.04s"; skip reason "data/scenes/antalya_dem not
-built, run scripts/build_real_scene.py" (test_real_scene.py lines 213, 221, 230, 237, 247). Section 5.0 gives
-281 tests on 14.12.2026, before PR #41-#43. -->
+<!-- Local run and CI run on main, 23.12.2026 (39dab10): "304 passed in 10.39s", "299 passed, 5 skipped". Skip reason "data/scenes/antalya_dem not
+built, run scripts/build_real_scene.py" (test_real_scene.py lines 213, 221, 230, 237, 247). -->

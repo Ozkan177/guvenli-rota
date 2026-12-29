@@ -1,7 +1,7 @@
 # Güvenli Rota: Safe Route Planning for Mission-Critical Systems
 
 CSE 491 Senior Design, Group 7, Akdeniz University, Department of Computer Engineering.
-Advisor: Asst. Prof. Dr. Taner Danışman.
+Advisor: Assoc. Prof. Dr. Taner Danışman.
 Team: Özkan Damdelen (lead), Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt, Furkan Şenol.
 
 The system proposes several routes for a field team or vehicle. Each route has three costs: travel time,
@@ -14,7 +14,7 @@ is checked against the planner's own computation, and explanations that do not m
 
 - Phase 0 (data feasibility) is done: five open datasets are downloaded for three test regions and
   aligned on a common 30 m grid. See `reports/veri_fizibilite_raporu.md`.
-- On `main` (PRs #1-#36): the planner runs in two environments, synthetic 3D scenes where the ground truth
+- On `main` (PRs #1-#52): the planner runs in two environments, synthetic 3D scenes where the ground truth
   is known and scenes built from real open data, both in one scene format (`docs/scene_format.md`).
   - Scene format: load, save, validate, `surface()` (`src/guvenli_rota/scene/core.py`).
   - Synthetic scene generator: flat and hills terrain, buildings, vehicles, observers and tasks from a seed,
@@ -32,11 +32,12 @@ is checked against the planner's own computation, and explanations that do not m
   - Ray-traced ground-truth visibility on a triangle mesh of the scene (`src/guvenli_rota/visibility/ground_truth.py`).
   - Optional observer removal mode, an extra feature suggested by the advisor, with its own demo
     (`src/guvenli_rota/routing/observer_removal.py`, `scripts/demo_observer_removal.py`).
-- In progress (December 2026): the final report (`docs/final_report/`) and the presentation.
+- Final report: the long version is in `docs/final_report/` (`scripts/build_report.py`), the version in the
+  course template in `docs/final_paper/` (`scripts/build_paper.py`).
 - Senior Design II: multi-objective search (NAMOA*, NSGA-II), the Turkish justification by a language model
   and a map interface.
 
-Tests run on every pull request (`.github/workflows/tests.yml`). On `main` there are 281 tests; 5 of them need
+Tests run on every pull request (`.github/workflows/tests.yml`). On `main` there are 304 tests; 5 of them need
 the Antalya scenes under `data/scenes/` and are skipped in CI, where the data is not available.
 
 ```bash
@@ -215,10 +216,10 @@ Raw data is not stored in this repository. Each download is logged in `data/data
 
 | Member | GitHub username | Responsible for | Pull requests |
 |---|---|---|---|
-| Özkan Damdelen (lead) | Ozkan177 | Phase 0 data pipeline and feasibility report (`scripts/download_*.py`, `scripts/check_*.py`, `scripts/build_grid.py`, `scripts/h1_antalya.py`; committed before the PR workflow started), scene format (`src/guvenli_rota/scene/core.py`), evaluation metrics (`src/guvenli_rota/evaluation/`), end-to-end demo (`scripts/demo_unseen_route.py`), first experiment (`scripts/exp_visibility.py`), CI and project documents | #1, #4, #5, #6, #7, #8, #14, #15, #17, #18, #19, #20, #21, #22, #25, #26, #27, #28, #29, #36 |
-| Muhammed İkbal Ceyhan | muhammedceyhan | Weighted A* with visibility cost and routing on scenes (`src/guvenli_rota/routing/`), synthetic scene generator (`src/guvenli_rota/scene/synthetic.py`, `scripts/make_synthetic_scenes.py`), scenario settings and integration tests (`tests/test_integration.py`) | #3, #9, #10, #16, #35 |
-| Feyiz Ali Bozkurt | Bozkurt-FeyizAli | OSM building layer (`scripts/build_buildings.py`, `scripts/check_buildings.py`), real-data scene converter (`src/guvenli_rota/scene/converter.py`, `scripts/build_real_scene.py`), Antalya observers and task generator, observer removal demo (`scripts/demo_observer_removal.py`) | #2, #12, #30, #31, #32, #33, #34 |
-| Furkan Şenol | Nightwolf37 | Line of sight (`src/guvenli_rota/connectivity/`, `scripts/los_demo.py`), observer visibility and ray-traced ground truth (`src/guvenli_rota/visibility/`), observer removal mode (`src/guvenli_rota/routing/observer_removal.py`) | #11, #13, #23, #24 |
+| Özkan Damdelen (lead) | Ozkan177 | Phase 0 data pipeline and feasibility report (`scripts/download_*.py`, `scripts/check_*.py`, `scripts/build_grid.py`, `scripts/h1_antalya.py`; committed before the PR workflow started), scene format (`src/guvenli_rota/scene/core.py`), evaluation metrics (`src/guvenli_rota/evaluation/`), end-to-end demo (`scripts/demo_unseen_route.py`), first experiment (`scripts/exp_visibility.py`), CI and project documents | #1, #4, #5, #6, #7, #8, #14, #15, #17, #18, #19, #20, #21, #22, #25, #26, #27, #28, #29, #36, #37, #38, #39, #40, #43, #44, #45, #51 |
+| Muhammed İkbal Ceyhan | muhammedceyhan | Weighted A* with visibility cost and routing on scenes (`src/guvenli_rota/routing/`), synthetic scene generator (`src/guvenli_rota/scene/synthetic.py`, `scripts/make_synthetic_scenes.py`), scenario settings and integration tests (`tests/test_integration.py`) | #3, #9, #10, #16, #35, #46 |
+| Feyiz Ali Bozkurt | Bozkurt-FeyizAli | OSM building layer (`scripts/build_buildings.py`, `scripts/check_buildings.py`), real-data scene converter (`src/guvenli_rota/scene/converter.py`, `scripts/build_real_scene.py`), Antalya observers and task generator, observer removal demo (`scripts/demo_observer_removal.py`) | #2, #12, #30, #31, #32, #33, #34, #41, #42, #50, #52 |
+| Furkan Şenol | Nightwolf37 | Line of sight (`src/guvenli_rota/connectivity/`, `scripts/los_demo.py`), observer visibility and ray-traced ground truth (`src/guvenli_rota/visibility/`), observer removal mode (`src/guvenli_rota/routing/observer_removal.py`) | #11, #13, #23, #24, #47, #48, #49 |
 
 ## AI use
 

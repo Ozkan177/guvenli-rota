@@ -52,9 +52,9 @@ presentation laptop, the saved figures and the table are shown instead.
 
 ## B.3 Repository and How to Run It
 
-The repository is https://github.com/Ozkan177/guvenli-rota. The `main` branch holds the working code. Every
-change is made on a `feature/<topic>` branch and merged into `main` through a pull request, and GitHub
-Actions runs the test suite on every pull request. Large data is not stored in the repository; synthetic
+The repository is https://github.com/Ozkan177/guvenli-rota. The `main` branch holds the working code. After
+the first seven commits, every change is made on a `feature/<topic>` branch and merged into `main` through a
+pull request, and GitHub Actions runs the test suite on every pull request. Large data is not stored in the repository; synthetic
 scenes are rebuilt from their seed, and real data is downloaded by scripts.
 
 To run the prototype on a clean machine with Python 3.10 or later:
@@ -74,17 +74,17 @@ The README lists every script with its inputs and outputs.
 
 ## B.4 Individual Contributions
 
-The pull request numbers and commit counts below are from the repository on 23.12.2026 (commits on `main`
-without merge commits).
+PR numbers and commit counts are as of 23.12.2026, after PR #52 (commits on `main`, merge commits not counted).
+Report section numbers refer to the long version of this report in `docs/final_report/`.
 
 | Member | Work carried out | Evidence (commits, documents, tests) |
 |-------|----------------|----------------|
 | Özkan Damdelen (team lead) | Phase 0 data pipeline and feasibility report; scene format; evaluation metrics; end-to-end demo; first experiment with the ray-traced reference; CI; project plans and status notes; report sections 1, 2, 4, 5.0, 5.1, 8, 10, 11, 12, the report assembly and this report. | 107 commits; PRs #1, #4-#8, #14, #15, #17-#22, #25-#29, #36-#40, #43-#45, #51; `scene/core.py`, `evaluation/metrics.py`, `scripts/demo_unseen_route.py`, `scripts/exp_visibility.py`; `tests/test_scene.py`, `test_metrics.py`, `test_exp_visibility.py`. |
 | Muhammed İkbal Ceyhan | Weighted A\* with slope and visibility cost; routing on scenes; synthetic scene generator; scenario settings (observer spacing, tower observers); integration tests; report sections 3.1, 5.3, 7.1-7.2. | 19 commits; PRs #3, #9, #10, #16, #35, #46; `routing/astar.py`, `routing/scene_route.py`, `scene/synthetic.py`; `tests/test_astar*.py`, `test_synthetic.py`, `test_integration.py`. |
 | Furkan Şenol | Line of sight; observer visibility layer; ray-traced ground truth; observer removal mode; review of the experiment; check of the grid's understatement at 5 and 10 m; report sections 3.2, 5.2, 8.6, 9.2. | 22 commits; PRs #11, #13, #23, #24, #47-#49; `connectivity/line_of_sight.py`, `visibility/observer.py`, `visibility/ground_truth.py`, `routing/observer_removal.py`, `scripts/check_h4_understatement.py`; their tests. |
-| Feyiz Ali Bozkurt | OSM building layer; real-data scene converter; Antalya observers and tasks; observer removal demo; report sections 5.4, 6, 7.3, 9. | 29 commits; PRs #2, #12, #30-#34, #41, #42, #50; `scene/converter.py`, `scripts/build_real_scene.py`, `scripts/demo_observer_removal.py`; `tests/test_real_scene.py`, `test_demo_observer_removal.py`. |
+| Feyiz Ali Bozkurt | OSM building layer; real-data scene converter; Antalya observers and tasks; observer removal demo; report sections 5.4, 6, 7.3, 9. | 30 commits; PRs #2, #12, #30-#34, #41, #42, #50, #52; `scene/converter.py`, `scripts/build_real_scene.py`, `scripts/demo_observer_removal.py`; `tests/test_real_scene.py`, `test_demo_observer_removal.py`. |
 
-<!-- Counts from main on 23.12.2026 after PR #50, without merge commits; Özkan's count includes the seven commits of this report's PR #51. Özkan's Phase 0 work was committed before the pull request workflow started. -->
+<!-- Counts from main on 23.12.2026 after PR #52, without merge commits. Özkan's Phase 0 work was committed before the pull request workflow started. -->
 
 ## B.5 Plan for Senior Design Project II
 
@@ -100,12 +100,3 @@ without merge commits).
 Weeks 1-2 are for agreeing the scope with the supervisor. The two open questions from the fifth meeting are
 whether sparse buildings or tower observers give the more realistic scenario, and whether a ready-made 3D game
 map should complement our own ray-traced ground truth.
-
-## B.6 Use of AI Tools
-
-Every member used Claude Code (Anthropic), an AI coding assistant, to write and test code, run the tests and
-scripts, and draft documents, including this report. The team decided the research questions, the data
-sources, the scope and the scene format, and each member committed their own work under their own GitHub
-account after running the tests. Every number in this report comes from a script output in the repository.
-The prompts are kept in the repository, and the full statement, with an example of an error of the tool that
-was caught, is in the README and in `docs/final_report/11_ai_use.md`.
