@@ -10,7 +10,7 @@ order of first citation; the list is at the end of this file. Target length: 6-1
 Route Choice**
 
 A field team or vehicle that has to travel from A to B often needs a route that observers cannot see. Such a
-route is longer than the fastest one, and the open data available for real terrain cannot say how accurate
+route is longer than the fastest one, and open data for real terrain cannot say how accurate
 a visibility estimate is. We present a route planner that treats being seen as a cost and checks that cost
 against a known ground truth. Scenes come from two sources that share one format: synthetic 3D scenes with
 terrain, buildings, vehicles and observers, where the geometry is fully known, and real-data scenes of
@@ -18,7 +18,7 @@ Antalya built from the Copernicus elevation model, OpenStreetMap buildings and E
 each observer, limited by range, field of view and eye height, is summed into a visibility layer, and
 weighted A\* trades slope-weighted travel cost against it. Ray tracing against exact building prisms gives
 the ground truth. In 50 tasks on synthetic hill scenes with 2 % building cover, the visibility-aware route
-cut the share of the route in view from a median 20.4 % to 1.5 % for a median 4.7 % longer path, and it was
+cut the visible share of the route from a median 20.4 % to 1.5 % for a median 4.7 % longer path, and was
 less visible in 49 of the 50 tasks. In the same setting, the grid's mean absolute error against ground truth
 grew from 1.4 percentage points at 5 m to 7.1 at 30 m. The finished system will add a connectivity cost, a Pareto set of
 routes from NAMOA\* and NSGA-II, and a Turkish explanation of the chosen route in which every number is
@@ -131,8 +131,9 @@ generator and the real-data converter only write scenes, and every later step on
 central design decision: the format is the only interface between where the data comes from and what is done
 with it, so the same planner runs on both kinds of scene. Line of sight is computed on a surface that holds
 everything that blocks the view. For bare-ground terrain this is the terrain plus the rasterised obstacle
-heights. The Copernicus model already contains roof and tree tops, so for real scenes the terrain itself is
-the surface, and adding the OpenStreetMap buildings on top would count them twice.
+heights. The Copernicus model already contains roof and tree tops, so on its own it is the surface. When
+OpenStreetMap buildings are added, their cells are first lowered to an estimated ground level, so that no
+building is counted twice.
 
 **Visibility model.** For each observer, line of sight is traced over the surface grid, terrain plus the
 heights of buildings and vehicles, from its eye (1.7 m above the ground, or 10 m on a tower) to a target

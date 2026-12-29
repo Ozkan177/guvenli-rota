@@ -52,9 +52,9 @@ presentation laptop, the saved figures and the table are shown instead.
 
 ## B.3 Repository and How to Run It
 
-The repository is https://github.com/Ozkan177/guvenli-rota. The `main` branch holds the working code. Every
-change is made on a `feature/<topic>` branch and merged into `main` through a pull request, and GitHub
-Actions runs the test suite on every pull request. Large data is not stored in the repository; synthetic
+The repository is https://github.com/Ozkan177/guvenli-rota. The `main` branch holds the working code. After
+the first seven commits, every change is made on a `feature/<topic>` branch and merged into `main` through a
+pull request, and GitHub Actions runs the test suite on every pull request. Large data is not stored in the repository; synthetic
 scenes are rebuilt from their seed, and real data is downloaded by scripts.
 
 To run the prototype on a clean machine with Python 3.10 or later:
@@ -75,6 +75,7 @@ The README lists every script with its inputs and outputs.
 ## B.4 Individual Contributions
 
 PR numbers and commit counts are as of 23.12.2026, after PR #52 (commits on `main`, merge commits not counted).
+Report section numbers refer to the long version of this report in `docs/final_report/`.
 
 | Member | Work carried out | Evidence (commits, documents, tests) |
 |-------|----------------|----------------|
