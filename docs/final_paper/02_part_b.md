@@ -74,8 +74,7 @@ The README lists every script with its inputs and outputs.
 
 ## B.4 Individual Contributions
 
-The pull request numbers and commit counts below are from the repository on 23.12.2026, after PR #52 (commits on
-`main` without merge commits).
+PR numbers and commit counts are as of 23.12.2026, after PR #52 (commits on `main`, merge commits not counted).
 
 | Member | Work carried out | Evidence (commits, documents, tests) |
 |-------|----------------|----------------|
@@ -100,12 +99,3 @@ The pull request numbers and commit counts below are from the repository on 23.1
 Weeks 1-2 are for agreeing the scope with the supervisor. The two open questions from the fifth meeting are
 whether sparse buildings or tower observers give the more realistic scenario, and whether a ready-made 3D game
 map should complement our own ray-traced ground truth.
-
-## B.6 Use of AI Tools
-
-Every member used Claude Code (Anthropic), an AI coding assistant, to write and test code, run the tests and
-scripts, and draft documents, including this report. The team decided the research questions, the data
-sources, the scope and the scene format, and each member committed their own work under their own GitHub
-account after running the tests. Every number in this report comes from a script output in the repository.
-The prompts are kept in the repository, and the full statement, with an example of an error of the tool that
-was caught, is in the README and in `docs/final_report/11_ai_use.md`.

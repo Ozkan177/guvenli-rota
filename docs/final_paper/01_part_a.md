@@ -184,7 +184,9 @@ grids and the statistical tests; rasterio, pyproj and Shapely handle the geodata
 ray tracing. Line of sight and A\* are our own code, because the observer model needs per-observer range,
 field of view and eye height on our grid, and because both have to run inside the test suite without a GIS
 installation. The package has 11 modules, and about 300 automated tests run with pytest on every pull request
-in GitHub Actions. Every member works on a feature branch and merges into main through a pull request.
+in GitHub Actions. Every member works on a feature branch and merges into main through a pull request. All
+members used Claude Code (Anthropic), an AI coding assistant, to write and test code and to draft documents,
+including this report (`docs/final_report/11_ai_use.md`).
 
 **Data pipeline.** The first phase downloads five open datasets: the Copernicus elevation model [1],
 OpenStreetMap [2], ESA WorldCover [3], OpenCelliD cell sites [26] and Ookla mobile speed tiles [27]. They are

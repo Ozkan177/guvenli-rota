@@ -8,7 +8,7 @@ Akdeniz Üniversitesi Bilgisayar Mühendisliği, CSE 491 Senior Design, Grup 7. 
 
 Türkçe adı: Görev Kritik Sistemler İçin Güvenli Rota Belirleme ve Rota Tercihinin Gerekçelendirilmesi
 İngilizce adı: Safe Route Planning for Mission-Critical Systems and Justification of Route Choice
-Danışman: Dr. Öğr. Üyesi Taner Danışman
+Danışman: Doç. Dr. Taner Danışman
 Ekip: Özkan Damdelen (takım lideri), Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt, Furkan Şenol
 
 Sistemin yapacağı iş: Sahadaki bir ekip ya da araç için birkaç rota önermek. Her rotanın maliyetleri var: süre, risk (eğim, açık arazide kalma, gözlemcilere görünürlük) ve haberleşme bağlantısının kalitesi. Bu ölçütler birbiriyle çeliştiği için tek bir en iyi rota çıkmıyor, birbirine üstün gelmeyen rotalardan oluşan bir Pareto kümesi çıkıyor. Kullanıcı bir rota seçtiğinde bir dil modeli, rotanın neden seçildiğini ve diğerlerinin neden seçilmediğini Türkçe açıklıyor. Açıklamadaki her sayı planlayıcının kendi hesabıyla karşılaştırılıyor, tutmayan açıklama gösterilmiyor.

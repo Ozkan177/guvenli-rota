@@ -12,6 +12,6 @@ same apart from the numbers. -->
 | **Project title** | Safe Route Planning for Mission-Critical Systems and Justification of Route Choice |
 | **Group no.** | 7 |
 | **Group members (name, no.)** | Özkan Damdelen; Muhammed İkbal Ceyhan; Furkan Şenol; Feyiz Ali Bozkurt (student numbers in the submitted copy) |
-| **Project supervisor** | Dr. Öğr. Üyesi Taner Danışman |
+| **Project supervisor** | Assoc. Prof. Dr. Taner Danışman |
 | **Repository (URL)** | https://github.com/Ozkan177/guvenli-rota |
 | **Submission date** | 23.12.2026 |

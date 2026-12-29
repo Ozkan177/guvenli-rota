@@ -1,7 +1,7 @@
 # Güvenli Rota: Safe Route Planning for Mission-Critical Systems
 
 CSE 491 Senior Design, Group 7, Akdeniz University, Department of Computer Engineering.
-Advisor: Asst. Prof. Dr. Taner Danışman.
+Advisor: Assoc. Prof. Dr. Taner Danışman.
 Team: Özkan Damdelen (lead), Muhammed İkbal Ceyhan, Feyiz Ali Bozkurt, Furkan Şenol.
 
 The system proposes several routes for a field team or vehicle. Each route has three costs: travel time,

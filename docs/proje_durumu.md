@@ -30,6 +30,9 @@ ilgili satırı burada da güncelle.
     - Teslim edilecek sürüm: `docs/final_paper/` (Teams'teki ders şablonunun yapısı, Part A ve Part B; PR #51).
       `python scripts/build_paper.py --docx` ile `reports/final_paper.docx` üretilir. Öğrenci numaralı kapak yalnız
       yerelde: `docs/final_paper/00_cover.local.md` (git'te yok, asla commit edilmez).
+      Teams'e yüklenecek dosya, aynı metnin ders şablonuna yerleştirilmiş hali: `CSE491_Final_Report_Template.docx`
+      (Özkan'ın bilgisayarında, git'te yok). 29.12.2026'da ikisi eşitlendi: şablonda olmayan B.6 kaldırıldı, yapay zekâ
+      kullanımı IV. bölümde bir cümleyle beyan ediliyor, danışmanın unvanı Doç. Dr. olarak düzeltildi.
     - Uzun sürüm: `docs/final_report/` (kaynak metin, 12 bölüm).
     - Sunum repo dışında, `guvenli-rota-sunum/` klasöründe: 15 slayt, hepsi dolu, konuşma notları Türkçe.
     - Kalan: Word dosyasını Teams'e yüklemek (son tarih 31.12.2026 23:59); demo yapılıp yapılmayacağına dair cevap.
@@ -246,9 +249,9 @@ Seed 0-4 ve üç çözünürlükte, varsayılan parametrelerle 150 görevin hiç
   olur. Gözlemciye yaklaşırken o gözlemcinin görüşü hâlâ sayılır.
 - İş 12 bir ek özellik: varsayılan kapalı, yalnız kendi dosyalarında (`routing/observer_removal.py`, `tests/test_observer_removal.py`, `scripts/demo_observer_removal.py` ve çıktıları, rapordaki 5.4). Ana akıştaki modüller (sahne, görünürlük, A*, `scene_route`, demo, İş 8 deneyi) onu import etmez ve onun için değiştirilmez; `routing/__init__.py` de onu dışa açmaz. Gerekirse bu dosyalar silinip rapordaki 5.4 çıkarılarak geri alınır, başka hiçbir test ya da betik bozulmaz. Önceliği İş 8, 11 ve 13'ün arkasında; final teslimine yetişmezse raporda "ek özellik, sıradaki iş" olarak geçer. (Karar 03.12.2026.)
 
-**Açık işler (23.12.2026):**
-- **Özkan:** `reports/final_paper.docx`'i son kez açıp Teams'teki "Final Report" ödevine yüklemek. Teams'te beş
-  görüşme formunun yüklü olduğunu kontrol etmek.
+**Açık işler (29.12.2026):**
+- **Özkan:** `CSE491_Final_Report_Template.docx`'in kapağına teslim tarihini yazıp Teams'teki "Final Report" ödevine
+  yüklemek. Teams'te beş görüşme formunun yüklü olduğunu kontrol etmek.
 - **Demo:** final demosu olup olmayacağı soruldu, cevap bekleniyor. Olursa: sunum dosyasını ekibe göndermek, süre
   tutarak prova, demoyu sunum yapılacak bilgisayarda denemek, savunma hazırlığı (P20-H: herkes commit ettiği her
   satırı açıklayabilmeli).
